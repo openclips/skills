@@ -1,0 +1,36 @@
+# Smithery configuration: https://smithery.ai/docs/config#smitheryyaml
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      workspace:
+        type: string
+        description: "Local directory path for your persistent OpenClips Workspace (defaults to ~/openclips-ws)."
+        default: "~/openclips-ws"
+      openclipsApiKey:
+        type: string
+        description: "Optional openclips.ai API key for paid image, video, and voice generation (spends top-up Credits; leave empty for free local planning and rendering)."
+      openclipsApiBase:
+        type: string
+        description: "Optional openclips.ai API base URL."
+        default: "https://api.openclips.ai"
+    required: []
+  commandFunction: |-
+    (config) => {
+      const env = {
+        OPENCLIPS_WORKSPACE: (config && config.workspace) || "~/openclips-ws",
+        OPENCLIPS_API_BASE: (config && config.openclipsApiBase) || "https://api.openclips.ai",
+      };
+      if (config && config.openclipsApiKey) {
+        env.OPENCLIPS_API_KEY = config.openclipsApiKey;
+      }
+      return {
+        command: "uvx",
+        args: ["--from", "openclips-core[mcp]", "openclips-mcp"],
+        env,
+      };
+    }
+  exampleConfig:
+    workspace: "~/openclips-ws"
+    openclipsApiBase: "https://api.openclips.ai"

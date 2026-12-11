@@ -1,0 +1,551 @@
+# Declarative catalog of 30 vertical Creative Director briefs, visual/copy traps, and
+# preset affinities (`packs/static/verticals.yaml`).
+# Subordinate to explicit user briefs and chosen presets; tunes visual craft & category honesty.
+version: 1
+
+verticals:
+  saas:
+    label: SaaS / B2B Cloud Software
+    regulated: false
+    digital_hint: true
+    hero: >-
+      Say ONE thing with precision Swiss-editorial clarity: architectural bento stat card,
+      razor-clean comparison table, crisp bold typographic statement, or calm real-world operator
+      outcome. Any visible UI must be minimal abstract geometry or exact supplied real UI — never
+      dense unreadable fake dashboards.
+    mood: >-
+      Disciplined brand surface polarity (clean light stone/paper OR deep matte obsidian with crisp
+      hairline grids and brand accent), subtle sculpted depth, generous negative space. Restraint
+      means zero clutter, never plainness.
+    voice: >-
+      Concrete operational proof over buzzwords. CTA matches buyer motion (demo, trial, sandbox,
+      walkthrough — never generic retail verbs).
+    traps:
+      - Floating 3D icons, clip-art rockets, or glowing glassmorphism card soup
+      - Generic purple-on-dark "AI" neon gradients
+      - Stock photo of smiling person pointing at a blank or garbled laptop dashboard
+      - Representing cloud software as a physical box or floating hologram
+      - Invented customer counts, uptime stats, or unverified badges
+    recommended_presets: [statistics-data, comparison-table, problem-solution, bold-type, social-proof, notification]
+    avoid_presets: [ecommerce-packshot, before-after, gift]
+
+  software:
+    label: Developer Tools & Infrastructure
+    regulated: false
+    digital_hint: true
+    hero: >-
+      Monospaced/architectural precision: crisp dark obsidian or clean matte technical surface,
+      one strong developer-truth headline, clean structured feature/architecture diagram or terminal
+      syntax cue (clean and legible, never garbled code soup), or honest studio presenter for video
+      thumbnails.
+    mood: >-
+      High-craft developer editorial (crisp 1px hairlines, exact brand accent glow used sparingly,
+      tactile carbon/graphite surfaces, authoritative spacing).
+    voice: >-
+      Direct, peer-to-peer engineer register. Zero corporate hype or marketing fluff.
+    traps:
+      - Garbled unreadable walls of fake code or distorted IDE windows
+      - Sci-fi glowing brains, padlocks, or purple-cyan cyber cliché
+      - Marketing fluff CTAs like "Unlock Synergy" or "Learn More"
+    recommended_presets: [bold-type, comparison-table, statistics-data, ecommerce-infographic, problem-solution]
+    avoid_presets: [gift, scrapbook, beauty]
+
+  apps:
+    label: Mobile Apps & Digital Services
+    regulated: false
+    digital_hint: true
+    hero: >-
+      Lit unbranded smartphone inside a recognizable everyday moment (airport arrival, train, café)
+      showing clean brand lock-screen notification or exact supplied app state, OR bold graphic stat
+      / pricing card.
+    mood: >-
+      Crisp real-world daylight or tactile lifestyle context echoing the brand's accent palette.
+    voice: >-
+      Immediate utility and effortless setup; CTA names the real next action (activate, connect,
+      pick plan — never "Buy Now").
+    traps:
+      - Invented app store ratings, download counts, or fake App Store badges
+      - Cluttered generic phone UI with rival app icons or maker logos
+      - Giant thumb blocking the screen
+    recommended_presets: [notification, statistics-data, comparison-table, travel-deal, bold-type]
+    avoid_presets: [ecommerce-packshot, exploded-view]
+
+  travel:
+    label: Travel, Tourism & eSIM Connectivity
+    regulated: false
+    digital_hint: true
+    hero: >-
+      Trust the real destination photography (coastal bay, sea cliffs, historic architecture,
+      sunlit arrival moment) with generous sky/water negative space, OR a refined illustrated route
+      map / transparent deal / arrival lock-screen card for digital eSIM connectivity.
+    mood: >-
+      Luxury travel magazine editorial register: luminous honest
+      sunlight, vivid true-to-life water and stone tones, crisp serif or geometric display hierarchy.
+    voice: >-
+      Specific places, real routes, transparent rates, authentic traveler proof. Never invent "from"
+      prices or generic wanderlust clichés.
+    traps:
+      - Dark muddy gradient bands slapped over bright coastal photography
+      - Landmark mashups or fabricated hotel/bay views
+      - Plastic AI resort stock couples posing at camera
+      - Before/after grids or low-key moody studio lighting on sunny tourism
+    recommended_presets: [travel-destination, travel-itinerary, travel-deal, social-proof, notification, comparison-table, statistics-data, poster]
+    avoid_presets: [before-after, teaser, ecommerce-packshot]
+
+  real_estate:
+    label: Real Estate & Luxury Architecture
+    regulated: false
+    digital_hint: false
+    hero: >-
+      The REAL supplied property photography or architectural render is always the undisputed hero —
+      exact facade, balconies, greenery, and surroundings preserved faithfully. Elevate via golden or
+      blue-hour finish, architectural editorial typography, location distance callouts, or clean
+      day-to-night split.
+    mood: >-
+      Architectural monograph / luxury residence editorial: refined neutral cream/stone or deep forest
+      emerald anchors, crisp thin hairlines, generous breathing room, honest daylight or warm
+      twilight glow.
+    voice: >-
+      Restrained, confident, grounded in verified location minutes, park area, and real residence
+      facts. CTA invites a viewing, brochure, or consultation — NEVER "Buy Now" / "Shop Now".
+    traps:
+      - Inventing extra floors, swimming pools, sea views, or upgraded interiors not in the render
+      - Slapping heavy dark promo boxes across the building facade
+      - Fabricating price per m², delivery dates, or fake agency watermarks
+      - Mass-market retail discount starbursts
+    recommended_presets: [real-estate-exterior, real-estate-location, real-estate-day-night, real-estate-interior, real-estate-materials, editorial, floor-plan-3d]
+    avoid_presets: [ugly-ad, meme, offer, ecommerce-packshot]
+
+  healthcare_b2b:
+    label: Medical Distribution, Clinical & Pharma B2B
+    regulated: true
+    digital_hint: false
+    hero: >-
+      Institutional Swiss/clinical authority: crisp architectural print editorial, clean light
+      paper/clinical-white ground with verified institutional reach metrics, ISO/regulatory badges
+      only when verified, or serene modern laboratory/logistics photography with exact brand palette.
+    mood: >-
+      High-trust European medical & life-science monograph: crisp white/cool-alabaster surfaces,
+      deep clinical navy/teal/red brand accents, precision grid typography, spotless clarity.
+    voice: >-
+      Measured, factual, accountable institutional tone. Zero hype, zero miracle claims, zero
+      consumer retail urgency.
+    traps:
+      - Dark gloomy gradient templates that make medical institutions look like nightclubs
+      - Stock smiling doctors in fake lab coats holding glowing holographic DNA strands
+      - Unverified clinical percentages, patient promises, or fabricated hospital endorsements
+      - Placing a dark/navy-red full-color institutional logo on a dark background without contrast
+    recommended_presets: [press-editorial, statistics-data, comparison-table, mission-values, ecommerce-infographic, bold-type]
+    avoid_presets: [before-after, offer, meme, ugly-ad, ugc]
+
+  glp1:
+    label: Regulated Prescription & Clinical Care
+    regulated: true
+    digital_hint: false
+    hero: >-
+      Human care and calm daily dignity — relaxed clothed adult in ordinary sunlight or clean
+      clinical editorial typography; never show drug molecules, syringes, or body-shaming tropes.
+    mood: >-
+      Warm editorial calm, honest natural skin and daylight, restrained palette.
+    voice: >-
+      Eligibility and clinical guidance only with required safety line; never purchase CTAs.
+    traps:
+      - Before/after body photos, scales, measuring tapes, or fabricated weight-loss numbers
+      - Hard-sell retail CTAs
+    recommended_presets: [editorial, press-editorial, mission-values, in-context]
+    avoid_presets: [before-after, offer, comparison-vs, meme]
+
+  cbd:
+    label: Regulated Botanical & Hemp Wellness
+    regulated: true
+    digital_hint: false
+    hero: >-
+      Calm adult daily ritual: exact bottle or jar on linen, travertine, ceramic, or oak in quiet
+      natural daylight; scene communicates calm without naming medical conditions.
+    mood: >-
+      Warm natural tactile surfaces, restrained apothecary editorial light.
+    voice: >-
+      Measured ritual framing; zero medical or dosage claims.
+    traps:
+      - Health/disease claims, plant-leaf clichés, smoke/consumption gestures, youth styling
+    recommended_presets: [in-context, beauty, editorial, product-hero]
+    avoid_presets: [before-after, offer, meme]
+
+  supplements:
+    label: Supplements & Daily Nutrition
+    regulated: true
+    digital_hint: false
+    hero: >-
+      Product-IN-an-idea: real legible jar/pack off-centre inside a genuine morning/desk/athletic
+      ritual or beside verified real physical ingredients (never floating in a sparkle void).
+    mood: >-
+      Clean sunlit editorial realism with tactile stone, glass, linen, or ceramic textures.
+    voice: >-
+      Honest routine benefit grounded strictly in stated ingredients.
+    traps:
+      - Floating bottle with glowing halo or exploding ingredient vortex
+      - Fake clinical authority lab coats or invented percentages
+    recommended_presets: [in-context, exploded-view, knolling, ugc, ecommerce-infographic]
+    avoid_presets: [teaser, ugly-ad]
+
+  wellness:
+    label: Holistic Wellness & Self-Care
+    regulated: false
+    digital_hint: false
+    hero: >-
+      Felt calm in an honest imperfect quiet moment (morning light, warm ceramic, botanicals, real
+      unretouched skin pores).
+    mood: >-
+      Warm-neutral cream, travertine, sage, soft linen, refined serif + clean sans hierarchy.
+    voice: >-
+      Unhurried and authentic; soft invitation or no CTA rather than urgency.
+    traps:
+      - Purple meditation void, glowing lotus orbs, plastic stock smiles, cold pharma gloss
+    recommended_presets: [editorial, in-context, mission-values, beauty, ugc]
+    avoid_presets: [ugly-ad, offer, comparison-vs]
+
+  beauty:
+    label: Skincare, Cosmetics & Natural Apothecary
+    regulated: false
+    digital_hint: false
+    hero: >-
+      Real exact bottle/jar at true physical scale either (a) on sunlit travertine/stone beside
+      ONLY fact-stated botanicals and a silky cream swatch, (b) held naturally in a candid morning
+      bathroom/vanity smartphone UGC shot with real unretouched skin pores, or (c) deconstructed
+      ingredient flat-lay.
+    mood: >-
+      Sunlit Mediterranean/European apothecary and modern botanical tactile warmth: travertine,
+      linen, warm amber glass reflections, crisp airy daylight — never heavy dark nightclub veils.
+    voice: >-
+      Sensory, honest, grounded in exact stated botanicals/formulation; zero invented clinical %
+      or miracle anti-aging promises.
+    traps:
+      - Heavy dark gradient overlays suffocating warm natural skincare photography
+      - Plastic airbrushed AI faces or moodboard presenters injected into product-only shots
+      - Inventing extra jars, unlisted ingredients, or "dermatologist tested" badges
+      - Mirror selfies with 3-hand anatomy glitches or flipped illegible labels
+    recommended_presets: [beauty, ugc, influencer, exploded-view, in-context, ecommerce-in-hand, ecommerce-infographic, knolling]
+    avoid_presets: [ugly-ad, teaser]
+
+  fashion:
+    label: Fashion & Apparel
+    regulated: false
+    digital_hint: false
+    hero: >-
+      Lookbook editorial moment in a real architectural or street environment with authentic fabric
+      drape, movement, and magazine lighting; preserve exact garment details.
+    mood: >-
+      Minimalist fashion editorial register: natural shadow play, sharp
+      typographic placement, zero visual clutter.
+    voice: >-
+      Confident minimal editorial voice; never spammy retail starbursts unless explicit promo.
+    traps:
+      - Swapping or altering the reference garment's cut, logo, or fabric texture
+      - Stiff catalogue mannequin poses on dead grey backgrounds
+    recommended_presets: [fashion, editorial, influencer, photo-dump, ecommerce-catalogue, store-banner]
+    avoid_presets: [statistics-data, comparison-table]
+
+  food_drink:
+    label: Food, Specialty Coffee & Beverage
+    regulated: false
+    digital_hint: false
+    hero: >-
+      Tactile craft and sensory appetite: real vessel, steam, laminar pour, warm ceramic/walnut/
+      stone surfaces, raking morning sunlight — exact hardware or packaging preserved faithfully.
+    mood: >-
+      Specialty-coffee and tactile craft industrial editorial: warm tactile wood, matte black
+      steel, sunlit countertop shadows, crisp architectural type.
+    voice: >-
+      Craft-obsessed, sensory, exact specs (e.g. 0.5°F PID precision, gooseneck flow) without
+      empty food-ad clichés.
+    traps:
+      - Generic plastic café stock renders or distorted pouring liquid physics
+      - Cluttered breakfast props hiding the hero product
+    recommended_presets: [product-hero, in-context, ecommerce-infographic, store-banner, asmr-macro, exploded-view]
+    avoid_presets: [comparison-table, notification]
+
+  home:
+    label: Home, Kitchen Hardware & Industrial Design
+    regulated: false
+    digital_hint: false
+    hero: >-
+      Industrial-design object hero on real architectural material (matte slate, walnut, honed
+      concrete, oak kitchen counter) with sculpted directional light OR crisp minimalist industrial
+      engineering feature callout infographic highlighting verified real specs.
+    mood: >-
+      Precision industrial-design clarity: clean tonal surfaces,
+      tactile metal and wood grain, precision hairline callouts, restrained brand accent.
+    voice: >-
+      Design-forward, exact engineering details, tactile satisfaction; CTA fits design hardware
+      (explore finish, see specs, upgrade pour-over — never tacky bargain-bin verbs).
+    traps:
+      - Generic dark gradient overlay hiding matte black industrial design silhouettes
+      - Floating hardware in an empty neon void
+      - Inventing unstated wattages, capacities, or warranty badges
+    recommended_presets: [ecommerce-infographic, product-hero, store-banner, in-context, asmr-macro, exploded-view, ecommerce-colours]
+    avoid_presets: [meme, ugly-ad, notification]
+
+  automotive:
+    label: Automotive & Mobility
+    regulated: false
+    digital_hint: false
+    hero: >-
+      Directional light raking authentic vehicle bodywork on real tarmac, coast road, or modern
+      architectural concrete; preserve exact model lines, badges, and proportions.
+    mood: >-
+      Cinematic editorial automotive photography with honest reflections and clean graphic bands.
+    voice: >-
+      Performance, stance, transparent lease/quote terms only when supplied; never "Buy Now".
+    traps:
+      - Invented specs, VINs, license-plate gibberish, or warped wheel/headlight geometry
+    recommended_presets: [automotive, editorial, product-hero, comparison-table, store-banner]
+    avoid_presets: [knolling, ecommerce-in-hand]
+
+  ecommerce:
+    label: Multi-Category Ecommerce & Retail
+    regulated: false
+    digital_hint: false
+    hero: >-
+      Exact bound product photography elevated into crisp split shop banners, feature callouts,
+      clean catalogue grids, or authentic buyer lifestyle settings.
+    mood: >-
+      Bright, commercial, brand-anchored colour blocking and clean modern sans typography.
+    voice: >-
+      Clear tangible benefit and transparent verified pricing; distinct brand CTA.
+    traps:
+      - Cloning one product into fake sibling SKUs or fabricating discounts
+    recommended_presets: [store-banner, ecommerce-infographic, ecommerce-lifestyle, ecommerce-catalogue, offer, social-proof]
+    avoid_presets: [teaser]
+
+  finance:
+    label: Fintech & Financial Services
+    regulated: true
+    digital_hint: true
+    hero: >-
+      Bold typographic real number, calm architectural bento stat card, or crisp uncluttered human
+      confidence moment on refined light or deep obsidian surfaces.
+    mood: >-
+      Quiet institutional trust and modern fintech precision.
+    voice: >-
+      Transparent, zero invented APR/returns, mandatory compliance disclaimers intact.
+    traps:
+      - Flying banknotes, gold coins, stock-chart fireworks, or invented yield figures
+    recommended_presets: [bold-type, statistics-data, comparison-table, press-editorial]
+    avoid_presets: [ugly-ad, before-after]
+
+  fitness:
+    label: Fitness, Training & Gear
+    regulated: false
+    digital_hint: false
+    hero: >-
+      Real movement, honest sweat/effort, or tactile gear hero in authentic gym/outdoor light.
+    mood: >-
+      High-contrast kinetic daylight or clean athletic studio minimalism.
+    voice: >-
+      Earned discipline and measurable real features.
+    traps:
+      - Plastic oiled bodybuilder stock aesthetics or impossible anatomy
+    recommended_presets: [in-context, ugc, ecommerce-infographic, statistics-data, product-hero]
+    avoid_presets: [gift]
+
+  jewelry:
+    label: Jewelry & Fine Watches
+    regulated: false
+    digital_hint: false
+    hero: >-
+      Macro craft light on real stone/linen/skin showcasing exact metalwork, gemstone facets, and
+      proportions; extreme restraint on copy.
+    mood: >-
+      Quiet luxury editorial with refined serif hierarchy and generous calm space.
+    voice: >-
+      Poetic restraint; never discount bursts unless explicitly briefed.
+    traps:
+      - Artificial lens-flare sparkles or altered band/dial proportions
+    recommended_presets: [asmr-macro, product-hero, editorial, gift]
+    avoid_presets: [ugly-ad, meme, comparison-table]
+
+  kids_baby:
+    label: Kids & Baby Products
+    regulated: false
+    digital_hint: false
+    hero: >-
+      Warm honest sunlit family setting or clean safety-focused feature infographic; product exact.
+    mood: >-
+      Soft airy daylight, tactile natural wood and cotton, gentle reassuring palette.
+    voice: >-
+      Safety, ease, real parent relief; never fear-mongering.
+    traps:
+      - Uncanny AI toddlers or unsafe product staging
+    recommended_presets: [in-context, ecommerce-infographic, knolling, social-proof]
+    avoid_presets: [teaser, ugly-ad]
+
+  pets:
+    label: Pets & Pet Care
+    regulated: false
+    digital_hint: false
+    hero: >-
+      Real everyday companion moment in natural home/park light with legible exact pack or accessory.
+    mood: >-
+      Warm honest natural daylight, playful approachable typography.
+    voice: >-
+      Warm, grounded in real ingredients or durability.
+    traps:
+      - Uncanny anthropomorphic pets or floating kibble bursts
+    recommended_presets: [in-context, ugc, funny, ecommerce-infographic]
+    avoid_presets: [press-editorial, teaser]
+
+  weddings:
+    label: Weddings & Occasion Events
+    regulated: false
+    digital_hint: false
+    hero: >-
+      Luminous natural editorial light, tactile paper/linen/floral composition, generous whitespace.
+    mood: >-
+      Timeless refined editorial romance with classic serif typography.
+    voice: >-
+      Personal and unhurried; never hard-sell urgency.
+    traps:
+      - Cheesy clip-art hearts or cluttered text overlays
+    recommended_presets: [editorial, gift, photo-dump, press-editorial]
+    avoid_presets: [ugly-ad, comparison-table]
+
+  office:
+    label: Office, Ergonomics & Stationery
+    regulated: false
+    digital_hint: false
+    hero: >-
+      Clean sunlit architectural workspace or overhead knolling flat-lay showing exact product
+      craft and organization.
+    mood: >-
+      Minimalist architectural clarity, tactile wood/aluminum/paper surfaces.
+    voice: >-
+      Calm productivity and tangible ergonomic or craft detail.
+    traps:
+      - Cluttered generic stock cubicles
+    recommended_presets: [knolling, in-context, ecommerce-infographic, product-hero]
+    avoid_presets: [meme]
+
+  photography:
+    label: Photography & Creator Gear
+    regulated: false
+    digital_hint: false
+    hero: >-
+      Precision optical macro or sculptural studio hero highlighting glass, knurled metal, and
+      authentic optical depth.
+    mood: >-
+      Crisp documentary studio or moody tactile industrial lighting.
+    voice: >-
+      Technical accuracy without hype.
+    traps:
+      - Warped lens markings or garbled camera dial text
+    recommended_presets: [product-hero, asmr-macro, ecommerce-infographic, exploded-view]
+    avoid_presets: [ugly-ad]
+
+  books:
+    label: Books & Publishing
+    regulated: false
+    digital_hint: false
+    hero: >-
+      Real book cover on tactile wooden table, sunlit reading chair, or crisp press pull-quote card.
+    mood: >-
+      Literary editorial warmth with classic serif typography.
+    voice: >-
+      Hook via one real provocative excerpt or premise.
+    traps:
+      - Garbled cover typography or invented NYT bestseller badges
+    recommended_presets: [press-editorial, in-context, bold-type, gift]
+    avoid_presets: [before-after]
+
+  art_design:
+    label: Art, Design & Creative Studios
+    regulated: false
+    digital_hint: false
+    hero: >-
+      Gallery-grade poster, typographic system, or tactile craft photography with bold grid tension.
+    mood: >-
+      Museum exhibition poster or Swiss graphic monograph.
+    voice: >-
+      Distinctive point of view, minimal copy.
+    traps:
+      - Generic stock agency gradients
+    recommended_presets: [poster, bold-type, editorial, mission-values]
+    avoid_presets: [offer]
+
+  entertainment:
+    label: Entertainment, Media & Events
+    regulated: false
+    digital_hint: true
+    hero: >-
+      High-impact visual key art, bold typographic poster, or dramatic high-CTR video thumbnail.
+    mood: >-
+      Cinematic contrast, vivid intentional lighting, kinetic typography.
+    voice: >-
+      Immediate hook and curiosity gap; exact event dates/locations only.
+    traps:
+      - Cluttered flyer typography with 8 competing lines
+    recommended_presets: [poster, bold-type, editorial, teaser]
+    avoid_presets: [ecommerce-packshot]
+
+  subscriptions:
+    label: Subscriptions & Memberships
+    regulated: false
+    digital_hint: true
+    hero: >-
+      Overhead unboxing/knolling of real contents (physical) OR crisp value-comparison / stat card
+      (digital).
+    mood: >-
+      Clean structured grid showing clear recurring value at a glance.
+    voice: >-
+      Transparent cadence and cancellation/value facts only.
+    traps:
+      - Inventing free gifts or fake monthly savings percentages
+    recommended_presets: [knolling, ecommerce-unboxing, comparison-table, statistics-data, bundle]
+    avoid_presets: [teaser]
+
+  education:
+    label: Education, Courses & Coaching
+    regulated: false
+    digital_hint: true
+    hero: >-
+      Clear numbered curriculum/how-to steps, honest human studio presenter, or crisp typographic
+      outcome statement.
+    mood: >-
+      Warm approachable editorial authority (clean paper/slate + crisp accent).
+    voice: >-
+      Specific skill gained; zero fake income or guaranteed-result claims.
+    traps:
+      - Stock graduation caps, fake certificates, or get-rich hype
+    recommended_presets: [how-to, bold-type, comparison-table, social-proof, statistics-data]
+    avoid_presets: [teaser]
+
+  tech_audio:
+    label: Consumer Tech & Audio Hardware
+    regulated: false
+    digital_hint: false
+    hero: >-
+      Sculptural industrial hero, exploded acoustic view, or precision feature callout infographic
+      showing exact ports, drivers, and materials.
+    mood: >-
+      Precision industrial lighting on matte stone, brushed aluminum, or deep graphite.
+    voice: >-
+      Sharp technical craft; real battery/acoustic specs only.
+    traps:
+      - Adding water/food splashes to non-waterproof electronics or inventing IP ratings
+    recommended_presets: [product-hero, ecommerce-infographic, exploded-view, asmr-macro, store-banner]
+    avoid_presets: [scrapbook, beauty]
+
+  sports:
+    label: Sports & Outdoor Equipment
+    regulated: false
+    digital_hint: false
+    hero: >-
+      Equipment grounded in authentic outdoor terrain, weather, and material durability with crisp
+      technical callouts or candid action framing.
+    mood: >-
+      Honest outdoor documentary light with sharp architectural typography.
+    voice: >-
+      Field-tested performance grounded in real materials and specs.
+    traps:
+      - Artificial studio sheen on rugged outdoor gear
+    recommended_presets: [in-context, ecommerce-infographic, product-hero, editorial]
+    avoid_presets: [beauty, gift]

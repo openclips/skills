@@ -1,0 +1,31 @@
+{
+  "name": "openclips",
+  "version": "0.5.4",
+  "icon": ".claude-plugin/icon.png",
+  "description": "Produce brand-consistent videos, short-form reels, thumbnails, static posts, and carousels in any language via the 9-tool OpenClips MCP server with Money Gate and OpenClips Memory self-improvement.",
+  "author": {
+    "name": "OpenClips",
+    "url": "https://openclips.ai"
+  },
+  "homepage": "https://openclips.ai",
+  "repository": "https://github.com/openclips/skills",
+  "license": "MIT",
+  "keywords": [
+    "openclips",
+    "video",
+    "reels",
+    "social-posts",
+    "carousels",
+    "thumbnails",
+    "mcp"
+  ],
+  "userConfig": {
+    "openclips_api_key": {
+      "type": "string",
+      "title": "OpenClips API Key",
+      "description": "Create your key at https://openclips.ai/settings/api/ — unlocks AI image, video, voice & music generation. Leave blank to skip (free planning & local rendering still work).",
+      "sensitive": true,
+      "required": false
+    }
+  }
+}

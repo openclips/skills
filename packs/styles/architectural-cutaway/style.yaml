@@ -1,0 +1,29 @@
+version: "1.0.0"
+slug: architectural-cutaway
+title: Architectural Cutaway 3D
+summary: Clean editorial 3D architectural cutaway and floor-plan studio style on warm stone-ivory cyclorama paper with matte charcoal cut walls, warm honey-caramel European oak floors, Calacatta veined marble worktops, cream bouclé upholstery, eucalyptus-sage accents, and diffused softbox studio shadows. Default 3D look for 2D-to-3D floor plans while supporting per-Board custom Reference style overrides.
+channels:
+  - static-social
+  - long-horizontal
+  - short-vertical
+production_grammar: editorial_brand
+look:
+  accent: "#8fa788"
+  ink: "#2a2928"
+  paper: "#f3ece0"
+  feel: architectural warm editorial crisp
+  surface: light
+  end_frame: minimal_subject_aware
+  captions:
+    words: 4
+    ground: none
+    stress: accent
+    font: inter-variable
+    weight: 600
+  panel:
+    corner: 16
+defaults:
+  aspect: "16:9"
+  presenter_mode: footage_only
+  realism_tier: editorial_cinema
+  production_grammar: editorial_brand

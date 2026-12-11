@@ -1,0 +1,29 @@
+version: "2.3.0"
+slug: youtube-editorial
+title: YouTube Editorial
+summary: Chaptered 16:9 documentary explainer in low-key documentary studio light, defaulting to full-overlay or behind-head depth typography (with optional avatar-right for live UI walkthroughs), integrating a 0-2s Hook Thumbnail visual, tight pre-lip-sync pause trimming on eleven-v4 voice, brisk archival evidence cutaways (~22 changes/min), and a bold kinetic_poster_close.
+channels:
+  - long-horizontal
+  - thumbnail
+production_grammar: longform_presenter
+look:
+  accent: "#f0503c"
+  ink: "#0f1517"
+  paper: "#f2eee4"
+  feel: measured cinematic investigative
+  ground_luma: 30
+  end_frame: kinetic_poster_close
+  captions:
+    words: 4
+    ground: box
+    stress: chip
+    font: inter-variable
+    weight: 700
+  panel:
+    corner: 24
+defaults:
+  aspect: "16:9"
+  presenter_mode: real_person
+  realism_tier: documentary_studio
+  production_grammar: longform_presenter
+  presenter_layout: full-overlay

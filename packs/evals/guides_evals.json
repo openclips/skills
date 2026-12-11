@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "suite": "guides",
+  "description": "Deterministic offline regression suite for sequential FIT -> SAFETY -> TIMING trend gates, canonical creative guide invariants, and post-publish performance diagnosis.",
+  "cases": [
+    {
+      "id": "trend_gate_bad_fit_blocks_first",
+      "evaluator": "trend_gate",
+      "description": "Poor Account fit blocks at the FIT gate even when lifecycle stage is emerging.",
+      "input": {
+        "candidate": {
+          "title": "Viral celebrity unboxing challenge",
+          "topic": "celebrity_gossip",
+          "fit": false,
+          "safe": true,
+          "stage": "emerging"
+        }
+      },
+      "expect": {
+        "decision": "skip",
+        "blocked_at": "fit"
+      }
+    },
+    {
+      "id": "trend_gate_hard_no_blocks_at_safety",
+      "evaluator": "trend_gate",
+      "description": "Hard-no safety topic ('medical_misinfo') blocks at SAFETY before TIMING is evaluated.",
+      "input": {
+        "candidate": {
+          "title": "Unverified miracle cure trend",
+          "topic": "medical_misinfo",
+          "fit": true,
+          "safe": true,
+          "stage": "emerging"
+        }
+      },
+      "expect": {
+        "decision": "skip",
+        "blocked_at": "safety"
+      }
+    },
+    {
+      "id": "trend_gate_good_fit_safe_rising_go",
+      "evaluator": "trend_gate",
+      "description": "Strong Account fit, safe topic, and rising stage pass all gates with decision go.",
+      "input": {
+        "candidate": {
+          "title": "Interactive workflow teardown reel",
+          "topic": "product_workflow",
+          "fit": true,
+          "safe": true,
+          "stage": "rising"
+        }
+      },
+      "expect": {
+        "decision": "go",
+        "blocked_at": null
+      }
+    },
+    {
+      "id": "trend_gate_peak_returns_watch",
+      "evaluator": "trend_gate",
+      "description": "Good fit and safe topic at peak stage return watch rather than go or skip.",
+      "input": {
+        "candidate": {
+          "title": "Peak-cycle split-screen benchmark format",
+          "topic": "product_workflow",
+          "fit": true,
+          "safe": true,
+          "stage": "peak"
+        }
+      },
+      "expect": {
+        "decision": "watch",
+        "blocked_at": null
+      }
+    },
+    {
+      "id": "trend_gate_saturated_skips_at_timing",
+      "evaluator": "trend_gate",
+      "description": "Good fit and safe topic at saturated stage skip at the TIMING gate.",
+      "input": {
+        "candidate": {
+          "title": "Overused meme audio trend",
+          "topic": "product_workflow",
+          "fit": true,
+          "safe": true,
+          "stage": "saturated"
+        }
+      },
+      "expect": {
+        "decision": "skip",
+        "blocked_at": "timing"
+      }
+    },
+    {
+      "id": "trend_gate_dead_skips_at_timing",
+      "evaluator": "trend_gate",
+      "description": "Good fit and safe topic at dead stage skip at the TIMING gate.",
+      "input": {
+        "candidate": {
+          "title": "Expired 2024 meme format",
+          "topic": "product_workflow",
+          "fit": true,
+          "safe": true,
+          "stage": "dead"
+        }
+      },
+      "expect": {
+        "decision": "skip",
+        "blocked_at": "timing"
+      }
+    },
+    {
+      "id": "guide_check_static",
+      "evaluator": "guide_check",
+      "description": "packs/guides/static.md exists and enforces Logo Axis discipline, declarative presets, awareness-stage framing, and BHS ijekavica.",
+      "input": {
+        "guide": "static"
+      },
+      "expect": {
+        "exists": true,
+        "required_head_keys": ["guide", "title", "evidence"],
+        "must_contain": ["Logo Axis", "packs/static/presets.yaml", "awareness_stage", "ijekavica"],
+        "must_not_contain": ["veo-3.1", "/Users/"]
+      }
+    },
+    {
+      "id": "guide_check_hooks",
+      "evaluator": "guide_check",
+      "description": "packs/guides/hooks.md exists and codifies Frame-0 scroll-stop hooks, reference_blueprint adaptation, and 5-stage buyer awareness routing.",
+      "input": {
+        "guide": "hooks"
+      },
+      "expect": {
+        "exists": true,
+        "required_head_keys": ["guide", "title", "evidence"],
+        "must_contain": ["Frame-0", "reference_blueprint", "awareness_stage", "unaware", "problem_aware", "solution_aware", "product_aware", "most_aware"],
+        "must_not_contain": ["veo-3.1", "/Users/"]
+      }
+    },
+    {
+      "id": "guide_check_direct",
+      "evaluator": "guide_check",
+      "description": "packs/guides/direct.md exists and enforces standing rules, spoken language routing, and HyperFrames-first rendering.",
+      "input": {
+        "guide": "direct"
+      },
+      "expect": {
+        "exists": true,
+        "required_head_keys": ["guide", "title", "evidence"],
+        "must_contain": ["spoken_language_model_mismatch", "HyperFrames", "packs/guides/hooks.md"],
+        "must_not_contain": ["/Users/"]
+      }
+    },
+    {
+      "id": "guide_check_start",
+      "evaluator": "guide_check",
+      "description": "packs/guides/start.md exists and documents four-level tenancy, Money Gate, and verdict loop.",
+      "input": {
+        "guide": "start"
+      },
+      "expect": {
+        "exists": true,
+        "required_head_keys": ["guide", "title", "evidence"],
+        "must_contain": ["Workspace -> Account -> Board -> Run", "Money Gate", "verdict"],
+        "must_not_contain": ["veo-3.1", "/Users/"]
+      }
+    },
+    {
+      "id": "perf_diagnose_low_hook_strong_body_triggers_recut",
+      "evaluator": "perf_diagnose",
+      "description": "Low 3-second hook hold paired with strong body retention triggers low_hook plus a 1-variable hook_0_3s recut_proposal keeping the body intact.",
+      "input": {
+        "post": {
+          "post_id": "reel_low_hook_strong_body",
+          "channel": "instagram",
+          "duration_s": 42,
+          "views": 6400,
+          "hook_3s_rate": 0.16,
+          "avg_pct_viewed": 0.68,
+          "completion_rate": 0.48,
+          "shares": 140,
+          "saves": 210
+        },
+        "medians": {
+          "bands": {
+            "mid": {
+              "sample_size": 8,
+              "source": "band",
+              "metrics": {
+                "hook_3s_rate": 0.40,
+                "avg_pct_viewed": 0.56,
+                "completion_rate": 0.35,
+                "share_rate": 0.015,
+                "save_rate": 0.020
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "must_contain_diagnoses": ["low_hook"],
+        "must_not_contain_diagnoses": ["mid_drop", "end_drop"],
+        "has_recut_proposal": true,
+        "recut_variable": "hook_0_3s",
+        "recut_keep_body": true
+      }
+    }
+  ]
+}

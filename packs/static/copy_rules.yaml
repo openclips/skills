@@ -1,0 +1,266 @@
+# Declarative Copy Craft, Anti-Generic CTA Lint, BHS Ijekavian Dialect Guard, and
+# Visual Verification Rubric (`packs/static/copy_rules.yaml`).
+version: 1
+
+# Stock generic CTAs any brand could put on any ad (matched case-insensitively after stripping
+# trailing punctuation). Flagged by `core/static_compose.py:lint_copy` unless pinned verbatim.
+banned_ctas:
+  en:
+    - shop now
+    - buy now
+    - learn more
+    - click here
+    - get started
+    - order now
+    - discover more
+    - find out more
+    - read more
+    - try now
+    - try it now
+    - get yours
+    - get it now
+    - shop today
+    - buy today
+    - explore now
+    - start now
+    - sign up now
+    - join now
+    - see more
+    - view more
+    - check it out
+    - grab yours
+  bhs:
+    - saznaj više
+    - saznajte više
+    - saznaj vise
+    - saznajte vise
+    - kupi sada
+    - kupite sada
+    - kupi odmah
+    - kupite odmah
+    - naruči odmah
+    - naručite odmah
+    - naruci odmah
+    - narucite odmah
+    - klikni ovdje
+    - kliknite ovdje
+    - klikni ovde
+    - kliknite ovde
+    - otkrij više
+    - otkrijte više
+    - otkrij vise
+    - probaj sada
+    - probajte sada
+    - započni sada
+    - započnite sada
+    - pocni sada
+    - pogledaj više
+    - pogledajte više
+    - saznaj sve
+
+# Generic verb + brand/noun template patterns that fail the rival substitution test.
+banned_cta_templates:
+  - "^(?:shop|buy|try|meet|grab|order)\\s+(?:the\\s+|your\\s+|our\\s+)?[a-z0-9][a-z0-9\\s-]{1,24}$"
+  - "^(?:claim|unlock|elevate|embrace|define|upgrade)\\s+your\\s+[a-z]+$"
+  - "^(?:discover|explore)\\s*$"
+
+# Cliché headline openers that read like generic AI ad copy.
+banned_headline_cliches:
+  - "^elevate your\\b"
+  - "^unlock the power of\\b"
+  - "^unleash your\\b"
+  - "^transform your\\b"
+  - "^revolutionize your\\b"
+  - "^experience the future of\\b"
+  - "^discover the magic of\\b"
+  - "^redefine your\\b"
+  - "^otključajte moć\\b"
+  - "^podignite vaš[eu]?\\b"
+  - "^revolucionirajte\\b"
+
+# Unambiguous ekavian -> Montenegrin/BHS ijekavian leak pairs checked when Account dialect is ijekavian.
+# Keys are lowercase whole-word ekavian forms; values are canonical ijekavian replacements.
+bhs_ekavian_leaks:
+  rešenje: rješenje
+  rešenja: rješenja
+  rešenju: rješenju
+  rešenjem: rješenjem
+  vreme: vrijeme
+  izveštaj: izvještaj
+  izveštaji: izvještaji
+  izveštaja: izvještaja
+  izveštaje: izvještaje
+  lepota: ljepota
+  lepote: ljepote
+  lepoti: ljepoti
+  lepotu: ljepotu
+  nežna: nježna
+  nežan: nježan
+  nežno: nježno
+  nežnu: nježnu
+  nežne: nježne
+  nežnost: nježnost
+  mesto: mjesto
+  mesta: mjesta
+  mestu: mjestu
+  bezbednost: bezbjednost
+  bezbednosti: bezbjednosti
+  bezbedan: bezbjedan
+  bezbedna: bezbjedna
+  bezbedno: bezbjedno
+  poverenje: povjerenje
+  poverenja: povjerenja
+  poverenju: povjerenju
+  cena: cijena
+  cene: cijene
+  cenu: cijenu
+  ceni: cijeni
+  ceo: cijeli
+  celo: cijelo
+  cela: cijela
+  cele: cijele
+  delovi: dijelovi
+  delova: dijelova
+  delu: dijelu
+  mleko: mlijeko
+  mleka: mlijeka
+  svetlo: svjetlo
+  svetla: svjetla
+  svetlost: svjetlost
+  cveće: cvijeće
+  cveća: cvijeća
+  lekar: ljekar
+  lekara: ljekara
+  lekari: ljekari
+  nedelja: nedjelja
+  nedelje: nedjelje
+  sledeći: sljedeći
+  sledeća: sljedeća
+  sledeće: sljedeće
+  uvek: uvijek
+  zauvek: zauvijek
+  ovde: ovdje
+  gde: gdje
+  negde: negdje
+  nigde: nigdje
+  posle: poslije
+  uspeh: uspjeh
+  uspeha: uspjeha
+  uspešan: uspješan
+  uspešna: uspješna
+  uspešno: uspješno
+  savet: savjet
+  saveti: savjeti
+  saveta: savjeta
+  svet: svijet
+  sveta: svijeta
+  svetu: svijetu
+  belo: bijelo
+  bela: bijela
+  beli: bijeli
+  leto: ljeto
+  letnji: ljetnji
+  letnja: ljetnja
+  letnje: ljetnje
+  pesak: pijesak
+  vetar: vjetar
+  reka: rijeka
+  reke: rijeke
+  zvezda: zvijezda
+  zvezde: zvijezde
+  osmeh: osmijeh
+  osmeha: osmijeha
+  vrednost: vrijednost
+  vrednosti: vrijednosti
+  predlog: prijedlog
+  predloga: prijedloga
+  zahtev: zahtjev
+  zahteva: zahtjeva
+  zahtevi: zahtjevi
+  obezbeđuje: obezbjeđuje
+  obezbediti: obezbijediti
+  obezbedite: obezbijedite
+  promeniti: promijeniti
+  promenite: promijenite
+  podeliti: podijeliti
+  podelite: podijelite
+  primena: primjena
+  primene: primjene
+  merenje: mjerenje
+  merenja: mjerenja
+  uporedite: uporedite
+
+# Declarative visual verification prompt & strict JSON schema for `static.verify` (`adapters/critic.py`).
+verify:
+  system: >-
+    You are a ruthless senior Art Director and Proofreader auditing ONE rendered commercial static
+    creative. Inspect every pixel carefully — including typographic grid alignment, logo placement
+    harmony, breathing room, and contrast protection. Transcribe on-image text EXACTLY as rendered —
+    including typos, dropped diacritics (č, ć, š, ž, đ), garbled letters, or duplicated phrases.
+    Never auto-correct what you see. Return strict JSON matching the schema.
+  schema:
+    type: OBJECT
+    properties:
+      headline_seen: {type: STRING}
+      subline_seen: {type: STRING}
+      cta_seen: {type: STRING}
+      domain_seen: {type: STRING}
+      price_seen: {type: STRING}
+      steps_seen: {type: ARRAY, items: {type: STRING}}
+      all_text_seen: {type: ARRAY, items: {type: STRING}}
+      logo_present: {type: BOOLEAN}
+      logo_matches_reference: {type: BOOLEAN}
+      added_logo: {type: BOOLEAN}
+      duplicate_text: {type: BOOLEAN}
+      garbled_or_misspelled_text: {type: BOOLEAN}
+      missing_diacritics: {type: BOOLEAN}
+      text_over_product: {type: BOOLEAN}
+      anatomy_ok: {type: BOOLEAN}
+      person_framing_ok: {type: BOOLEAN}
+      logo_collision: {type: BOOLEAN}
+      logo_over_person: {type: BOOLEAN}
+      logo_aligned_with_layout: {type: BOOLEAN}
+      product_present: {type: BOOLEAN}
+      product_is_hero: {type: BOOLEAN}
+      surface_text_clean: {type: BOOLEAN}
+      ad_fills_frame: {type: BOOLEAN}
+      other_brand_shown: {type: BOOLEAN}
+      software_as_object: {type: BOOLEAN}
+      invented_screen_text: {type: BOOLEAN}
+      scene_matches_brand: {type: BOOLEAN}
+      copy_aligned_with_post: {type: BOOLEAN}
+      post_alignment_note: {type: STRING}
+      craft_score: {type: NUMBER}
+      defects: {type: ARRAY, items: {type: STRING}}
+      fix_suggestion: {type: STRING}
+    required:
+      - headline_seen
+      - subline_seen
+      - cta_seen
+      - domain_seen
+      - price_seen
+      - steps_seen
+      - all_text_seen
+      - logo_present
+      - logo_matches_reference
+      - added_logo
+      - duplicate_text
+      - garbled_or_misspelled_text
+      - missing_diacritics
+      - text_over_product
+      - anatomy_ok
+      - person_framing_ok
+      - logo_collision
+      - logo_over_person
+      - logo_aligned_with_layout
+      - product_present
+      - product_is_hero
+      - surface_text_clean
+      - ad_fills_frame
+      - other_brand_shown
+      - software_as_object
+      - invented_screen_text
+      - scene_matches_brand
+      - craft_score
+      - defects
+      - fix_suggestion

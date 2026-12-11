@@ -1,0 +1,81 @@
+version: 1
+profile: data-news-breakdown
+title: Data & News Breakdown
+production_grammar: explainer_ui
+aspect: "9:16"
+target_duration_s: [35, 55]
+wpm_range: [160, 185]
+word_range: [95, 165]
+hook_max_words: 14
+frame0_max_words: 5
+beats_range: [4, 6]
+min_short_punches: 2
+require_hook_number: true
+min_staged_openers: 3
+default_goal: views
+default_formula: problem-proof-payoff
+preferred_hook_mechanisms:
+  - specificity_numbers
+  - timeliness_fomo
+  - contrarian
+  - stakes_cost
+  - curiosity_gap
+closing_rule: >-
+  Deliver one sharp analytical synthesis resolving the opening data contradiction, then
+  close directly into the bold kinetic_poster_close — zero spoken "subscribe for more news".
+doctrine:
+  - >-
+    Open on Frame 0 with a verified claim-and-contradiction anchored by a concrete number,
+    percentage, currency figure, or year (<= 14 spoken words).
+  - >-
+    Commit to one clear idea per visual beat with its single hero number or keyword as the
+    largest element in frame, citing exact units and time periods on every data beat.
+  - >-
+    Write for continuous 2.5D/3D camera motion across animated charts, headlines, timelines,
+    and comparison bars — never trap the viewer on a frozen chart for > 4 seconds.
+  - >-
+    Connect beats with sharp analytical causation ("Here is why", "Look at the gap", "Until
+    Q3", "Meanwhile") and at least two 2-7 word punches highlighting inflection points.
+  - >-
+    Enforce zero tolerance for unsourced numbers, rounded fabrications, or vague editorial
+    hype; every figure must trace verbatim to the verified source brief.
+  - >-
+    Provide 3-5 genuinely distinct staged data openers (e.g., headline-vs-chart reveal,
+    split-screen scale jump, rolling timeline dive — never 3 headlines on the same static bar).
+beat_schema:
+  - beat: 1
+    name: data_contradiction_hook
+    role: Frame-0 shock number or headline contradiction that challenges conventional wisdom.
+    visual_cue: Animated hero metric counter or clipped headline highlight with <= 5-word tension banner.
+  - beat: 2
+    name: scale_and_baseline
+    role: Put the opening number in unmistakable real-world scale using a clean comparison.
+    visual_cue: Continuous 2.5D camera pan into animated versus bars with sourced units and period.
+  - beat: 3
+    name: inflection_mechanism
+    role: Zoom into the specific event, chart bend, or structural driver behind the trend.
+    visual_cue: Macro camera dive (1.0x -> 2.0x) onto the highlighted curve point or archival clipping.
+  - beat: 4
+    name: real_world_stakes
+    role: Translate the macro data into concrete consequences for real people or businesses.
+    visual_cue: Multi-card cascade or clean ranked comparison bars timed to crisp spoken punches.
+  - beat: 5
+    name: analytical_payoff_close
+    role: Close the loop back to Beat 1 with one quotable synthesis line into kinetic_poster_close.
+    visual_cue: Wide camera pull-back revealing the full trend before smooth kinetic poster close.
+judge_axes:
+  - hook_stop_power
+  - truth_and_proof
+  - visual_staging
+  - spoken_rhythm_and_cadence
+  - payoff_and_retention
+  - zero_ai_slop
+  - data_clarity_and_sourcing
+judge_axis_rubrics:
+  hook_stop_power: Does the opening number/contradiction immediately trigger a "wait, really?" scroll-stop?
+  truth_and_proof: Is every single statistic, unit, date, and source 100% faithful to the brief with zero invention?
+  visual_staging: Do the 3+ staged openers stage genuinely different kinetic visual metaphors rather than one recycled chart?
+  spoken_rhythm_and_cadence: Crisp, authoritative news-explainer cadence (160-185 WPM) with clean pauses around key figures?
+  payoff_and_retention: Does each data beat escalate clarity and conclude with a share-worthy analytical takeaway?
+  zero_ai_slop: Free of clickbait filler ("what happened next will shock you") and generic AI commentary?
+  data_clarity_and_sourcing: Is every beat structured around one crystal-clear metric/idea per screen with explicit units and time windows?

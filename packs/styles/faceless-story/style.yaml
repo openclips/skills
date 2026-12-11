@@ -1,0 +1,26 @@
+version: "2.3.0"
+slug: faceless-story
+title: Faceless Visual Story
+summary: Vertical story told by a narrator with nobody on camera via deterministic Three.js 2D-in-3D / stylized 3D code animation (plus Route A/B cinema footage when supplied), built on a tight 4-beat 125-145 word paradox-contrast-mechanism-payoff script at 165-195 WPM, three-word outlined captions with ember stress, preserved atmospheric ambience, and a rich kinetic poster or brand-tinted slate close.
+channels:
+  - short-vertical
+production_grammar: code_animation
+look:
+  accent: "#ffb862"
+  ink: "#14100f"
+  paper: "#f2eadc"
+  feel: hushed misty suspenseful
+  end_frame: kinetic_poster_close
+  captions:
+    words: 3
+    ground: outline
+    stress: accent
+    font: inter-variable
+    weight: 800
+  panel:
+    corner: 40
+defaults:
+  aspect: "9:16"
+  presenter_mode: faceless_narrator
+  realism_tier: editorial_cinema
+  production_grammar: code_animation

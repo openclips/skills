@@ -1,0 +1,39 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "openclips",
+  "owner": {
+    "name": "OpenClips",
+    "url": "https://openclips.ai"
+  },
+  "metadata": {
+    "description": "Official OpenClips v2 plugin marketplace for multi-account video and visual content production.",
+    "version": "0.5.4",
+    "pluginRoot": "./plugins"
+  },
+  "plugins": [
+    {
+      "name": "openclips",
+      "source": "./plugins/openclips",
+      "version": "0.5.4",
+      "description": "Produce brand-consistent videos, short-form reels, thumbnails, static posts, and carousels in any language through the 9-tool OpenClips MCP server with Money Gate and OpenClips Memory self-improvement.",
+      "author": {
+        "name": "OpenClips",
+        "url": "https://openclips.ai"
+      },
+      "homepage": "https://openclips.ai",
+      "repository": "https://github.com/openclips/skills",
+      "category": "media",
+      "keywords": [
+        "openclips",
+        "video",
+        "reels",
+        "shorts",
+        "social-posts",
+        "carousels",
+        "thumbnails",
+        "mcp",
+        "creative-director"
+      ]
+    }
+  ]
+}

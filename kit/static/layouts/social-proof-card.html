@@ -1,0 +1,211 @@
+<!--layout
+{"layout": "social-proof-card",
+ "what": "An editorial customer testimonial card set on a surface-alt panel over the surface ground with an optional rating line, italic serif quote, two-line author attribution and logo.",
+ "when": "Verified customer reviews, client testimonials, case-study proof slides, and trust-building feed posts where one authentic voice carries the frame.",
+ "slots": {"picture": {"type": "picture", "required": false},
+           "rating": {"type": "text", "max": 24, "rows": 1, "face": "display"},
+           "quote": {"type": "text", "required": true, "max": 140, "rows": 5, "face": "carry"},
+           "author": {"type": "text", "required": true, "max": 36, "rows": 1, "face": "display"},
+           "role": {"type": "text", "max": 48, "rows": 1, "face": "display"},
+           "logo": {"type": "logo"}},
+ "room": {"tall": ["Keep any optional background texture soft and understated across the full vertical frame.",
+                   "The centered editorial testimonial card occupies the middle safe area, leaving calm perimeter margins."],
+          "square": ["Keep any optional background photograph atmospheric and low-contrast across the frame.",
+                     "The centered proof panel spans the safe area, so avoid detailed subjects behind the card."],
+          "wide": ["Keep any optional background photograph soft and even across the widescreen canvas.",
+                   "The wide editorial proof panel anchors the center safe area cleanly."]},
+ "evidence": "Designed for ADR-0015 HTML Design System v2 across tall, square and wide frames. Uses the kit's italic serif (`carry`) for the customer quote and separates `author` and `role` on two crisp lines (aligning with the standing two-line name-block rule) inside a padded `--surface-alt` panel with `--border` and `--radius`."}
+-->
+<!-- A layout holds no pixel, no colour and no typeface: every length is a share of `--u`, every colour reads semantic
+     or board tokens, and every face is a type token of `kit/static/page.html`. -->
+<style>
+  .sp-ground {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 16% 18%, color-mix(in srgb, var(--accent) 14%, transparent) 0%, transparent 56%),
+      var(--surface, var(--ink));
+  }
+  .sp-picture {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.18;
+  }
+  .sp-veil {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--surface, var(--ink)) 72%, transparent);
+  }
+  .sp-picture[hidden] + .sp-veil {
+    display: none;
+  }
+  .sp {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: calc(var(--u) * 2.6);
+  }
+  .sp-card {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: calc(var(--u) * 4.8);
+    border-radius: var(--radius, calc(var(--u) * 2.6));
+    background: var(--surface-alt, color-mix(in srgb, var(--surface, var(--ink)) 92%, var(--on-surface, var(--paper))));
+    border: calc(var(--u) * 0.18) solid var(--border, color-mix(in srgb, var(--on-surface, var(--paper)) 14%, transparent));
+    width: 100%;
+  }
+  .sp-top {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(var(--u) * 2.2);
+    width: 100%;
+  }
+  .sp-bar {
+    width: calc(var(--u) * 8);
+    height: calc(var(--u) * 0.55);
+    border-radius: calc(var(--u) * 0.4);
+    background: var(--accent);
+    flex: none;
+  }
+  .sp-rating {
+    font-family: var(--display);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    width: 100%;
+    --most: 3.6;
+    --tall: 6;
+  }
+  .sp-quote-wrap {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: calc(var(--u) * 2) 0;
+  }
+  .sp-quote {
+    font-family: var(--carry);
+    font-style: italic;
+    font-weight: 600;
+    line-height: 1.18;
+    text-wrap: balance;
+    color: var(--on-surface, var(--paper));
+    width: 100%;
+    --most: 7.4;
+    --tall: 44;
+  }
+  .sp-quote em {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .sp-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(var(--u) * 0.9);
+    padding-top: calc(var(--u) * 2.4);
+    border-top: calc(var(--u) * 0.16) solid var(--border, color-mix(in srgb, var(--on-surface, var(--paper)) 14%, transparent));
+    width: 100%;
+  }
+  .sp-author {
+    font-family: var(--display);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    color: var(--on-surface, var(--paper));
+    width: 100%;
+    --most: 4;
+    --tall: 6;
+  }
+  .sp-role {
+    font-family: var(--display);
+    font-weight: 450;
+    line-height: 1.2;
+    color: var(--muted, color-mix(in srgb, var(--on-surface, var(--paper)) 72%, transparent));
+    width: 100%;
+    --most: 3.4;
+    --tall: 5.5;
+  }
+  .sp-foot {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .sp-logo {
+    flex: none;
+    width: auto;
+    height: calc(var(--u) * 5.2);
+  }
+  #root[data-frame="square"] .sp {
+    gap: calc(var(--u) * 2);
+  }
+  #root[data-frame="square"] .sp-card {
+    padding: calc(var(--u) * 4);
+  }
+  #root[data-frame="square"] .sp-quote {
+    --most: 6.6;
+    --tall: 36;
+  }
+  #root[data-frame="square"] .sp-meta {
+    padding-top: calc(var(--u) * 1.8);
+  }
+  #root[data-frame="square"] .sp-logo {
+    height: calc(var(--u) * 4.6);
+  }
+  #root[data-frame="wide"] .sp-card {
+    padding: calc(var(--u) * 5) calc(var(--u) * 6);
+  }
+  #root[data-frame="wide"] .sp-rating {
+    --most: 4.2;
+    --tall: 7;
+  }
+  #root[data-frame="wide"] .sp-quote {
+    --most: 9;
+    --tall: 38;
+  }
+  #root[data-frame="wide"] .sp-author {
+    --most: 4.6;
+    --tall: 7;
+  }
+  #root[data-frame="wide"] .sp-role {
+    --most: 3.8;
+    --tall: 6;
+  }
+  #root[data-frame="wide"] .sp-logo {
+    height: calc(var(--u) * 6.4);
+  }
+</style>
+<div class="sp-ground"></div>
+<img data-slot="picture" class="sp-picture" alt="" />
+<div class="sp-veil"></div>
+<div id="safe" class="sp">
+  <div class="sp-card">
+    <div class="sp-top">
+      <div class="sp-bar"></div>
+      <div data-slot="rating" class="sp-rating"></div>
+    </div>
+    <div class="sp-quote-wrap">
+      <div data-slot="quote" class="sp-quote"></div>
+    </div>
+    <div class="sp-meta">
+      <div data-slot="author" class="sp-author"></div>
+      <div data-slot="role" class="sp-role"></div>
+    </div>
+  </div>
+  <div class="sp-foot">
+    <img data-slot="logo" class="sp-logo" alt="" />
+  </div>
+</div>

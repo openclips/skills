@@ -1,0 +1,81 @@
+# The v2 platform core and bundled data (`packs/`, `kit/`, `config/models.yaml`) as a standalone
+# installable package, so external host backends can import `openclips-core` outside
+# any repository checkout.
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openclips-core"
+dynamic = ["version"]
+description = "The core of the OpenClips platform: Accounts, Boards, Runs, and OpenClips Memory behind one table of tools."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+keywords = [
+    "mcp",
+    "ai-agents",
+    "claude-code",
+    "video-generation",
+    "creative-director",
+    "agent-skills",
+    "openclips",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Multimedia :: Video",
+    "Topic :: Multimedia :: Graphics",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+# numpy and OpenCV measure style colours & faces; fonttools checks bundled font glyph coverage at runtime (`core/fonts.py`).
+dependencies = ["pyyaml>=6", "numpy", "opencv-python-headless", "fonttools>=4.50"]
+
+[project.urls]
+Homepage = "https://openclips.ai"
+Documentation = "https://github.com/openclips/skills#readme"
+Repository = "https://github.com/openclips/skills"
+Issues = "https://github.com/openclips/skills/issues"
+Changelog = "https://github.com/openclips/skills/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+mcp = ["mcp>=2.3,<3"]   # `core.mcp`: stdio and Streamable HTTP MCP server
+dev = ["pytest>=8", "pytest-xdist>=3.5", "packaging>=24"]   # offline test suite & validation gate
+
+[project.scripts]
+openclips-mcp = "core.mcp:main"
+
+[tool.setuptools]
+packages = [
+    "core",
+    "core.steps",
+    "adapters",
+    "adapters.providers",
+    "adapters.research",
+    "adapters.perf",
+    "adapters.scene3d",
+    "adapters._bundled",
+    "adapters._bundled.packs",
+    "adapters._bundled.kit",
+    "adapters._bundled.config",
+]
+include-package-data = false
+
+[tool.setuptools.dynamic]
+version = {attr = "core.__version__"}
+
+[tool.setuptools.package-dir]
+"adapters._bundled.packs" = "packs"
+"adapters._bundled.kit" = "kit"
+"adapters._bundled.config" = "config"
+
+[tool.setuptools.package-data]
+core = ["tools.yaml"]
+"adapters._bundled.packs" = ["**/*"]
+"adapters._bundled.kit" = ["**/*"]
+"adapters._bundled.config" = ["models.yaml"]

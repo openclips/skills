@@ -1,0 +1,205 @@
+<!--layout
+{"layout": "split-editorial",
+ "what": "An architectural 50/50 split pairing a full-bleed photograph half with a clean surface editorial copy half separated by a crisp accent hairline.",
+ "when": "Feature announcements, product stories, founder notes, or editorial feed posts that deserve an unedited full-bleed photograph alongside structured headline and body copy.",
+ "slots": {"picture": {"type": "picture", "required": true},
+           "kicker": {"type": "text", "max": 24, "rows": 1, "face": "display"},
+           "headline": {"type": "text", "required": true, "max": 42, "rows": 3, "face": "display"},
+           "body": {"type": "text", "max": 96, "rows": 4, "face": "display"},
+           "logo": {"type": "logo"}},
+ "room": {"tall": ["The main subject sits comfortably centered in the upper half of the photograph.",
+                   "Keep focal details away from the extreme bottom edge where the horizontal split line crosses the frame."],
+          "square": ["The main subject sits comfortably centered in the upper half of the frame.",
+                     "Keep focal details clear of the horizontal midpoint where the editorial copy panel begins."],
+          "wide": ["The main subject sits comfortably centered in the right half of the frame.",
+                   "Keep focal details clear of the vertical center seam where the editorial copy column meets the photograph."]},
+ "evidence": "Designed on 2026-12-08 for ADR-0015 HTML Design System v2 across tall, square and wide frames. Aligns the photo seam to `--safe-t`/`--safe-h` (vertical) and `--safe-l`/`--safe-w` (wide) so full-bleed photography never crowds copy out of platform safe boxes across 4:5, 1:1, 9:16 and 16:9 sizes. Nobody has judged an output of this layout yet."}
+-->
+<!-- A layout holds no pixel, no colour and no typeface: every length is a share of `--u`, every colour reads semantic
+     or board tokens, and every face is a type token of `kit/static/page.html`. -->
+<style>
+  .se-ground {
+    position: absolute;
+    inset: 0;
+    background: var(--surface, var(--ink));
+  }
+  .se-media {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: calc(var(--safe-t) + var(--safe-h) * 0.45);
+    overflow: hidden;
+    background: var(--surface-alt, color-mix(in srgb, var(--surface, var(--ink)) 90%, var(--on-surface, var(--paper))));
+  }
+  .se-picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .se-rule {
+    position: absolute;
+    top: calc(var(--safe-t) + var(--safe-h) * 0.45);
+    left: 0;
+    width: 100%;
+    height: calc(var(--u) * 0.45);
+    background: var(--accent);
+  }
+  .se {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+  }
+  .se-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    width: 100%;
+    height: calc(var(--safe-h) * 0.55);
+    padding-top: calc(var(--u) * 3.2);
+  }
+  .se-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+  }
+  .se-kicker {
+    font-family: var(--display);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding-left: calc(var(--u) * 1.5);
+    border-left: calc(var(--u) * 0.45) solid var(--accent);
+    margin-bottom: calc(var(--u) * 1.8);
+    width: 100%;
+    --most: 3.4;
+    --tall: 5.5;
+  }
+  .se-headline {
+    font-family: var(--display);
+    font-weight: 750;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    color: var(--on-surface, var(--paper));
+    width: 100%;
+    --most: 8.2;
+    --tall: 24;
+  }
+  .se-headline em {
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--accent);
+  }
+  .se-body {
+    font-family: var(--display);
+    font-weight: 450;
+    line-height: 1.34;
+    color: var(--muted, color-mix(in srgb, var(--on-surface, var(--paper)) 74%, transparent));
+    margin-top: calc(var(--u) * 2);
+    width: 100%;
+    --most: 3.8;
+    --tall: 17;
+  }
+  .se-body em {
+    color: var(--on-surface, var(--paper));
+    font-weight: 600;
+  }
+  .se-foot {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding-top: calc(var(--u) * 1.4);
+  }
+  .se-logo {
+    flex: none;
+    width: auto;
+    height: calc(var(--u) * 5.2);
+  }
+  #root[data-frame="square"] .se-panel {
+    padding-top: calc(var(--u) * 2.4);
+  }
+  #root[data-frame="square"] .se-kicker {
+    margin-bottom: calc(var(--u) * 1.2);
+    --most: 3.2;
+    --tall: 4.5;
+  }
+  #root[data-frame="square"] .se-headline {
+    --most: 7.2;
+    --tall: 18.5;
+  }
+  #root[data-frame="square"] .se-body {
+    margin-top: calc(var(--u) * 1.4);
+    --most: 3.4;
+    --tall: 12.5;
+  }
+  #root[data-frame="square"] .se-logo {
+    height: calc(var(--u) * 4.4);
+  }
+  #root[data-frame="wide"] .se-media {
+    top: 0;
+    left: auto;
+    right: 0;
+    width: calc(100% - var(--safe-l) - var(--safe-w) * 0.50);
+    height: 100%;
+  }
+  #root[data-frame="wide"] .se-rule {
+    top: 0;
+    left: calc(var(--safe-l) + var(--safe-w) * 0.50);
+    width: calc(var(--u) * 0.45);
+    height: 100%;
+  }
+  #root[data-frame="wide"] .se {
+    justify-content: flex-start;
+  }
+  #root[data-frame="wide"] .se-panel {
+    width: calc(var(--safe-w) * 0.47);
+    height: 100%;
+    padding-top: 0;
+    padding-right: calc(var(--u) * 2.4);
+  }
+  #root[data-frame="wide"] .se-copy {
+    flex: 1;
+    justify-content: center;
+  }
+  #root[data-frame="wide"] .se-kicker {
+    margin-bottom: calc(var(--u) * 2.2);
+    --most: 4;
+    --tall: 6.5;
+  }
+  #root[data-frame="wide"] .se-headline {
+    --most: 11;
+    --tall: 34;
+  }
+  #root[data-frame="wide"] .se-body {
+    margin-top: calc(var(--u) * 2.4);
+    --most: 4.4;
+    --tall: 22;
+  }
+  #root[data-frame="wide"] .se-logo {
+    height: calc(var(--u) * 6.5);
+  }
+</style>
+<div class="se-ground"></div>
+<div class="se-media">
+  <img data-slot="picture" class="se-picture" alt="" />
+</div>
+<div class="se-rule"></div>
+<div id="safe" class="se">
+  <div class="se-panel">
+    <div class="se-copy">
+      <div data-slot="kicker" class="se-kicker"></div>
+      <div data-slot="headline" class="se-headline"></div>
+      <div data-slot="body" class="se-body"></div>
+    </div>
+    <div class="se-foot">
+      <img data-slot="logo" class="se-logo" alt="" />
+    </div>
+  </div>
+</div>

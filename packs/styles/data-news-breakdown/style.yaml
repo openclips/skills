@@ -1,0 +1,29 @@
+version: "2.2.0"
+slug: data-news-breakdown
+title: "Data & News Breakdown"
+summary: Vertical and widescreen data breakdown narrated with nobody on camera, one idea per screen with its keyword the largest thing in frame, joined by a moving camera through continuous deterministic Three.js 3D/2.5D motion charts (zero frozen screens), a claim-and-contradiction hook from frame 0, sourced units and period on every data frame, Scribe word-by-word three-word boxed captions with the keyword as the one accent word, muted B-roll stems with minimal sound cues, and a bold kinetic poster close.
+channels:
+  - short-vertical
+  - long-horizontal
+  - static-social
+production_grammar: explainer_ui
+look:
+  accent: "#ff8c42"
+  ink: "#0c111d"
+  paper: "#edf1f7"
+  feel: sober precise authoritative
+  ground_luma: 25
+  end_frame: kinetic_poster_close
+  captions:
+    words: 3
+    ground: box
+    stress: accent
+    font: inter-variable
+    weight: 700
+  panel:
+    corner: 12
+defaults:
+  aspect: "9:16"
+  presenter_mode: faceless_narrator
+  realism_tier: documentary_studio
+  production_grammar: explainer_ui

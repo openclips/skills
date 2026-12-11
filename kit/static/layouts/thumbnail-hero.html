@@ -1,0 +1,78 @@
+<!--layout
+{"layout": "thumbnail-hero",
+ "what": "A high-contrast wide video thumbnail with a large left-aligned headline, optional accent kicker badge, brand logo and full-bleed hero subject on the right.",
+ "when": "16:9 YouTube and video thumbnails that must remain bold and legible at 120 px wide while keeping the bottom-right length badge zone completely clear.",
+ "slots": {"picture": {"type": "picture", "required": true},
+           "kicker": {"type": "text", "max": 14, "rows": 1, "face": "display", "min_cap_scale": 0.38},
+           "headline": {"type": "text", "required": true, "max": 22, "rows": 2, "face": "display"},
+           "logo": {"type": "logo"}},
+ "shade": {"token": "shade-width", "default_pct": 46, "min_pct": 22, "max_pct": 62, "subject_margin_pct": 8},
+ "room": {"wide": ["The main subject stands in the right half of the frame, facing slightly left.",
+                   "The left half of the frame stays calm, plain and unobstructed: nothing stands in it."]},
+ "evidence": "Designed for YouTube and widescreen video thumbnails (`youtube/thumbnail`, 1280x720, `min_cap: 96`, `seen_at: [168, 120]`). Anchors every word and the logo in the left 58% of the safe box so nothing collides with the bottom-right length badge ([794, 475, 1280, 720]) or top-right watch-later icons ([1158, 0, 1280, 209]), and ends `.th-veil` at `--shade-width` (default 46%) so the text-side shade never washes over the right-side hero subject."}
+-->
+<!-- A layout holds no pixel, no colour and no typeface: every length is a share of `--u`, every colour is one of the
+     board's three tokens, and every face is a type token of `kit/static/page.html`. -->
+<style>
+  .th-picture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .th-veil {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--ink) 94%, transparent) 0%,
+      color-mix(in srgb, var(--ink) 76%, transparent) calc(var(--shade-width, 46%) * 0.58),
+      color-mix(in srgb, var(--ink) 28%, transparent) calc(var(--shade-width, 46%) * 0.84),
+      transparent var(--shade-width, 46%)
+    );
+  }
+  .th {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .th-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 58%;
+  }
+  .th-kicker {
+    font-family: var(--display);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    padding: 0.14em 0.42em;
+    border-radius: 0.2em;
+    background: var(--accent);
+    color: var(--on-accent);
+    margin-bottom: calc(var(--u) * 2.5);
+    --most: 7.5;
+    --tall: 10;
+  }
+  .th-headline {
+    font-family: var(--display);
+    font-weight: 800;
+    line-height: 0.96;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    color: var(--paper);
+    width: 100%;
+    --most: 28;
+    --tall: 56;
+  }
+  .th-headline em { font-weight: 700; letter-spacing: 0; color: var(--accent); }
+  .th-logo { flex: none; width: auto; height: calc(var(--u) * 8); }
+</style>
+<img data-slot="picture" class="th-picture" alt="" />
+<div class="th-veil"></div>
+<div id="safe" class="th">
+  <div class="th-stack">
+    <div data-slot="kicker" class="th-kicker"></div>
+    <div data-slot="headline" class="th-headline"></div>
+  </div>
+  <img data-slot="logo" class="th-logo" alt="" />
+</div>

@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "oc-mcp": {
+      "type": "stdio",
+      "command": "bash",
+      "args": [
+        "./plugins/openclips/scripts/run-mcp.sh"
+      ]
+    }
+  }
+}

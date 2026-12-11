@@ -1,0 +1,31 @@
+version: 1
+production_grammar: explainer_ui
+pacing:
+  cuts_per_minute: 12
+  shot_seconds_min: 1.5
+  shot_seconds_max: 6.0
+  pause_max_s: 0.30
+  pause_at_cut_s: 0.47
+captions:
+  enabled: true
+  words_per_block: 3
+  style: boxed-accent
+  position: seam-or-lower-safe
+transitions:
+  default: hard-cut
+  cover_rush_s: 0.4
+  cover_settle_s: 1.0
+sound:
+  music_energy: low
+  duck_db: -18
+  master_lufs: -14
+  sfx_policy: minimal
+  native_audio: mute
+hooks:
+  max_words: 10
+  preferred_kinds:
+    - then-vs-now
+    - shock-number
+    - versus-chart
+    - how-to-promise
+    - expert-claim

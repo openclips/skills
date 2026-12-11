@@ -1,0 +1,80 @@
+version: 1
+profile: saas-product-demo
+title: SaaS Product Demo
+production_grammar: explainer_ui
+aspect: "9:16"
+target_duration_s: [25, 40]
+wpm_range: [165, 190]
+word_range: [75, 125]
+hook_max_words: 12
+frame0_max_words: 5
+beats_range: [3, 5]
+min_short_punches: 2
+require_hook_number: false
+min_staged_openers: 3
+default_goal: leads
+default_formula: problem-proof-payoff
+preferred_hook_mechanisms:
+  - stakes_cost
+  - transformation
+  - specificity_numbers
+  - mistake_negativity
+  - authority_proof
+closing_rule: >-
+  Show the actual finished product output on screen BEFORE the rising end sheet, then land
+  one specific, concrete next action (never generic "learn more", "unlock", or "get started").
+doctrine:
+  - >-
+    Lead with tangible workflow friction or an immediate finished-output reveal (<= 12 words),
+    never a slow brand intro or feature laundry list.
+  - >-
+    Anchor every beat in ONE visible software interaction rebuilt as crisp interactive HTML/CSS
+    motion graphics (cursor click, live input, state change, real output preview) timed to the
+    spoken stress word — never hold a static UI screen > 4 seconds.
+  - >-
+    Whenever the demo displays an input prompt, workflow step, or upfront price/cost card,
+    immediately follow it with the REAL finished deliverable so the viewer sees concrete proof.
+  - >-
+    Write plain, specific practitioner language (75-125 words, sentence-case UI callouts, at
+    least two 2-7 word punches) — strictly ban corporate SaaS buzzwords ("elevate",
+    "revolutionize", "unlock the power", "seamless synergy").
+  - >-
+    Keep Frame-0 text <= 5 words framing the concrete workflow problem or time/cost win without
+    duplicating the spoken hook verbatim.
+  - >-
+    Provide 3-5 genuinely distinct staged demo openers (e.g., finished-result-first reveal,
+    painful manual workflow interrupt, split before/after UI comparison — never 3 taglines over
+    the same dashboard shot).
+beat_schema:
+  - beat: 1
+    name: workflow_pain_or_result_hook
+    role: Hook immediately on the wasted workflow step or flash the finished deliverable first.
+    visual_cue: Interactive UI state jump or split presenter/UI hook with <= 5-word tension label.
+  - beat: 2
+    name: single_action_input
+    role: Show the exact simple input or single click the user performs inside the product.
+    visual_cue: Macro 1.3x zoom on rebuilt UI with animated cursor clicking on the spoken stress word.
+  - beat: 3
+    name: live_output_proof
+    role: Immediately display the real finished deliverable or measurable before/after outcome.
+    visual_cue: Smooth UI transition revealing the rendered output artifact or ranked metric bars.
+  - beat: 4
+    name: concrete_outcome_and_sheet
+    role: Summarize the concrete gain inside 35 s and bridge cleanly into the rising end sheet.
+    visual_cue: Clean rising end sheet with brand logo, single largest-type ask, and address.
+judge_axes:
+  - hook_stop_power
+  - truth_and_proof
+  - visual_staging
+  - spoken_rhythm_and_cadence
+  - payoff_and_retention
+  - zero_ai_slop
+  - product_proof_in_motion
+judge_axis_rubrics:
+  hook_stop_power: Does the first 2 seconds hook a real buyer via sharp workflow pain or unmistakable output proof?
+  truth_and_proof: Are all features, workflow steps, prices, and metrics strictly grounded in the source brief?
+  visual_staging: Do the 3+ staged openers showcase genuinely different visual entries (pain, output preview, live UI action)?
+  spoken_rhythm_and_cadence: Crisp, hands-on demo pacing (165-190 WPM) with clean punches timed to UI clicks?
+  payoff_and_retention: Does the demo deliver a real visible output result inside 35 seconds and a specific, earned close?
+  zero_ai_slop: Completely free of generic SaaS buzzwords, vague promises, and stock CTAs?
+  product_proof_in_motion: Does every beat animate a concrete product action + real output rather than describing features abstractly?

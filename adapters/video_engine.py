@@ -1,0 +1,5421 @@
+"""Dual-engine video rendering, FFprobe/FFmpeg measurement, and cut-review strip adapter.
+
+Pure adapter: zero imports from `core/`. Implements HyperFrames-first video routing:
+- HyperFrames (`adapters/renderer.py`, `renderer.ENGINE`) is the primary default engine (`auto`)
+  for vertical (`9:16`), square (`1:1`), and landscape (`16:9`) edited films, HTML/UI beats
+  (`needs_html` or `device in ("screen", "card")`), and Cloud Linux worker containers.
+- EffectCraft (`effectcraft-cli` 0.25.1) is retained strictly as an optional/deprecated fallback:
+  explicit `requested="effectcraft"` for vertical non-HTML timelines, or automatic fallback when
+  HyperFrames is unavailable on a host where `effectcraft-cli` is installed.
+- Every font comes from the kit shelf (`kit/fonts/` copied beside the HyperFrames page or via
+  `EFFECTCRAFT_FONT_DIRS`), never machine fonts.
+- Clean subprocess environments strip ALL provider API keys and telemetry.
+- Zero per-frame grain/noise effects over the frame (keeps file size clean and prevents bitrate bloat).
+- Captions are strictly >= 30 px: boxed, outlined, or bare on a soft shade; they move `editorial`
+  (words rise into focus one by one, `*marked*` keywords in mixed type), `kinetic` (words snap up, stressed ones pop)
+  or `calm` (one fade), the same in both engines so keywords stand out clearly.
+- Cut review contact strips tile frames around every cut boundary to catch 1–2 frame defects.
+"""
+from __future__ import annotations
+
+import html
+import json
+import math
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+from adapters import audio as audio_adapter
+from adapters import paths, renderer
+
+EFFECTCRAFT_TOOL = "effectcraft-cli"
+EFFECTCRAFT_VERSION = "0.25.1"
+HYPERFRAMES_ENGINE = renderer.ENGINE
+HYPERFRAMES_VERSION = renderer.VERSION
+
+_DEFAULT_KIT_DIR = paths.kit_dir()
+_DEFAULT_KIT_FONTS_DIR = paths.fonts_dir()
+KIT_DIR = _DEFAULT_KIT_DIR
+KIT_FONTS_DIR = _DEFAULT_KIT_FONTS_DIR
+HTML_ONLY_DEVICES = frozenset({"screen", "card", "cards"})
+
+
+def kit_dir() -> Path:
+    """Resolve the active Renderer Kit directory via the shared 3-tier resolver."""
+    return Path(KIT_DIR) if KIT_DIR != _DEFAULT_KIT_DIR else paths.kit_dir()
+
+
+def kit_fonts_dir() -> Path:
+    """Resolve the bundled desktop font shelf (`kit/fonts/`)."""
+    if KIT_FONTS_DIR != _DEFAULT_KIT_FONTS_DIR:
+        return Path(KIT_FONTS_DIR)
+    return kit_dir() / "fonts"
+
+
+def kit_vendor_dir() -> Path:
+    """Resolve the offline browser vendor scripts directory (`kit/vendor/`)."""
+    return kit_dir() / "vendor"
+
+
+def kit_video_widgets_dir() -> Path:
+    """Resolve the reusable brand-neutral Video Widgets directory (`kit/video/widgets/`)."""
+    return kit_dir() / "video" / "widgets"
+
+MIN_CAPTION_PX = 30
+PICTURE_KBPS = 40000
+READY_S = 15
+RENDER_S = 600
+FADE_S = 0.6   # how long words with no box take to fade in or out (s)
+CAPTION_MOTIONS = ("editorial", "kinetic", "calm")
+KEY_SCALE = 1.23   # how much larger a stressed keyword is set than its lead words (mixed type)
+# How each word comes in: (seconds after the word before it, seconds it takes)
+WORD_TIMES = {"editorial": (0.11, 0.62), "kinetic": (0.06, 0.30)}
+
+_JS_EASINGS = (
+    "function cl(x){return Math.min(Math.max(x,0),1);} "
+    "function eo(x){x=cl(x);return x>=1?1:1-Math.pow(2,-10*x);} "
+    "function io(x){x=cl(x);return x<0.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;} "
+    "function ei(x){x=cl(x);return x*x;} "
+    "function p3(x){x=cl(x);return 1-Math.pow(1-x,3);} "
+)
+
+
+class EngineError(Exception):
+    """Video rendering engine error carrying an actionable `fix`."""
+
+    def __init__(self, why: str, fix: str = ""):
+        super().__init__(why)
+        self.why = why
+        self.fix = fix
+
+
+def effectcraft_env(work_dir: Path | None = None, *, fonts_dir: Path | None = None) -> dict[str, str]:
+    """Build a clean environment for `effectcraft-cli`: zero API keys, bundled kit font shelf."""
+    kept = {
+        name: value
+        for name, value in os.environ.items()
+        if name in renderer.KEEP or name.startswith(renderer.KEEP_STARTS)
+    }
+    env = {
+        **kept,
+        "DO_NOT_TRACK": "1",
+        "EFFECTCRAFT_FONT_DIRS": str((fonts_dir or kit_fonts_dir()).resolve()),
+    }
+    if work_dir is not None:
+        env["EFFECTCRAFT_CONFIG_DIR"] = str((Path(work_dir) / "settings").resolve())
+    return env
+
+
+def _which_effectcraft() -> str | None:
+    return shutil.which(EFFECTCRAFT_TOOL, path=effectcraft_env().get("PATH"))
+
+
+def _run_effectcraft(
+    args: list[str],
+    cwd: Path,
+    *,
+    timeout: float = RENDER_S,
+    fonts_dir: Path | None = None,
+) -> subprocess.CompletedProcess:
+    """Single seam for `effectcraft-cli` invocations. Mocked in unit tests."""
+    exe = _which_effectcraft()
+    if not exe:
+        raise EngineError(
+            f"{EFFECTCRAFT_TOOL} is not on PATH",
+            f"Install {EFFECTCRAFT_TOOL} {EFFECTCRAFT_VERSION} or pass requested='hyperframes'.",
+        )
+    return subprocess.run(
+        [exe, *[str(a) for a in args]],
+        cwd=cwd,
+        env=effectcraft_env(cwd, fonts_dir=fonts_dir),
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+        stdin=subprocess.DEVNULL,
+    )
+
+
+def _run_ffmpeg(args: list[str], *, timeout: float = RENDER_S) -> subprocess.CompletedProcess:
+    """Single seam for FFmpeg invocations. Mocked in unit tests."""
+    from adapters.audio import _command_binary
+
+    ffmpeg_bin = _command_binary("ffmpeg")
+    cmd = [str(a) for a in args]
+    if not cmd or cmd[0] not in {"ffmpeg", ffmpeg_bin}:
+        cmd = [ffmpeg_bin, *cmd]
+    elif cmd[0] == "ffmpeg" and ffmpeg_bin != "ffmpeg":
+        cmd[0] = ffmpeg_bin
+    proc = subprocess.run(
+        cmd,
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+        stdin=subprocess.DEVNULL,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"ffmpeg failed (exit {proc.returncode}): {(proc.stderr or '').strip()[-600:]}")
+    return proc
+
+
+def _run_ffprobe(args: list[str], *, timeout: float = 60) -> subprocess.CompletedProcess:
+    """Single seam for FFprobe invocations. Mocked in unit tests."""
+    from adapters.audio import _command_binary
+
+    ffprobe_bin = _command_binary("ffprobe")
+    cmd = [str(a) for a in args]
+    if not cmd or cmd[0] not in {"ffprobe", ffprobe_bin}:
+        cmd = [ffprobe_bin, *cmd]
+    elif cmd[0] == "ffprobe" and ffprobe_bin != "ffprobe":
+        cmd[0] = ffprobe_bin
+    proc = subprocess.run(
+        cmd,
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+        stdin=subprocess.DEVNULL,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"ffprobe failed (exit {proc.returncode}): {(proc.stderr or '').strip()[-600:]}")
+    return proc
+
+
+def effectcraft_ready() -> dict:
+    """Check whether `effectcraft-cli` at the pinned version is available on this host.
+
+    Returns `{engine, version, ok, why, fix}` using a clean environment (zero API keys,
+    `EFFECTCRAFT_FONT_DIRS` pointed to the kit font shelf).
+    """
+    base = {"engine": EFFECTCRAFT_TOOL, "version": EFFECTCRAFT_VERSION}
+    if _which_effectcraft() is None:
+        return {
+            **base,
+            "ok": False,
+            "why": f"{EFFECTCRAFT_TOOL} is not on PATH",
+            "fix": f"Install {EFFECTCRAFT_TOOL} {EFFECTCRAFT_VERSION} on PATH, or use requested='auto' / 'hyperframes'.",
+        }
+    with tempfile.TemporaryDirectory() as scratch:
+        try:
+            done = _run_effectcraft(["--version"], Path(scratch), timeout=READY_S)
+        except (OSError, EngineError, subprocess.TimeoutExpired) as exc:
+            return {
+                **base,
+                "ok": False,
+                "why": f"{EFFECTCRAFT_TOOL} did not start: {exc}",
+                "fix": f"Reinstall {EFFECTCRAFT_TOOL} {EFFECTCRAFT_VERSION} or use requested='hyperframes'.",
+            }
+    stdout = (done.stdout or "").strip()
+    if done.returncode != 0 or EFFECTCRAFT_VERSION not in stdout:
+        got = " ".join(stdout.split()[-1:]) or "unknown"
+        return {
+            **base,
+            "ok": False,
+            "why": f"{EFFECTCRAFT_TOOL} is version {got}; expected {EFFECTCRAFT_VERSION}",
+            "fix": f"Install {EFFECTCRAFT_TOOL} {EFFECTCRAFT_VERSION} or use requested='hyperframes'.",
+        }
+    return {**base, "ok": True, "why": "", "fix": ""}
+
+
+def _canvas_dims(timeline: dict) -> tuple[int, int, int]:
+    canvas = timeline.get("canvas") if isinstance(timeline.get("canvas"), dict) else {}
+    w = int(timeline.get("width") or canvas.get("width") or 1080)
+    h = int(timeline.get("height") or canvas.get("height") or 1920)
+    fps = int(timeline.get("fps") or canvas.get("fps") or 30)
+    return w, h, fps
+
+
+def _timeline_beats(timeline: dict) -> list[dict]:
+    raw = timeline.get("beats")
+    if raw is None and isinstance(timeline.get("tracks"), dict):
+        raw = timeline["tracks"].get("beats")
+    return [b for b in (raw or ()) if isinstance(b, dict)]
+
+
+def _timeline_captions(timeline: dict) -> list[dict]:
+    raw = timeline.get("captions")
+    if raw is None and isinstance(timeline.get("tracks"), dict):
+        raw = timeline["tracks"].get("captions")
+    return [c for c in (raw or ()) if isinstance(c, dict)]
+
+
+def _timeline_end_card(timeline: dict) -> dict | None:
+    ec = timeline.get("end_card") or timeline.get("end")
+    if ec is None and isinstance(timeline.get("tracks"), dict):
+        ec = timeline["tracks"].get("end_card")
+    if isinstance(ec, dict) and ec.get("enabled") is not False:
+        return ec
+    return None
+
+
+END_FRAME_MODES = frozenset({
+    "sheet",
+    "minimal_overlay",
+    "fade_black",
+    "kinetic_poster_close",
+    "minimal_subject_aware",
+    "depth_reveal_close",
+    "clean_action_pill",
+})
+
+
+def _resolve_end_frame_mode(end_card: dict | None) -> str | None:
+    """Resolve closing presentation mode with full backward compatibility for `sheet: bool`."""
+    if not isinstance(end_card, dict) or end_card.get("enabled") is False:
+        return None
+    raw_mode = end_card.get("mode")
+    if isinstance(raw_mode, str) and raw_mode.strip():
+        mode = raw_mode.strip().lower()
+        if mode == "none":
+            return None
+        if mode in END_FRAME_MODES:
+            return mode
+    if end_card.get("sheet") is False:
+        return "minimal_overlay"
+    if end_card.get("headline"):
+        return "sheet"
+    return None
+
+
+def _has_cyrillic(text: str) -> bool:
+    return any("\u0400" <= ch <= "\u04ff" for ch in str(text or ""))
+
+
+def _is_light_surface(timeline: dict) -> bool:
+    """True when the timeline explicitly declares a Light-Mode / bright daylight surface."""
+    surf = str(timeline.get("surface") or timeline.get("scene_polarity") or "").strip().lower()
+    if surf == "light":
+        return True
+    if surf == "dark":
+        return False
+    palette = timeline.get("palette") or timeline.get("colours") or timeline.get("colors") or {}
+    return str(palette.get("surface") or "").strip().lower() == "light"
+
+
+def _resolve_split_y_px(timeline: dict, h: int) -> int:
+    """Resolve vertical split seam `split_y` in pixels from timeline ratio `[0.30, 0.70]` or pixel value."""
+    raw = timeline.get("split_y")
+    if raw is None and isinstance(timeline.get("canvas"), dict):
+        raw = timeline["canvas"].get("split_y")
+    if raw is None and isinstance(timeline.get("presenter"), dict):
+        raw = timeline["presenter"].get("split_y")
+    if raw is None and isinstance(timeline.get("manner"), dict):
+        raw = timeline["manner"].get("split_y")
+    if raw is None:
+        return round(h * 0.44)
+    val = float(raw)
+    if 0.0 < val <= 1.0:
+        return round(h * val)
+    return max(1, min(h - 1, int(round(val))))
+
+
+def _resolve_shade_spec(raw: object) -> tuple[str | None, float | None]:
+    """Parse an optional `{colour|color, opacity}` scrim/shade override into `(hex_or_None, opacity_pct_or_None)`.
+
+    Opacity in `(0.0, 1.0]` is normalized to percentage `(0, 100]`; `0.0` disables the scrim; values
+    in `(1.0, 100.0]` are kept directly as percentage `[0, 100]`.
+    """
+    if not isinstance(raw, dict):
+        return None, None
+    col_raw = raw.get("colour") if raw.get("colour") is not None else raw.get("color")
+    colour = str(col_raw).strip().lower() if isinstance(col_raw, str) and col_raw.strip() else None
+    op_raw = raw.get("opacity")
+    opacity_pct: float | None = None
+    if op_raw is not None and not isinstance(op_raw, bool):
+        try:
+            fop = float(op_raw)
+        except (TypeError, ValueError):
+            fop = -1.0
+        if math.isfinite(fop) and fop >= 0.0:
+            opacity_pct = round(fop * 100.0 if fop <= 1.0 else min(100.0, fop), 3)
+    return colour, opacity_pct
+
+
+def _hex_to_rgba(hex_color: str, alpha: float) -> str:
+    clean = str(hex_color or "#000000").strip().lstrip("#")
+    if len(clean) == 3:
+        clean = "".join(ch * 2 for ch in clean)
+    if len(clean) != 6:
+        clean = "000000"
+    r, g, b = (int(clean[i:i + 2], 16) for i in (0, 2, 4))
+    a = max(0.0, min(1.0, float(alpha)))
+    return f"rgba({r}, {g}, {b}, {a:.3f})"
+
+
+def _timeline_caption_scrim(timeline: dict, cap: dict | None = None) -> tuple[str | None, float | None]:
+    """Resolve optional `captions.scrim` (`colour`, `opacity`) override for a caption cue or timeline."""
+    gfx = timeline.get("graphics") if isinstance(timeline.get("graphics"), dict) else {}
+    gfx_caps = gfx.get("captions") if isinstance(gfx.get("captions"), dict) else {}
+    for candidate in (
+        cap.get("scrim") if isinstance(cap, dict) else None,
+        timeline.get("caption_scrim"),
+        gfx_caps.get("scrim"),
+    ):
+        col, op = _resolve_shade_spec(candidate)
+        if col is not None or op is not None:
+            return col, op
+    return None, None
+
+
+def _timeline_end_shade(timeline: dict, end_frame: dict | None = None) -> tuple[str | None, float | None]:
+    """Resolve optional `end_frame.shade` (`colour`, `opacity`) override for an end frame or timeline."""
+    gfx = timeline.get("graphics") if isinstance(timeline.get("graphics"), dict) else {}
+    gfx_ef = gfx.get("end_frame") if isinstance(gfx.get("end_frame"), dict) else {}
+    for candidate in (
+        end_frame.get("shade") if isinstance(end_frame, dict) else None,
+        gfx.get("end_frame_shade"),
+        gfx_ef.get("shade"),
+    ):
+        col, op = _resolve_shade_spec(candidate)
+        if col is not None or op is not None:
+            return col, op
+    return None, None
+
+
+def measure_caption_luma_drop(
+    source_luma: float,
+    rendered_luma: float,
+    *,
+    max_drop_pct: float = 15.0,
+) -> dict:
+    """Measure percentage luminance darkening between source footage and rendered frame under text.
+
+    Positive `drop_pct` indicates `rendered_luma` is darker than `source_luma`. Brightening (for example,
+    a soft paper-tinted scrim on a light daylight surface) reports `drop_pct <= 0.0` and passes (`ok=True`).
+    Flags `ok=False` when `drop_pct > max_drop_pct`.
+    """
+    src = float(source_luma)
+    ren = float(rendered_luma)
+    limit = max(0.0, float(max_drop_pct))
+    drop_pct = 0.0 if src <= 1e-6 else ((src - ren) / src) * 100.0
+    ok = drop_pct <= limit + 1e-9
+    return {
+        "source_luma": round(src, 2),
+        "rendered_luma": round(ren, 2),
+        "drop_pct": round(drop_pct, 2),
+        "max_drop_pct": round(limit, 2),
+        "ok": ok,
+        "warning": (
+            ""
+            if ok
+            else (
+                f"Rendered luminance dropped {drop_pct:.1f}% under text "
+                f"({src:.1f} -> {ren:.1f}, limit <= {limit:.1f}%): "
+                "use a polarity-aware paper scrim or tight text shadow on light surfaces."
+            )
+        ),
+    }
+
+
+def _box_xywh(box: tuple[float, float, float, float] | list[float] | dict) -> tuple[float, float, float, float]:
+    """Normalize a `(x, y, w, h)` sequence or `{x, y, w, h}` dict into `(x, y, w, h)` floats."""
+    if isinstance(box, dict):
+        return (
+            float(box.get("x", 0.0)),
+            float(box.get("y", 0.0)),
+            max(0.0, float(box.get("w", 0.0))),
+            max(0.0, float(box.get("h", 0.0))),
+        )
+    x, y, w, h = box
+    return float(x), float(y), max(0.0, float(w)), max(0.0, float(h))
+
+
+def check_end_card_face_overlap(
+    end_card_rect: tuple[float, float, float, float] | list[float] | dict,
+    face_boxes: list[tuple[float, float, float, float] | dict],
+) -> dict:
+    """Check whether an end-frame stack rectangle `(x, y, w, h)` overlaps any detected face box `(x, y, w, h)`.
+
+    Returns `{overlaps, ok, overlap_count, max_overlap_pct, hits, warning}`.
+    """
+    ex, ey, ew, eh = _box_xywh(end_card_rect)
+    hits: list[dict] = []
+    if ew > 0.0 and eh > 0.0:
+        for raw_fb in face_boxes or ():
+            fx, fy, fw, fh = _box_xywh(raw_fb)
+            if fw <= 0.0 or fh <= 0.0:
+                continue
+            ix0 = max(ex, fx)
+            iy0 = max(ey, fy)
+            ix1 = min(ex + ew, fx + fw)
+            iy1 = min(ey + eh, fy + fh)
+            iw = max(0.0, ix1 - ix0)
+            ih = max(0.0, iy1 - iy0)
+            area = iw * ih
+            if area > 0.0:
+                pct = round(area / max(1e-6, fw * fh) * 100.0, 2)
+                hits.append({
+                    "face_box": [round(fx, 1), round(fy, 1), round(fw, 1), round(fh, 1)],
+                    "intersection": [round(ix0, 1), round(iy0, 1), round(iw, 1), round(ih, 1)],
+                    "overlap_area_px": round(area, 1),
+                    "overlap_pct_of_face": pct,
+                })
+    max_pct = max((h["overlap_pct_of_face"] for h in hits), default=0.0)
+    return {
+        "overlaps": bool(hits),
+        "ok": not hits,
+        "overlap_count": len(hits),
+        "max_overlap_pct": max_pct,
+        "hits": hits,
+        "warning": (
+            ""
+            if not hits
+            else (
+                f"End-frame stack overlaps {len(hits)} detected face(s) "
+                f"(up to {max_pct:.1f}% of face area): shift end_card.placement to `upper_band` or `bottom`."
+            )
+        ),
+    }
+
+
+def solve_end_card_placement(
+    face_boxes: list[tuple[float, float, float, float] | dict],
+    canvas_h: int,
+    *,
+    requested: str = "auto",
+) -> dict:
+    """Solve subject-aware placement for `minimal_overlay` end frames from closing-shot face boxes.
+
+    Boxes are `(x, y, w, h)` in canvas pixels. Under `requested="auto"`:
+    - Keeps `"top"` when no face occupies the top 45% of `canvas_h`.
+    - When a face sits in the top 45%, selects `"upper_band"` (`y` ~280-440 at 1920 height, scaled
+      proportionally) if clear of faces, else `"bottom"` (`64%-88%` of `canvas_h`), or whichever clear
+      band minimizes vertical face overlap.
+    - Explicit `"top"`, `"bottom"`, and `"upper_band"` requests are honoured while still reporting
+      `face_in_top_45` and `clear_of_faces`.
+    """
+    h = max(1, int(canvas_h))
+    scale = h / 1920.0
+    req = str(requested or "auto").strip().lower()
+    if req not in ("auto", "top", "bottom", "upper_band"):
+        req = "auto"
+
+    faces = [b for b in (_box_xywh(fb) for fb in (face_boxes or ())) if b[2] > 0.0 and b[3] > 0.0]
+    bands: dict[str, tuple[int, int, int, int]] = {
+        "top": (round(h * 0.13), round(h * 0.42), round(190 * scale), round(64 * scale)),
+        "upper_band": (round(280 * scale), round(440 * scale), round(84 * scale), round(20 * scale)),
+        "bottom": (round(h * 0.64), round(h * 0.88), round(132 * scale), round(36 * scale)),
+    }
+
+    def _band_overlap_px(y0: int, y1: int) -> float:
+        return sum(max(0.0, min(float(y1), fy + fh) - max(float(y0), fy)) for _, fy, _, fh in faces)
+
+    face_in_top_45 = any(fy < h * 0.45 for _, fy, _, _ in faces)
+
+    if req in ("top", "bottom", "upper_band"):
+        chosen = req
+        reason = f"explicitly requested placement `{req}`"
+    elif not face_in_top_45:
+        chosen = "top"
+        reason = "top 45% of closing frame is clear of detected faces"
+    else:
+        ub_ov = _band_overlap_px(bands["upper_band"][0], bands["upper_band"][1])
+        bot_ov = _band_overlap_px(bands["bottom"][0], bands["bottom"][1])
+        if ub_ov <= 0.0:
+            chosen = "upper_band"
+            reason = "face occupies top 45%; upper_band sits cleanly above detected face(s)"
+        elif bot_ov <= 0.0:
+            chosen = "bottom"
+            reason = "face overlaps upper_band; shifted minimal overlay stack to clear bottom band"
+        elif ub_ov < bot_ov:
+            chosen = "upper_band"
+            reason = "face spans upper frame; upper_band minimizes overlap"
+        else:
+            chosen = "bottom"
+            reason = "face spans upper frame; bottom band minimizes overlap"
+
+    y_top, y_bottom, logo_px, gap_px = bands[chosen]
+    clear_of_faces = _band_overlap_px(y_top, y_bottom) <= 0.0
+    return {
+        "requested": req,
+        "placement": chosen,
+        "y_top": y_top,
+        "y_bottom": y_bottom,
+        "y_range": [y_top, y_bottom],
+        "logo_px": max(24, logo_px),
+        "gap_px": max(8, gap_px),
+        "compact": chosen != "top",
+        "face_in_top_45": face_in_top_45,
+        "clear_of_faces": clear_of_faces,
+        "reason": reason,
+    }
+
+
+def solve_card_framing(
+    eye_ys: list[float],
+    *,
+    source_size: tuple[int, int],
+    card_rect: tuple[float, float, float, float],
+    canvas_h: int,
+    radius: float = 0.0,
+    eye_band: tuple[float, float] = (0.28, 0.37),
+    punch: float = 1.0,
+    max_zoom: float = 4.0,
+) -> dict:
+    """Solve `(zoom, offset_px)` for a rounded footage `card` so sampled eye y-coordinates stay inside `eye_band`.
+
+    - `eye_ys`: per-frame eye y values in source pixels (`> 1.0`) or normalized source ratios (`<= 1.0`).
+    - `source_size`: `(src_w, src_h)` of the footage clip.
+    - `card_rect`: `[x, y, w, h]` of the card on the target canvas.
+    - `punch`: minimum relative zoom multiplier `>= 1.0` (e.g. `1.15` for alternating jump-cut punch-ins).
+
+    Returns `{framing, cover_scale, effective_scale, zoom, offset_px, min_eye_ratio, max_eye_ratio, outside_frames, ok}`
+    where `framing` can be dropped directly into `edit.visuals[i]["framing"]`.
+    """
+    src_w, src_h = int(source_size[0]), int(source_size[1])
+    if src_w <= 0 or src_h <= 0:
+        raise ValueError(f"source_size must be positive, got {source_size}")
+    rx, ry, rw, rh = (float(v) for v in card_rect)
+    if rw <= 0.0 or rh <= 0.0 or int(canvas_h) <= 0:
+        raise ValueError(f"card_rect width/height and canvas_h must be positive, got {card_rect}, {canvas_h}")
+    band_lo, band_hi = float(eye_band[0]), float(eye_band[1])
+    if band_lo >= band_hi:
+        raise ValueError(f"eye_band lower ({band_lo}) must be < upper ({band_hi})")
+
+    ch = float(canvas_h)
+    cover = max(rw / src_w, rh / src_h)
+    min_zoom = max(1.0, float(punch))
+    cap_zoom = max(min_zoom, float(max_zoom))
+    card_cy = ry + rh / 2.0
+    rad = max(0.0, float(radius))
+
+    if not eye_ys:
+        eff_scale = cover * min_zoom
+        return {
+            "framing": {
+                "shape": "card",
+                "rect": [round(rx, 2), round(ry, 2), round(rw, 2), round(rh, 2)],
+                "radius": round(rad, 2),
+                "zoom": round(min_zoom, 4),
+                "offset_px": 0.0,
+            },
+            "cover_scale": round(cover, 4),
+            "effective_scale": round(eff_scale, 4),
+            "zoom": round(min_zoom, 4),
+            "offset_px": 0.0,
+            "min_eye_ratio": None,
+            "max_eye_ratio": None,
+            "outside_frames": 0,
+            "ok": False,
+        }
+
+    sy_vals = [float(v) * src_h if 0.0 <= float(v) <= 1.0 else float(v) for v in eye_ys]
+    sy_min, sy_max = min(sy_vals), max(sy_vals)
+    sy_med = float(np.median(sy_vals))
+    target_lo = band_lo * ch
+    target_hi = band_hi * ch
+    target_mid = 0.5 * (target_lo + target_hi)
+
+    # Minimum effective scale needed so vertical pan slack keeps every eye inside [target_lo, target_hi]
+    req_scale = cover * min_zoom
+    # Eyes too low -> need upward pan (-slack): canvas_y(sy_max) = ry + rh - (src_h - sy_max) * eff_scale <= target_hi
+    if src_h - sy_max > 1e-6 and (ry + rh) > target_hi:
+        need_up = ((ry + rh) - target_hi) / (src_h - sy_max)
+        if need_up > req_scale:
+            req_scale = need_up * 1.005  # tiny headroom against rounding
+    # Eyes too high -> need downward pan (+slack): canvas_y(sy_min) = ry + sy_min * eff_scale >= target_lo
+    if sy_min > 1e-6 and target_lo > ry:
+        need_down = (target_lo - ry) / sy_min
+        if need_down > req_scale:
+            req_scale = need_down * 1.005
+
+    zoom = max(min_zoom, min(cap_zoom, req_scale / cover))
+    eff_scale = cover * zoom
+    slack = max(0.0, (src_h * eff_scale - rh) / 2.0)
+
+    y_min_0 = card_cy + (sy_min - src_h / 2.0) * eff_scale
+    y_max_0 = card_cy + (sy_max - src_h / 2.0) * eff_scale
+    y_med_0 = card_cy + (sy_med - src_h / 2.0) * eff_scale
+
+    lo_off = max(-slack, target_lo - y_min_0)
+    hi_off = min(slack, target_hi - y_max_0)
+    if lo_off <= hi_off:
+        desired = target_mid - y_med_0
+        offset_px = max(lo_off, min(hi_off, desired))
+    else:
+        # Head motion exceeds band or zoom cap: prioritize anchoring highest head at top of safe band
+        offset_px = max(-slack, min(slack, target_lo - y_min_0))
+
+    offset_px = round(max(-slack, min(slack, offset_px)), 2)
+    out_ratios = [(card_cy + offset_px + (sy - src_h / 2.0) * eff_scale) / ch for sy in sy_vals]
+    eps = 1e-4
+    outside = sum(1 for r in out_ratios if r < band_lo - eps or r > band_hi + eps)
+
+    return {
+        "framing": {
+            "shape": "card",
+            "rect": [int(rx) if rx.is_integer() else round(rx, 2),
+                     int(ry) if ry.is_integer() else round(ry, 2),
+                     int(rw) if rw.is_integer() else round(rw, 2),
+                     int(rh) if rh.is_integer() else round(rh, 2)],
+            "radius": int(rad) if rad.is_integer() else round(rad, 2),
+            "zoom": round(zoom, 4),
+            "offset_px": offset_px,
+        },
+        "cover_scale": round(cover, 4),
+        "effective_scale": round(eff_scale, 4),
+        "zoom": round(zoom, 4),
+        "offset_px": offset_px,
+        "min_eye_ratio": round(min(out_ratios), 4),
+        "max_eye_ratio": round(max(out_ratios), 4),
+        "outside_frames": outside,
+        "ok": outside == 0,
+    }
+
+
+def _caption_word_starts(cap: dict, cap_text: str) -> list[float] | None:
+    """Extract per-word Scribe start timestamps aligned 1-to-1 with `cap_text.split()`, or `None`."""
+    tokens = cap_text.split()
+    raw_words = cap.get("words") or ()
+    if not tokens or not isinstance(raw_words, list) or len(raw_words) != len(tokens):
+        return None
+    starts: list[float] = []
+    for w in raw_words:
+        if not isinstance(w, dict) or w.get("start") is None:
+            return None
+        try:
+            starts.append(round(float(w["start"]), 4))
+        except (TypeError, ValueError):
+            return None
+    # Verify monotonic order and meaningful spread (otherwise fall back to stagger)
+    if any(b < a - 0.01 for a, b in zip(starts, starts[1:])):
+        return None
+    return starts
+
+
+_TOP_PLACEMENTS = frozenset({"upper", "top", "top-center", "top-safe", "upper-safe"})
+_BOTTOM_PLACEMENTS = frozenset({"bottom", "bottom-center", "bottom-safe", "lower-safe"})
+_CENTER_PLACEMENTS = frozenset({"center", "middle"})
+
+
+def _load_kit_font_records() -> list[dict]:
+    """Read every font record on `kit/fonts/` with normalized style and weight metadata."""
+    shelf = kit_fonts_dir()
+    defaults = [
+        {"slug": "inter-variable", "file": "inter-variable.ttf", "family": "Inter", "style": "normal", "weight": [100, 900]},
+        {"slug": "baskervville-italic", "file": "baskervville-italic.ttf", "family": "Baskervville", "style": "italic", "weight": [400, 700]},
+        {"slug": "cormorant-garamond-italic", "file": "cormorant-garamond-italic.ttf", "family": "Cormorant Garamond", "style": "italic", "weight": [300, 700]},
+    ]
+    records: list[dict] = []
+    seen_files: set[str] = set()
+    if shelf.is_dir():
+        import yaml as _yaml
+        for yml in sorted(shelf.glob("*.yaml")):
+            try:
+                rec = _yaml.safe_load(yml.read_text(encoding="utf-8")) or {}
+            except Exception:
+                continue
+            fname = str(rec.get("file") or "")
+            fam = str(rec.get("family") or "")
+            if not fname or not fam or fname in seen_files:
+                continue
+            seen_files.add(fname)
+            styles = rec.get("styles") or [{"style": "normal", "weight": [100, 900]}]
+            st = styles[0] if isinstance(styles, list) and styles else {"style": "normal", "weight": [100, 900]}
+            fstyle = str(st.get("style") or "normal")
+            w_rng = st.get("weight") if isinstance(st.get("weight"), list) and len(st.get("weight")) == 2 else [100, 900]
+            records.append({
+                "slug": yml.stem,
+                "file": fname,
+                "family": fam,
+                "style": fstyle,
+                "weight": [int(w_rng[0]), int(w_rng[1])],
+            })
+    for d in defaults:
+        if d["file"] not in seen_files and (not shelf.is_dir() or (shelf / d["file"]).is_file()):
+            records.append(d)
+            seen_files.add(d["file"])
+    return records
+
+
+def _needed_kit_fonts(timeline: dict, *, all_text: str | None = None) -> list[dict]:
+    """Return ONLY the kit font records actually referenced by `timeline` (never shipping unused faces)."""
+    records = _load_kit_font_records()
+    if not records:
+        return []
+    by_file = {r["file"].lower(): r for r in records}
+    by_slug = {r["slug"].lower(): r for r in records}
+    by_family: dict[str, list[dict]] = {}
+    for r in records:
+        by_family.setdefault(r["family"].lower(), []).append(r)
+
+    chosen: dict[str, dict] = {}
+
+    def _add_rec(rec: dict | None) -> None:
+        if rec is not None:
+            chosen[rec["file"]] = rec
+
+    def _add_by_ref(val: object, *, want_style: str | None = None) -> None:
+        if isinstance(val, dict):
+            if val.get("file"):
+                _add_rec(by_file.get(Path(str(val["file"])).name.lower()))
+            if val.get("slug") or val.get("font"):
+                key = str(val.get("slug") or val.get("font")).strip().lower()
+                _add_rec(by_slug.get(key))
+            if val.get("family"):
+                fam = str(val["family"]).strip().lower()
+                cands = by_family.get(fam) or []
+                st = str(val.get("style") or want_style or "").strip().lower()
+                matched = [c for c in cands if c["style"].lower() == st] if st else cands
+                for c in (matched or cands):
+                    _add_rec(c)
+        elif isinstance(val, str) and val.strip():
+            s = val.strip().lower()
+            if s in by_file:
+                _add_rec(by_file[s])
+            elif s in by_slug:
+                _add_rec(by_slug[s])
+            elif s in by_family:
+                for c in by_family[s]:
+                    _add_rec(c)
+
+    # 1. Base carry font (`Inter`) used on `html, body` and `--carry`
+    _add_by_ref("inter-variable.ttf")
+
+    # 2. Explicitly resolved timeline fonts (`display`, `carry`, etc.)
+    fonts_map = timeline.get("fonts")
+    if isinstance(fonts_map, dict):
+        for slot_val in fonts_map.values():
+            _add_by_ref(slot_val)
+
+    # 3. Beat-level explicit `font` overrides and behind-subject default (`Oswald`)
+    beats_list = _timeline_beats(timeline)
+    caps_list = _timeline_captions(timeline)
+    active_end = _timeline_end_card(timeline) or {}
+    for beat in beats_list:
+        if beat.get("font"):
+            _add_by_ref(beat["font"])
+        if str(beat.get("placement") or "").strip().lower() in ("behind-subject", "behind-head"):
+            _add_by_ref(beat.get("font") or "Oswald")
+
+    # 4. Italic emphasis serif (`Baskervville` for Latin, `Cormorant Garamond` for Cyrillic) ONLY when used
+    if all_text is None:
+        all_text = " ".join(
+            [str(c.get("text") or "") for c in caps_list]
+            + [str((b.get("vars") or b).get("text") or (b.get("vars") or b).get("headline") or "") for b in beats_list]
+            + [str(active_end.get("headline") or "")]
+        )
+    has_em = (
+        "*" in all_text
+        or any(
+            any(isinstance(w, dict) and (w.get("stress") or w.get("emphasis") or w.get("emph")) for w in (c.get("words") or ()))
+            for c in caps_list
+        )
+    )
+    display_rec = (fonts_map.get("display") if isinstance(fonts_map, dict) else None) or {}
+    display_is_italic = isinstance(display_rec, dict) and str(display_rec.get("style") or "").lower() == "italic"
+    if has_em and not display_is_italic:
+        if _has_cyrillic(all_text):
+            _add_by_ref("cormorant-garamond-italic.ttf")
+        else:
+            _add_by_ref("baskervville-italic.ttf")
+
+    # 5. Scan custom raw HTML / external scene HTML files / widget HTML for any direct shelf font references
+    extra_blobs: list[str] = []
+    if isinstance(timeline.get("html"), str) and timeline["html"]:
+        extra_blobs.append(timeline["html"])
+    for beat in beats_list:
+        if beat.get("scene"):
+            scene_abs = _resolve_media_path(beat["scene"], timeline)
+            if scene_abs and Path(scene_abs).is_file():
+                try:
+                    extra_blobs.append(Path(scene_abs).read_text(encoding="utf-8", errors="ignore"))
+                except OSError:
+                    pass
+    if extra_blobs:
+        blob_low = "\n".join(extra_blobs).lower()
+        for r in records:
+            if r["file"].lower() in blob_low or r["family"].lower() in blob_low:
+                _add_rec(r)
+
+    return [r for r in records if r["file"] in chosen]
+
+
+def _kit_font_faces_css(records: list[dict] | None = None) -> str:
+    """Generate offline `@font-face` rules for the active kit font records."""
+    items = _load_kit_font_records() if records is None else records
+    rules: list[str] = []
+    for rec in items:
+        fname = rec["file"]
+        fam = rec["family"]
+        fstyle = rec.get("style") or "normal"
+        w_rng = rec.get("weight") or [100, 900]
+        fmt = "opentype" if fname.lower().endswith(".otf") else "truetype"
+        rules.append(
+            f'      @font-face {{ font-family: "{fam}"; src: url("fonts/{fname}") format("{fmt}"); '
+            f'font-style: {fstyle}; font-weight: {int(w_rng[0])} {int(w_rng[1])}; font-display: block; }}'
+        )
+    return "\n".join(rules)
+
+
+def _resolve_grade(timeline: dict) -> dict | None:
+    """Resolve optional lightweight tonal `grade` (strictly zero grain/noise)."""
+    raw = timeline.get("grade")
+    if not isinstance(raw, dict):
+        return None
+    return {
+        "contrast": max(0.5, min(2.0, float(raw.get("contrast", 1.0)))),
+        "saturation": max(0.0, min(2.0, float(raw.get("saturation", 1.0)))),
+        "warmth": max(-1.0, min(1.0, float(raw.get("warmth", 0.0)))),
+        "vignette": max(0.0, min(100.0, float(raw.get("vignette", 20.0)))),
+    }
+
+
+def _caption_text_and_ranges(cap: dict) -> tuple[str, list[tuple[int, int]]]:
+    """Extract caption display text and stressed character ranges (honoring stress/emphasis/emph/role)."""
+    words = [
+        (
+            str(x.get("text", x.get("word", ""))),
+            bool(x.get("stress") or x.get("emphasis") or x.get("emph") or x.get("role")),
+        )
+        if isinstance(x, dict)
+        else (str(x), False)
+        for x in cap.get("words") or ()
+    ]
+    cap_text = str(cap["text"]) if "text" in cap else " ".join(word for word, _ in words)
+    hi_ranges: list[tuple[int, int]] = []
+    cursor = 0
+    for word, stressed in words:
+        at = cap_text.find(word, cursor) if word else -1
+        if at >= 0:
+            if stressed:
+                hi_ranges.append((at, at + len(word)))
+            cursor = at + len(word)
+    return cap_text, hi_ranges
+
+
+def _caption_motion(cap: dict, ground: str) -> str:
+    """How a caption's words move: the caption's own `motion`, else `editorial` for words with no box and
+    `kinetic` for boxed or outlined words. `calm` keeps one plain fade."""
+    asked = str(cap.get("motion") or "").strip().lower()
+    return asked if asked in CAPTION_MOTIONS else ("editorial" if ground == "none" else "kinetic")
+
+
+def _word_index(text: str, at: int) -> int:
+    """The 1-based index of the word holding character `at`, counted as a text animator counts words."""
+    return len(text[:at].split()) + (1 if at == 0 or text[at - 1].isspace() else 0)
+
+
+def _light(colour: str) -> bool:
+    """Whether a hex colour is light enough to set words in over footage."""
+    c = colour.lstrip("#")
+    return len(c) == 6 and sum(int(c[i:i + 2], 16) for i in (0, 2, 4)) > 600
+
+
+def _chip_spans(text: str, ranges: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """The stressed ranges as chips: ranges with only spaces between them share one chip, so that two
+    stressed words side by side ("Cold Brew") stand on one chip and never on two that touch."""
+    spans: list[tuple[int, int]] = []
+    for a, b in ranges:
+        if spans and not text[spans[-1][1]:a].strip():
+            spans[-1] = (spans[-1][0], b)
+        else:
+            spans.append((a, b))
+    return spans
+
+
+def _render_caption_html(cap_text: str, hi_ranges: list[tuple[int, int]], stress: str) -> str:
+    """Render escaped caption HTML honoring `stress` mode (`chip` | `accent` | `joined-box` | `none`)."""
+    if stress == "joined-box":
+        # Each word stays selectable/measurable for multi-line joined-box pill geometry
+        return html.escape(cap_text)
+    if stress == "none" or not hi_ranges:
+        return html.escape(cap_text)
+    cls = "cap-stress-chip" if stress == "chip" else "cap-stress-accent"
+    out: list[str] = []
+    pos = 0
+    for a, b in _chip_spans(cap_text, hi_ranges) if stress == "chip" else hi_ranges:
+        if a > pos:
+            out.append(html.escape(cap_text[pos:a]))
+        out.append(f'<span class="{cls}">{html.escape(cap_text[a:b])}</span>')
+        pos = b
+    if pos < len(cap_text):
+        out.append(html.escape(cap_text[pos:]))
+    return "".join(out)
+
+
+def _render_video_widget(slug: str, widget_vars: dict, *, t0: float, t1: float) -> tuple[str, str]:
+    """Load `kit/video/widgets/<slug>.html` and render escaped semantic HTML + extracted scoped CSS."""
+    wpath = kit_video_widgets_dir() / f"{slug}.html"
+    if not wpath.is_file():
+        return "", ""
+    raw_doc = wpath.read_text(encoding="utf-8")
+    css_parts = re.findall(r"<style[^>]*>(.*?)</style>", raw_doc, flags=re.S | re.I)
+    css = "\n".join(part.strip() for part in css_parts if part.strip())
+    tpl = re.sub(r"<style[^>]*>.*?</style>", "", raw_doc, flags=re.S | re.I).strip()
+
+    v = widget_vars if isinstance(widget_vars, dict) else {}
+    span = max(0.2, float(t1) - float(t0))
+
+    def _item_at(entry: dict, idx: int, total: int) -> float:
+        if isinstance(entry.get("at"), (int, float)):
+            return round(max(float(t0), min(float(t1), float(entry["at"]))), 4)
+        step = min(0.32, span / max(1, total + 1))
+        return round(float(t0) + 0.08 + idx * step, 4)
+
+    subs: dict[str, str] = {}
+    if slug == "ranking-board":
+        preset = html.escape(str(v.get("preset") or "top3"))
+        title = html.escape(str(v.get("title") or ""))
+        sub = html.escape(str(v.get("subtitle") or ""))
+        hdr = ""
+        if title or sub:
+            hdr = (
+                f'<div class="w-rb-head">'
+                f'{f"<div class=w-rb-sub>{sub}</div>" if sub else ""}'
+                f'{f"<h2 class=w-rb-title>{title}</h2>" if title else ""}'
+                f'</div>'
+            )
+        rows = [it for it in (v.get("items") or ()) if isinstance(it, dict)]
+        row_html: list[str] = []
+        for i, it in enumerate(rows[:6]):
+            rank_lbl = html.escape(str(it.get("tier") or it.get("rank") or (i + 1)))
+            lbl = html.escape(str(it.get("label") or it.get("title") or it.get("text") or ""))
+            meta = html.escape(str(it.get("sub") or it.get("meta") or ""))
+            badge = html.escape(str(it.get("badge") or ""))
+            at = _item_at(it, i, len(rows))
+            row_html.append(
+                f'<div class="w-rb-row" data-reveal-at="{at:.4f}">'
+                f'<span class="w-rb-rank">{rank_lbl}</span>'
+                f'<div class="w-rb-copy"><div class="w-rb-label">{lbl}</div>'
+                f'{f"<div class=w-rb-meta>{meta}</div>" if meta else ""}</div>'
+                f'{f"<span class=w-rb-badge>{badge}</span>" if badge else ""}'
+                f'</div>'
+            )
+        subs = {"preset": preset, "header_html": hdr, "items_html": "".join(row_html)}
+    elif slug == "comment-sticker":
+        author = str(v.get("author") or "Viewer").strip()
+        av = str(v.get("avatar_text") or (author.lstrip("@")[:2].upper() if author else "V"))
+        meta = html.escape(str(v.get("meta") or ""))
+        badge = html.escape(str(v.get("badge") or ""))
+        subs = {
+            "avatar_text": html.escape(av),
+            "author": html.escape(author),
+            "meta_html": f'<span class="w-cs-meta">{meta}</span>' if meta else "",
+            "badge_html": f'<span class="w-cs-badge">{badge}</span>' if badge else "",
+            "comment": html.escape(str(v.get("comment") or "")),
+        }
+    elif slug == "depth-card-stack":
+        title = html.escape(str(v.get("title") or ""))
+        cards = [c for c in (v.get("cards") or ()) if isinstance(c, dict)]
+        cards_html: list[str] = []
+        for i, c in enumerate(cards[:5]):
+            kicker = html.escape(str(c.get("kicker") or ""))
+            head = html.escape(str(c.get("headline") or c.get("title") or ""))
+            body = html.escape(str(c.get("body") or ""))
+            stat = html.escape(str(c.get("stat") or ""))
+            at = _item_at(c, i, len(cards))
+            cards_html.append(
+                f'<div class="w-dcs-card" data-reveal-at="{at:.4f}" data-card-index="{i}">'
+                f'<div class="w-dcs-copy">'
+                f'{f"<div class=w-dcs-kicker>{kicker}</div>" if kicker else ""}'
+                f'<div class="w-dcs-headline">{head}</div>'
+                f'{f"<div class=w-dcs-body>{body}</div>" if body else ""}'
+                f'</div>'
+                f'{f"<div class=w-dcs-stat>{stat}</div>" if stat else ""}'
+                f'</div>'
+            )
+        subs = {
+            "title_html": f'<h2 class="w-dcs-title">{title}</h2>' if title else "",
+            "cards_html": "".join(cards_html),
+        }
+    elif slug == "emoji-reveal":
+        title = html.escape(str(v.get("title") or ""))
+        items = [it for it in (v.get("items") or ()) if isinstance(it, dict)]
+        tiles_html: list[str] = []
+        for i, it in enumerate(items[:6]):
+            sym = html.escape(str(it.get("symbol") or "★"))
+            ph = html.escape(str(it.get("placeholder") or "?"))
+            lbl = html.escape(str(it.get("label") or ""))
+            flash_cls = " has-flash" if it.get("flash") else ""
+            at = _item_at(it, i, len(items))
+            tiles_html.append(
+                f'<div class="w-er-tile{flash_cls}" data-reveal-at="{at:.4f}">'
+                f'<div class="w-er-slot"><span class="w-er-placeholder">{ph}</span>'
+                f'<span class="w-er-symbol">{sym}</span></div>'
+                f'{f"<div class=w-er-label>{lbl}</div>" if lbl else ""}'
+                f'</div>'
+            )
+        subs = {
+            "title_html": f'<h2 class="w-er-title">{title}</h2>' if title else "",
+            "items_html": "".join(tiles_html),
+        }
+    elif slug == "stacked-hook-box":
+        raw_lines = v.get("lines")
+        if isinstance(raw_lines, str):
+            line_items = [ln.strip() for ln in raw_lines.splitlines() if ln.strip()]
+        elif isinstance(raw_lines, (list, tuple)):
+            line_items = [str(ln).strip() for ln in raw_lines if str(ln).strip()]
+        else:
+            line_items = []
+        top_pct = max(6.0, min(78.0, float(v.get("top_pct", 20.1))))
+        size_vmin = max(2.8, min(11.0, float(v.get("size_vmin", 6.1))))
+        align = str(v.get("align") or "center").strip().lower()
+        align_cls = "align-left" if align == "left" else "align-center"
+        lines_html = "".join(
+            f'<span class="w-shb-line">{html.escape(ln)}</span>'
+            for ln in line_items[:3]
+        )
+        subs = {
+            "top_pct": f"{top_pct:.2f}",
+            "size_vmin": f"{size_vmin:.2f}",
+            "align_cls": align_cls,
+            "lines_html": lines_html,
+        }
+    else:
+        for k, val in v.items():
+            if isinstance(val, (str, int, float)):
+                subs[str(k)] = html.escape(str(val))
+
+    rendered = re.sub(r"\{\{([a-zA-Z0-9_]+)\}\}", lambda m: subs.get(m.group(1), ""), tpl)
+    return rendered, css
+
+
+def _scene_beats(timeline: dict) -> list[dict]:
+    """The beats that mount an HTML scene file: HyperFrames draws them, whichever engine composes the film."""
+    return [b for b in _timeline_beats(timeline) if b.get("scene")]
+
+
+def _without_scenes(timeline: dict) -> dict:
+    """The timeline with its scene beats taken out, so that it needs HTML only for what is left."""
+    beats = [b for b in _timeline_beats(timeline) if not b.get("scene")]
+    out = {**timeline, "needs_html": any(b.get("needs_html") for b in beats)}
+    if timeline.get("beats") is not None:
+        out["beats"] = beats
+    else:
+        out["tracks"] = {**(timeline.get("tracks") or {}), "beats": beats}
+    return out
+
+
+def _timeline_needs_html(timeline: dict) -> tuple[bool, list[str]]:
+    reasons: list[str] = []
+    if timeline.get("needs_html"):
+        reasons.append("timeline.needs_html is true")
+    for beat in _timeline_beats(timeline):
+        if beat.get("needs_html"):
+            reasons.append(f"beat {beat.get('id', '?')} requires HTML")
+        elif beat.get("device") in HTML_ONLY_DEVICES:
+            reasons.append(f"beat {beat.get('id', '?')} uses HTML-only device '{beat['device']}'")
+    return bool(reasons), reasons
+
+
+def choose_engine(
+    timeline: dict,
+    *,
+    requested: str = "auto",
+    effectcraft_ok: bool | None = None,
+    hyperframes_ok: bool | None = None,
+) -> dict:
+    """Choose between HyperFrames (primary default) and EffectCraft (optional/deprecated fallback).
+
+    Enforces HyperFrames-first routing:
+    - `requested="auto"` selects HyperFrames (`renderer.ENGINE`) for vertical (`9:16`), square (`1:1`),
+      and landscape (`16:9`) timelines, falling back cleanly to EffectCraft (`fallback=True`) only when
+      HyperFrames is unavailable on a host where EffectCraft is installed and the timeline is vertical
+      and non-HTML.
+    - `requested="effectcraft"` remains callable as an explicit opt-in / deprecated fallback for
+      vertical non-HTML timelines.
+
+    Returns `{engine: "hyperframes" | "effectcraft", reason: str, fallback: bool}`.
+    """
+    req = (requested or "auto").strip().lower()
+    if req not in ("auto", "effectcraft", "hyperframes"):
+        raise EngineError(
+            f"Unknown video engine '{requested}'",
+            "Pass requested='auto', 'hyperframes', or 'effectcraft'.",
+        )
+
+    width, height, _ = _canvas_dims(timeline)
+    is_landscape = width >= height
+    scenes = [] if is_landscape else _scene_beats(timeline)   # drawn to clips by HyperFrames first when EffectCraft composes
+    needs_html, html_reasons = _timeline_needs_html(_without_scenes(timeline) if scenes else timeline)
+
+    def _ec_ready() -> bool:
+        return bool(effectcraft_ready()["ok"]) if effectcraft_ok is None else bool(effectcraft_ok)
+
+    def _hf_ready() -> bool:
+        return bool(renderer.ready()["ok"]) if hyperframes_ok is None else bool(hyperframes_ok)
+
+    if req == "hyperframes":
+        if not _hf_ready():
+            raise EngineError(
+                f"Requested engine 'hyperframes' ({HYPERFRAMES_VERSION}) is not ready on this host.",
+                f"Run `{renderer.INSTALL}` once with the network open.",
+            )
+        return {"engine": HYPERFRAMES_ENGINE, "reason": "explicitly requested hyperframes", "fallback": False}
+
+    if req == "effectcraft":
+        if is_landscape:
+            raise EngineError(
+                f"EffectCraft cannot render landscape frames ({width}x{height}): landscape films require HyperFrames.",
+                "Use requested='hyperframes' or requested='auto'.",
+            )
+        if needs_html:
+            raise EngineError(
+                f"EffectCraft cannot render HTML/UI compositions ({'; '.join(html_reasons)}).",
+                "Use requested='hyperframes' or requested='auto'.",
+            )
+        if not _ec_ready():
+            raise EngineError(
+                f"Requested engine 'effectcraft' ({EFFECTCRAFT_VERSION}) is not ready on this host.",
+                f"Install {EFFECTCRAFT_TOOL} {EFFECTCRAFT_VERSION} on PATH, or use requested='auto' / 'hyperframes'.",
+            )
+        if scenes and not _hf_ready():
+            raise EngineError(
+                f"HyperFrames ({HYPERFRAMES_VERSION}) draws the scene beats to clips, but it is not ready.",
+                f"Run `{renderer.INSTALL}` once with the network open.",
+            )
+        reason = "explicitly requested effectcraft (optional/deprecated fallback)"
+        if scenes:
+            reason += f"; HyperFrames renders its {len(scenes)} scene beat(s) to clips first"
+        return {"engine": "effectcraft", "reason": reason, "fallback": False}
+
+    # requested == "auto": HyperFrames-first across vertical (9:16), square (1:1), and landscape (16:9)
+    if _hf_ready():
+        why_parts = []
+        if width > height:
+            why_parts.append(f"landscape frame ({width}x{height})")
+        elif width == height:
+            why_parts.append(f"square frame ({width}x{height})")
+        else:
+            why_parts.append(f"vertical frame ({width}x{height})")
+        if needs_html:
+            why_parts.append("; ".join(html_reasons))
+        reason = f"default engine ({HYPERFRAMES_ENGINE}) for {', '.join(why_parts)}"
+        return {"engine": HYPERFRAMES_ENGINE, "reason": reason, "fallback": False}
+
+    # HyperFrames is unavailable: check whether timeline requires HyperFrames or can fall back to EffectCraft
+    if is_landscape or needs_html:
+        why_parts = []
+        if is_landscape:
+            why_parts.append(f"landscape frame ({width}x{height})" if width > height else f"square frame ({width}x{height})")
+        if needs_html:
+            why_parts.append("; ".join(html_reasons))
+        reason = f"HyperFrames required for {', '.join(why_parts)}"
+        raise EngineError(
+            f"{reason}, but HyperFrames ({HYPERFRAMES_VERSION}) is not ready.",
+            f"Run `{renderer.INSTALL}` once with the network open.",
+        )
+
+    if scenes:
+        raise EngineError(
+            f"HyperFrames ({HYPERFRAMES_VERSION}) draws the scene beats, but it is not ready.",
+            f"Run `{renderer.INSTALL}` once with the network open.",
+        )
+
+    if _ec_ready():
+        return {
+            "engine": "effectcraft",
+            "reason": f"{HYPERFRAMES_ENGINE} unavailable on host; falling back to {EFFECTCRAFT_TOOL} (optional/deprecated fallback)",
+            "fallback": True,
+        }
+
+    raise EngineError(
+        f"Neither {HYPERFRAMES_ENGINE} {HYPERFRAMES_VERSION} nor {EFFECTCRAFT_TOOL} {EFFECTCRAFT_VERSION} is ready.",
+        f"Run `{renderer.INSTALL}` or install {EFFECTCRAFT_TOOL} {EFFECTCRAFT_VERSION}.",
+    )
+
+
+def _mix_hex(a: str, b: str, t: float) -> str:
+    a_clean = a.lstrip("#")
+    b_clean = b.lstrip("#")
+    if len(a_clean) != 6:
+        a_clean = "111827"
+    if len(b_clean) != 6:
+        b_clean = "000000"
+    return "#" + "".join(
+        f"{round(int(a_clean[i:i + 2], 16) * (1.0 - t) + int(b_clean[i:i + 2], 16) * t):02x}"
+        for i in (0, 2, 4)
+    )
+
+
+def _marked_text(text: str) -> tuple[str, list[tuple[int, int]]]:
+    """Parse `*marked*` phrases into plain text and highlight character ranges."""
+    out: list[str] = []
+    ranges: list[tuple[int, int]] = []
+    start: int | None = None
+    for ch in str(text or ""):
+        if ch in "*_":
+            if start is None:
+                start = len(out)
+            else:
+                ranges.append((start, len(out)))
+                start = None
+        else:
+            out.append("\u00a0" if ch == " " and start is not None else ch)
+    return "".join(out), ranges
+
+
+def _timeline_duration(timeline: dict) -> float:
+    if timeline.get("duration_s") is not None:
+        return max(0.1, float(timeline["duration_s"]))
+    if timeline.get("duration") is not None:
+        return max(0.1, float(timeline["duration"]))
+    end = 0.0
+    for seq_key in ("clips", "shots", "beats", "captions"):
+        for item in timeline.get(seq_key) or ():
+            if isinstance(item, dict):
+                t1 = item.get("t1", item.get("end"))
+                if t1 is None and item.get("duration") is not None:
+                    t1 = float(item.get("t0", item.get("start", 0.0))) + float(item["duration"])
+                if t1 is not None:
+                    end = max(end, float(t1))
+    end_card = timeline.get("end_card") or timeline.get("end")
+    if isinstance(end_card, dict):
+        t0 = float(end_card.get("t0", end_card.get("start", end)))
+        end = max(end, float(end_card.get("t1", t0 + float(end_card.get("duration", 3.0)))))
+    return max(1.0, round(end, 4))
+
+
+def _timeline_clips(timeline: dict) -> list[dict]:
+    clips = list(timeline.get("clips") or timeline.get("shots") or ())
+    if not clips and isinstance(timeline.get("tracks"), dict):
+        clips = list(timeline["tracks"].get("video") or timeline["tracks"].get("visuals") or ())
+    if not clips and timeline.get("aroll"):
+        clips = [{"id": "aroll", "src": str(timeline["aroll"]), "t0": 0.0, "t1": _timeline_duration(timeline)}]
+    return [c for c in clips if isinstance(c, dict)]
+
+
+def _resolve_media_path(raw: object, timeline: dict) -> str | None:
+    if not isinstance(raw, str) or not raw.strip():
+        return None
+    p = Path(raw.strip())
+    if p.is_absolute():
+        return str(p)
+    media_root = timeline.get("_media_root")
+    if media_root:
+        candidate = (Path(str(media_root)) / p).resolve()
+        return str(candidate)
+    return str(p)
+
+
+def _resolve_safe_box(timeline: dict, w: int, h: int) -> tuple[int, int, int, int]:
+    raw_safe = timeline.get("safe")
+    if raw_safe is None and isinstance(timeline.get("canvas"), dict):
+        raw_safe = timeline["canvas"].get("safe")
+    if isinstance(raw_safe, (list, tuple)) and len(raw_safe) == 4:
+        return int(raw_safe[0]), int(raw_safe[1]), int(raw_safe[2]), int(raw_safe[3])
+    if isinstance(raw_safe, dict):
+        return (
+            int(raw_safe.get("left", round(w * 0.08))),
+            int(raw_safe.get("top", round(h * 0.13))),
+            int(raw_safe.get("right", round(w * 0.85))),
+            int(raw_safe.get("bottom", round(h * 0.78))),
+        )
+    return round(w * 0.08), round(h * 0.13), round(w * 0.85), round(h * 0.78)
+
+
+def _resolve_visual_stage(timeline: dict, w: int, h: int) -> tuple[int, int, int, int]:
+    """Resolve `canvas.visual_stage` (broader visual/chart bounds) falling back to `safe`."""
+    raw = timeline.get("visual_stage")
+    if raw is None and isinstance(timeline.get("canvas"), dict):
+        raw = timeline["canvas"].get("visual_stage")
+    if isinstance(raw, (list, tuple)) and len(raw) == 4:
+        return int(raw[0]), int(raw[1]), int(raw[2]), int(raw[3])
+    return _resolve_safe_box(timeline, w, h)
+
+
+def _resolve_fonts(timeline: dict, *, sample_text: str = "") -> tuple[str, str, str]:
+    fonts = timeline.get("fonts") or {}
+    sans = fonts.get("sans")
+    if not sans and isinstance(fonts.get("display"), dict):
+        sans = fonts["display"].get("family")
+    serif = fonts.get("serif")
+    if not serif and isinstance(fonts.get("carry"), dict):
+        serif = fonts["carry"].get("family")
+    # Latin text uses Baskervville Italic; Cormorant Garamond is Cyrillic fallback.
+    if str(serif or "") == "Cormorant Garamond" and not _has_cyrillic(sample_text):
+        serif = "Baskervville"
+    serif_style = str(fonts.get("serif_style") or "SemiBold Italic")
+    return str(sans or "Inter"), str(serif or "Baskervville"), serif_style
+
+
+def build_effectcraft_commands(timeline: dict) -> list[dict]:
+    """Compile a v2 `timeline.json` dict into deterministic EffectCraft CLI JSON commands.
+
+    Guarantees:
+    - Dark accent-lit solid stage background (never blurred footage ground).
+    - Footage/still layers with Ken Burns motion, safe-crop vertical framing, or split-band mask.
+    - Hook, title, stat, list, and full-frame text beats.
+    - Captions strictly >= 30 px (`MIN_CAPTION_PX`): boxed, outlined, or (`ground: none`) on a soft shade with a soft
+      shadow; moving `editorial`, `kinetic` or `calm` (the caption's `motion`, else by its ground).
+    - Rising end-card sheet pushing out the final speaker frame, or (`sheet: false`) an end frame over the last shot.
+    - Subtle Vignette finish ONLY — strictly ZERO per-frame grain or noise effects.
+    """
+    w, h, fps = _canvas_dims(timeline)
+    duration = _timeline_duration(timeline)
+    comp_name = str(timeline.get("name") or "Film")
+
+    palette = timeline.get("palette") or timeline.get("colours") or timeline.get("colors") or {}
+    accent = str(palette.get("accent") or "#3b82f6")
+    ink = str(palette.get("ink") or "#111827")
+    on_accent = str(palette.get("on_accent") or "#ffffff")
+    hi = str(palette.get("hi_dark") or _mix_hex(accent, "#ffffff", 0.35))
+    base = _mix_hex(ink, "#000000", 0.54)
+    glass = _mix_hex(base, "#ffffff", 0.04)
+    card_bg = _mix_hex(base, accent, 0.08)
+    light_col = _mix_hex(accent, "#000000", 0.2)
+    dim = _mix_hex("#ffffff", base, 0.22)
+    outline_col = _mix_hex(hi, base, 0.45)
+
+    all_text_blob = " ".join([
+        *(str(c.get("text") or "") for c in _timeline_captions(timeline)),
+        *(str(b.get("headline") or b.get("text") or "") for b in _timeline_beats(timeline)),
+        str((_timeline_end_card(timeline) or {}).get("headline") or ""),
+    ])
+    sans, serif, serif_style = _resolve_fonts(timeline, sample_text=all_text_blob)
+    display = (timeline.get("fonts") or {}).get("display")
+    italic_display = isinstance(display, dict) and display.get("style") == "italic"
+    bare_face = "SemiBold Italic" if italic_display else "Bold"   # words with no box
+    paper = str(palette.get("paper") or "#ffffff")
+    light_surface = _is_light_surface(timeline)
+    lead_fill = ink if light_surface else (paper if _light(paper) else "#ffffff")   # light mode uses dark ink; dark mode uses light paper
+    key_colour = accent if light_surface else hi
+    key_font, key_style = (sans, bare_face) if italic_display else (serif, serif_style)   # a stressed keyword's face
+    safe_left, safe_top, safe_right, safe_bottom = _resolve_safe_box(timeline, w, h)
+    vstage_left, vstage_top, vstage_right, vstage_bottom = _resolve_visual_stage(timeline, w, h)
+    col_w = max(200, safe_right - safe_left)
+    # Proportional scale relative to 1080px short side so 720x1280 and 1080x1920 render identically
+    sc = min(w, h) / 1080.0
+    split_y = _resolve_split_y_px(timeline, h)
+    cap_y = int(timeline.get("caption_y", round(h * 0.855)))
+
+    cmds: list[dict] = []
+    moving: list[str] = []
+
+    def add(command: str, **params) -> None:
+        cmds.append({"command": command, "params": params})
+
+    def expr(layer: str, path: str, code: str) -> None:
+        add("prop.setExpression", layer=layer, path=path, expression=_JS_EASINGS + code)
+
+    def span(layer: str, t0: float, t1: float) -> None:
+        add("layer.timing", layers=[layer], **{"in": max(0.0, round(t0, 4)), "out": min(duration, round(t1, 4))})
+
+    def add_shape(
+        name: str, kind: str, x: float, y: float, sw: float, sh: float, fill: str,
+        *, radius: float = 0, opacity: float = 100, edge: bool = False,
+    ) -> None:
+        p: dict = {"kind": kind, "name": name, "size": [round(sw, 1), round(sh, 1)], "fill": fill, "position": [round(x, 1), round(y, 1)]}
+        if edge:
+            p.update(stroke="#ffffff", strokeOpacity=14, strokeWidth=2)
+        add("layer.newShape", **p)
+        if radius:
+            add("prop.set", layer=name, path="contents/group/contents/rect/roundness", value=radius)
+        if opacity != 100:
+            add("prop.set", layer=name, path="transform/opacity", value=opacity)
+
+    def add_glow(name: str, x: float, y: float, sw: float, sh: float, opacity: float = 42) -> None:
+        add_shape(name, "ellipse", x, y, sw, sh, light_col, opacity=opacity)
+        add("effect.apply", effect="Gaussian Blur", layers=[name])
+        add("prop.set", layer=name, path="effects/#1/blurriness", value=260)
+
+    def add_text(
+        name: str, text: str, x: float, y: float, size: float, *,
+        fill: str = "#ffffff", use_serif: bool = False, weight: str = "Bold",
+        justify: str = "left", box: list[float] | None = None,
+        marks: list[tuple[int, int]] = (), colour_ranges: list[tuple[int, int]] = (),
+        colour_fill: str | None = None, outline: bool = False,
+        stroke_fill: str | None = None, stroke_width: float = 0.0,
+        font: str | None = None, tracking: int | None = None,
+    ) -> None:
+        eff_size = max(MIN_CAPTION_PX, round(float(size), 1))
+        family, style = (serif, serif_style) if use_serif else (font or sans, weight)
+        p: dict = {
+            "text": text,
+            "name": name,
+            "font": family,
+            "style": style,
+            "size": eff_size,
+            "justify": justify,
+            "tracking": tracking if tracking is not None else 0 if use_serif else -22,
+        }
+        if box is not None:
+            p["box"] = [round(v, 1) for v in box]
+        else:
+            p["position"] = [round(x, 1), round(y, 1)]
+        if outline:
+            p.update(applyFill=False, applyStroke=True, stroke=outline_col, strokeWidth=3)
+        else:
+            p["fill"] = fill
+            if stroke_fill is not None:
+                p.update(
+                    applyFill=True,
+                    applyStroke=True,
+                    stroke=stroke_fill,
+                    strokeWidth=round(float(stroke_width), 1),
+                    strokeOverFill=False,
+                    lineJoin="round",
+                )
+        add("layer.newText", **p)
+        for a, b in marks:
+            add(
+                "layer.setText", layer=name, range=[a, b],
+                font=serif, style=serif_style, fill=hi, size=round(eff_size * 1.14, 1), tracking=0,
+            )
+        for a, b in colour_ranges:
+            add("layer.setText", layer=name, range=[a, b], fill=colour_fill or hi)
+
+    def soften(name: str) -> None:   # a soft shadow under words that stand on the picture with no box
+        add("effect.apply", effect="Drop Shadow", layers=[name])
+        for path, value in (("opacity", 70), ("direction", 180), ("distance", round(4 * sc, 1)), ("softness", round(28 * sc))):
+            add("prop.set", layer=name, path=f"effects/#1/{path}", value=value)
+
+    def add_shade(name: str, edge: float, below: bool, peak: float, t0: float, t1: float | None, fade: float,
+                  *, color: str | None = None, opacity: float | None = None) -> None:
+        """A soft polarity-aware gradient shade from `edge` to the frame's bottom (`below`) or top.
+
+        Dark surfaces use `#000000`; Light-Mode surfaces use warm Board `paper` at gentle opacity
+        (never black!) so bright daylight scenes keep their airy luminance. Explicit `color` / `opacity`
+        overrides (from Style `captions.scrim` or `end_frame.shade`) are honoured; `opacity == 0` emits
+        no shade layer.
+        """
+        if opacity is not None:
+            eff_peak = max(0.0, min(100.0, float(opacity) * 100.0 if float(opacity) <= 1.0 else float(opacity)))
+        elif light_surface and color is None:
+            eff_peak = min(float(peak), 34.0)
+        else:
+            eff_peak = float(peak)
+        if eff_peak <= 0.0:
+            return
+        soft = round(h * 0.2)
+        shade_col = color or (paper if light_surface else "#000000")
+        add("layer.newSolid", name=name, color=shade_col, width=w, height=h + soft)
+        add("prop.set", layer=name, path="transform/position", value=[round(w / 2.0, 1), round((edge - soft if below else edge - h) + (h + soft) / 2.0, 1)])
+        add("layer.addMask", layer=name, shape="rect", rect=[0, soft if below else 0, w, h])
+        add("prop.set", layer=name, path="masks/mask/feather", value=[0, soft])
+        out = f",1-io((time-{t1 - fade:.4f})/{fade:.4f})" if t1 is not None else ",1"
+        expr(name, "transform/opacity", f"{round(eff_peak, 2):g}*Math.min(io((time-{t0:.4f})/{fade:.4f}){out})")
+        span(name, t0, duration if t1 is None else t1)
+
+    def _caption_lead_weight(raw_weight: str | int | float | None) -> str:
+        """Map numeric Style `look.captions.weight` (or a named weight) to the bundled Inter style."""
+        if raw_weight is None:
+            return "Regular"
+        if isinstance(raw_weight, (int, float)) and not isinstance(raw_weight, bool):
+            num = int(round(float(raw_weight)))
+        elif isinstance(raw_weight, str) and raw_weight.strip().isdigit():
+            num = int(raw_weight.strip())
+        elif isinstance(raw_weight, str):
+            return raw_weight.strip() or "Regular"
+        else:
+            return "Regular"
+        if num >= 650:
+            return "Bold"
+        if num >= 550:
+            return "SemiBold"
+        if num >= 450:
+            return "Medium"
+        return "Regular"
+
+    def add_words(
+        name: str, text: str, keys: list[tuple[int, int]], x: float, y: float, size: float, *,
+        box: list[float] | None = None, keys_only: bool = False, tracking: int = 16,
+        lead_weight: str | int | None = None, lead_size: float | None = None,
+    ) -> None:
+        """Mixed type: the lead words in the Kit's sans honoring the Style's weight and readable lead size, each
+        stressed range `KEY_SCALE` times larger in the italic display face (or the serif), in the keyword colour;
+        with no stressed range, the display face alone. `keys_only` leaves every other character unfilled: the twin
+        that a keyword's soft halo is blurred from."""
+        eff_weight = _caption_lead_weight(lead_weight)
+        if not keys:
+            non_key_weight = bare_face if (italic_display or lead_weight is None) else eff_weight
+            add_text(name, text, x, y, size, fill=lead_fill, weight=non_key_weight, justify="center", box=box)
+            return
+        eff_lead_px = float(lead_size) if lead_size is not None else (float(size) / KEY_SCALE)
+        eff_key_px = max(MIN_CAPTION_PX, round(eff_lead_px * KEY_SCALE if lead_size is not None else float(size), 1))
+        add_text(name, text, x, y, eff_lead_px, fill=lead_fill, font=sans if not italic_display else "Inter",
+                 weight=eff_weight, justify="center", box=box, tracking=tracking)
+        for a, b in keys:
+            add("layer.setText", layer=name, range=[a, b], font=key_font, style=key_style,
+                size=eff_key_px, fill=key_colour, tracking=0)
+        if keys_only:
+            edges = [0, *(i for ab in keys for i in ab), len(text)]
+            for a, b in zip(edges[::2], edges[1::2]):
+                if b > a:
+                    add("layer.setText", layer=name, range=[a, b], applyFill=False)
+
+    def animate_words(
+        name: str, t0: float, *, rise: float, blur: float, stagger: float, dur: float,
+        track: float = 0.0, track_s: float = 1.0, word_starts: list[float] | None = None,
+    ) -> None:
+        """Each word comes in on its exact Scribe timestamp (`word_starts`) when available, else `stagger` s
+        after the word before it, over `dur` s: from `rise` px lower, `blur` px soft and clear, to sharp."""
+        a = "text/animators/animator"
+        add("layer.addTextAnimator", layer=name, properties=["position", "opacity", *(["blur"] if blur else [])])
+        add("layer.addTextSelector", layer=name, animator=1, kind="expression")
+        add("prop.set", layer=name, path=f"{a}/properties/position", value=[0, round(rise, 1), 0])
+        add("prop.set", layer=name, path=f"{a}/properties/opacity", value=0)
+        if blur:
+            add("prop.set", layer=name, path=f"{a}/properties/blur", value=[round(blur, 1)] * 2)
+        add("prop.set", layer=name, path=f"{a}/selectors/expressionSelector/basedOn", value=2)   # words
+        if word_starts:
+            ts_js = json.dumps([round(float(s), 4) for s in word_starts])
+            expr(name, f"{a}/selectors/expressionSelector/amount",
+                 f"var ts={ts_js}; var wt=ts[Math.min(Math.max(textIndex-1,0),ts.length-1)]; "
+                 f"var a=100*(1-p3((time-wt)/{max(0.08, dur):.4f})); [a,a,a]")
+        else:
+            expr(name, f"{a}/selectors/expressionSelector/amount",
+                 f"var a=100*(1-p3((time-{t0:.4f}-(textIndex-1)*{stagger:.4f})/{dur:.4f})); [a,a,a]")
+        if track:
+            add("layer.addTextAnimator", layer=name, properties=["tracking"])
+            expr(name, f"{a}#2/properties/tracking", f"{track:.2f}*(1-p3((time-{t0:.4f})/{track_s:.4f}))")
+
+    def live(name: str, t0: float, t1: float, *, grow: float, drift: float, leave: float = 0.0,
+             out: float = 0.0, opacity: str = "100") -> None:
+        """While the words hold, they grow by `grow` and drift `drift` px up, slowly, with the moving shot. With
+        `out`, they rise `leave` px more and fade out over the last `out` s before `t1`."""
+        life = max(0.1, t1 - t0)
+        held = f"io((time-{t0:.4f})/{life:.4f})"
+        expr(name, "transform/scale", f"var s=value[0]*(1+{grow:.4f}*{held}); [s,s]")
+        gone = f"p3((time-{t1 - out:.4f})/{out:.4f})" if out else "0"
+        expr(name, "transform/position", f"[value[0], value[1]-{drift:.1f}*{held}-{leave:.1f}*{gone}]")
+        fading = f"*(1-io((time-{t1 - out:.4f})/{out:.4f}))" if out else ""
+        if out or opacity != "100":
+            expr(name, "transform/opacity", f"{opacity}{fading}")
+
+    def halo(name: str, land: float, size: float, *, peak: float) -> str:
+        """Blurs the keyword twin `name` into a soft bloom of the keyword colour; returns its opacity, which swells
+        as the stressed words land at `land`, then settles."""
+        add("effect.apply", effect="Gaussian Blur", layers=[name])
+        add("prop.set", layer=name, path="effects/#1/blurriness", value=round(size * 0.3, 1))
+        return f"{peak}*eo((time-{land - 0.2:.4f})/0.5)*(1-0.45*io((time-{land + 0.3:.4f})/0.9))"
+
+    def hairline(name: str, y: float, width: float, at: float, t1: float, out: float = 0.0) -> None:
+        """A 2 px rule in the keyword colour that draws out from its centre at `at` (and draws back in to leave)."""
+        add_shape(name, "rect", w / 2.0, y, width, max(2, round(2 * sc)), hi, opacity=85)
+        back = f"*(1-io((time-{t1 - out:.4f})/{out:.4f}))" if out else ""
+        expr(name, "transform/scale", f"[100*p3((time-{at:.4f})/0.75){back}, 100]")
+        span(name, at, t1)
+
+    def underline(name: str, text: str, keys: list[tuple[int, int]], y: float, size: float,
+                  at: float, t1: float, out: float, seen: str, *,
+                  lead_weight: str | int | None = None, lead_size: float | None = None) -> None:
+        """The hairline under the line `name`'s last keyword, moving with the line. Two unseen twins measure the
+        word's place: the line up to the word's end, and the word alone."""
+        a, b = keys[-1]
+        upto, word, rule = f"{name}.upto", f"{name}.kw", f"{name}.rule"
+        add_words(upto, text[:b], [k for k in keys if k[1] <= b], w / 2.0, y, size,
+                  lead_weight=lead_weight, lead_size=lead_size)
+        add_words(word, text[a:b], [(0, b - a)], w / 2.0, y, size,
+                  lead_weight=lead_weight, lead_size=lead_size)
+        for twin in (upto, word):
+            add("prop.set", layer=twin, path="transform/opacity", value=0)
+            span(twin, at, t1)
+        hairline(rule, y, size, at, t1, out)
+        rect = 'thisComp.layer("{}").sourceRectAtTime({},false)'
+        expr(rule, "contents/group/contents/rect/size", f"[{rect.format(word, seen)}.width*0.9, {max(2, round(2 * sc))}]")
+        expr(rule, "transform/position",
+             f'var t=thisComp.layer("{name}"), f={rect.format(name, seen)}, u={rect.format(upto, seen)}, '
+             f"k={rect.format(word, seen)}, s=t.transform.scale[0]/100; "
+             f"[t.transform.position[0]+(f.left+u.width-k.width/2)*s, t.transform.position[1]+{size * 0.48:.1f}*s]")
+
+    # 1. Composition & accent-lit solid stage background
+    add("comp.new", name=comp_name, width=w, height=h, frameRate=fps, duration=duration, background=base)
+    add("layer.newSolid", name="stage.ground", color=base, width=w, height=h)
+    add_glow("stage.light", w * 0.68, h * 0.64, w * 0.59, w * 0.59, opacity=42)
+    span("stage.ground", 0.0, duration)
+    span("stage.light", 0.0, duration)
+
+    # 2. Footage & still layers (with Ken Burns / safe-crop / split-band framing)
+    clips = _timeline_clips(timeline)
+    import_paths: list[str] = []
+    clip_mattes: dict[int, str] = {}
+    pres_matte_abs = _resolve_media_path((timeline.get("presenter") or {}).get("matte"), timeline)
+    for idx, clip in enumerate(clips):
+        src = _resolve_media_path(clip.get("src") or clip.get("source") or clip.get("file") or clip.get("path"), timeline)
+        if src and src not in import_paths:
+            import_paths.append(src)
+        m_src = _resolve_media_path(clip.get("matte"), timeline) or pres_matte_abs
+        if m_src:
+            clip_mattes[idx] = m_src
+            if m_src not in import_paths:
+                import_paths.append(m_src)
+    scene_clips = [c for c in timeline.get("scene_clips") or () if isinstance(c, dict)]
+    import_paths += [c["source"] for c in scene_clips if c["source"] not in import_paths]
+    end_card = _timeline_end_card(timeline)
+    end_logo_src = _resolve_media_path(end_card.get("logo") or end_card.get("logo_file"), timeline) if isinstance(end_card, dict) else None
+    if end_logo_src and end_logo_src not in import_paths:
+        import_paths.append(end_logo_src)
+    if import_paths:
+        add("file.import", paths=import_paths)
+
+    # End presentation modes: sheet, minimal_overlay, fade_black, kinetic_poster_close, minimal_subject_aware,
+    # depth_reveal_close, clean_action_pill.
+    end_mode = _resolve_end_frame_mode(end_card)
+    sheet = end_card if end_mode == "sheet" and isinstance(end_card, dict) and end_card.get("headline") else None
+    end_frame = end_card if end_mode in ("minimal_overlay", "minimal_subject_aware") else None
+    fade_frame = end_card if end_mode in ("fade_black", "kinetic_poster_close") else None
+    depth_frame = end_card if end_mode == "depth_reveal_close" else None
+    pill_frame = end_card if end_mode == "clean_action_pill" else None
+    sheet_at = float(sheet.get("t0", sheet.get("start", max(0.0, duration - 3.0)))) if sheet else None
+    sheet_push = float(sheet.get("push", sheet.get("push_s", 0.55))) if sheet else 0.0
+    fade_at = float(fade_frame.get("t0", fade_frame.get("start", max(0.0, duration - 4.0)))) if fade_frame else None
+    fade_dur = float(fade_frame.get("fade_s", FADE_S)) if fade_frame else 0.0
+
+    has_split_clip = False
+    for idx, clip in enumerate(clips):
+        src = _resolve_media_path(clip.get("src") or clip.get("source") or clip.get("file") or clip.get("path"), timeline)
+        if not src:
+            continue
+        t0 = float(clip.get("t0", clip.get("start", 0.0)))
+        t1 = float(clip.get("t1", clip.get("end", t0 + float(clip.get("duration", clip.get("duration_s", duration - t0))))))
+        if t1 <= t0:
+            continue
+        # the end sheet or fade_black transitions over the last shot, never over an empty frame
+        if sheet_at is not None and t1 >= sheet_at - 0.05:
+            v1 = min(duration, max(t1, sheet_at + sheet_push))
+        elif fade_at is not None and t1 >= fade_at - 0.05:
+            v1 = min(duration, max(t1, fade_at + fade_dur))
+        else:
+            v1 = t1
+        item_name = Path(str(src)).name
+        layer_name = f"clip{idx:02d}.{item_name}"   # one name per shot: two shots of one file are two layers, each timed alone
+        kind = str(clip.get("kind") or ("still" if Path(item_name).suffix.lower() in (".png", ".jpg", ".jpeg", ".webp") else "video"))
+        still = kind in ("still", "image")
+        starts = t0 if still else t0 - float(clip.get("in_s") or 0.0)   # where the file's first frame falls in the film
+        add_params: dict = {"item": item_name, "time": round(starts, 4)}
+        if still:
+            add_params["duration"] = round(v1 - t0 + 0.1, 4)
+        add("layer.addItem", **add_params)
+        add("layer.rename", name=layer_name)   # with no layer given, it renames the layer just added
+
+        raw_framing = clip.get("framing")
+        framing = raw_framing if isinstance(raw_framing, dict) else {"split": str(raw_framing or "").lower() == "split"}
+        shape_name = str(framing.get("shape") or ("split" if (framing.get("split") or clip.get("layout") == "split") else "full")).strip().lower()
+        is_split = shape_name == "split"
+        raw_card_rect = framing.get("rect") if shape_name == "card" else None
+        is_card = (
+            shape_name == "card"
+            and isinstance(raw_card_rect, (list, tuple))
+            and len(raw_card_rect) == 4
+        )
+        if is_split:
+            has_split_clip = True
+        offset_px = float(framing.get("offset_px", 0.0))
+        offset_x_px = float(framing.get("offset_x_px", 0.0))
+        has_zoom = framing.get("zoom") is not None
+        req_zoom = max(1.0, float(framing["zoom"])) if has_zoom else None
+        req_scale = float(framing.get("scale", 1.0))
+        target_w, target_h = (float(raw_card_rect[2]), float(raw_card_rect[3])) if is_card else (float(w), float(h))
+        base_scale = (req_zoom if req_zoom is not None else req_scale) * 100.0
+        # Guarantee full-bleed cover scaling multiplied by `framing.zoom` or legacy `framing.scale`!
+        src_path = Path(str(src))
+        source_s = 0.0
+        if src_path.is_file():
+            try:
+                if still:
+                    im = cv2.imread(str(src_path))
+                    dims = (im.shape[1], im.shape[0]) if im is not None else (0, 0)
+                else:
+                    info = probe_video(src_path)
+                    dims, source_s = (info["width"], info["height"]), info["duration_s"]
+                if dims[0] > 0 and dims[1] > 0:
+                    cover = max(target_w / dims[0], target_h / dims[1]) * 100.0
+                    if req_zoom is not None:
+                        base_scale = cover * req_zoom
+                    elif is_card:
+                        base_scale = max(cover, cover * req_scale)
+                    elif abs(cover - 100.0) > 0.5:
+                        base_scale = max(cover, cover * req_scale)
+            except Exception:
+                pass
+        if source_s > 0 and v1 > starts + source_s + 0.001:   # the shot runs past its file's end: hold its last frame
+            add("layer.enableTimeRemap", layers=[layer_name], value=True)
+            add("prop.setExpression", layer=layer_name, path="timeRemap",
+                expression=f"Math.min(Math.max(time-({starts:.4f}),0),{source_s - 1.0 / fps:.4f})")
+        motion = str(clip.get("motion") or ("ken_burns" if still else "static"))
+        clip_dur = max(0.1, t1 - t0)
+
+        if motion in ("ken_burns", "zoom_in"):
+            expr(layer_name, "transform/scale", f"var s={base_scale:.2f}*(1+0.08*cl((time-{t0:.4f})/{clip_dur:.4f})); [s,s]")
+        elif motion == "zoom_out":
+            expr(layer_name, "transform/scale", f"var s={base_scale:.2f}*(1.08-0.08*cl((time-{t0:.4f})/{clip_dur:.4f})); [s,s]")
+        elif base_scale != 100.0:
+            add("prop.set", layer=layer_name, path="transform/scale", value=[round(base_scale, 2), round(base_scale, 2)])
+
+        if is_card:
+            rx, ry, rw, rh = (float(v) for v in raw_card_rect)
+            card_cx = rx + rw / 2.0
+            card_cy = ry + rh / 2.0
+            card_radius = max(0.0, float(framing.get("radius", 0.0)))
+            add("prop.set", layer=layer_name, path="transform/position", value=[round(card_cx + offset_x_px, 1), round(card_cy + offset_px, 1)])
+            span(layer_name, t0, v1)
+            matte_name = f"{layer_name}.cardmatte"
+            add_shape(matte_name, "rounded", card_cx, card_cy, rw, rh, "#ffffff", radius=round(card_radius, 1))
+            span(matte_name, t0, v1)
+            add("layer.setTrackMatte", layer=layer_name, matte=matte_name, kind="alpha")
+        else:
+            if offset_px != 0.0 or offset_x_px != 0.0:
+                add("prop.set", layer=layer_name, path="transform/position", value=[round(w / 2.0 + offset_x_px, 1), round(h / 2.0 + offset_px, 1)])
+
+            if is_split:
+                add("layer.addMask", layer=layer_name, shape="rect", rect=[0, 0, w, split_y])
+                add("prop.set", layer=layer_name, path="masks/mask/feather", value=[0, round(60 * sc)])
+
+            span(layer_name, t0, v1)
+        moving.append(layer_name)
+
+    # 3. Visual beats (hook, title, stat, list, text, floating, behind-subject) — proportionally scaled by `sc`
+    beats_list = _timeline_beats(timeline)
+    active_beat_spans: list[tuple[float, float, float]] = []
+
+    ec_beats = [b for b in beats_list if str(b.get("device") or "title").lower() not in HTML_ONLY_DEVICES and not b.get("needs_html")]
+    # Soft lower-third backdrop scrim ONLY for dark-surface lower/room full-frame beats (never on light surface or pure upper/floating/behind beats!)
+    needs_lower_veil = any(
+        str(b.get("placement") or "room").lower() not in (*_TOP_PLACEMENTS, "floating", "behind-subject", "behind-head")
+        and str(b.get("device") or "title").lower() not in ("floating", "badge")
+        for b in ec_beats
+    )
+    if not has_split_clip and not light_surface and ec_beats and needs_lower_veil:
+        veil_h = round(h * 0.56)
+        add_shape("stage.veil", "rect", w / 2.0, h - veil_h * 0.42, w + round(80 * sc), veil_h, base, opacity=74)
+        add("effect.apply", effect="Gaussian Blur", layers=["stage.veil"])
+        add("prop.set", layer="stage.veil", path="effects/#1/blurriness", value=round(140 * sc))
+        span("stage.veil", 0.0, duration)
+
+    behind_beats = [b for b in ec_beats if str(b.get("placement") or "").lower() in ("behind-subject", "behind-head")]
+    front_beats = [b for b in ec_beats if b not in behind_beats]
+
+    # 3a. Text-behind-subject sandwich (large condensed display headline behind foreground matte)
+    if behind_beats:
+        for idx, beat in enumerate(behind_beats):
+            bid = str(beat.get("id") or f"bh{idx}")
+            k = f"b.{bid}"
+            t0 = float(beat.get("t0", beat.get("start", 0.0)))
+            t1 = float(beat.get("t1", beat.get("end", min(duration, t0 + 3.0))))
+            if t1 <= t0:
+                continue
+            v = beat.get("vars") or beat
+            words_txt, marks = _marked_text(str(v.get("text") or v.get("headline") or "").upper())
+            bh_font = str(beat.get("font") or "Oswald")
+            bh_sz = max(MIN_CAPTION_PX, int(beat.get("size_px") or round(176 * sc)))
+            bh_y = float(beat.get("y") or round(h * 0.28))
+            add_text(f"{k}.behind", words_txt, w / 2.0, bh_y, bh_sz, fill=lead_fill, font=bh_font, weight="Bold",
+                     justify="center", marks=marks, tracking=-10)
+            expr(f"{k}.behind", "transform/scale", f"var s=100*(0.92+0.08*eo((time-{t0:.4f})/0.35)); [s,s]")
+            expr(f"{k}.behind", "transform/opacity", f"100*eo((time-{t0:.4f})/0.25)*(1-cl((time-{t1:.4f}+0.18)/0.18))")
+            span(f"{k}.behind", t0, t1)
+        # Sandwich foreground subject layer + luma track matte ABOVE behind-subject text
+        bh_t0 = min(float(b.get("t0", b.get("start", 0.0))) for b in behind_beats)
+        bh_t1 = max(float(b.get("t1", b.get("end", duration))) for b in behind_beats)
+        for c_idx, matte_src in clip_mattes.items():
+            clip = clips[c_idx]
+            src = _resolve_media_path(clip.get("src") or clip.get("source") or clip.get("file") or clip.get("path"), timeline)
+            if not src:
+                continue
+            ct0 = float(clip.get("t0", clip.get("start", 0.0)))
+            ct1 = float(clip.get("t1", clip.get("end", duration)))
+            if ct1 <= bh_t0 or ct0 >= bh_t1:
+                continue
+            starts = ct0 - float(clip.get("in_s") or 0.0)
+            fg_name = f"clip{c_idx:02d}.fg"
+            mt_name = f"clip{c_idx:02d}.matte"
+            add("layer.addItem", item=Path(str(src)).name, time=round(starts, 4))
+            add("layer.rename", name=fg_name)
+            span(fg_name, max(ct0, bh_t0), min(ct1, bh_t1))
+            add("layer.addItem", item=Path(str(matte_src)).name, time=round(starts, 4))
+            add("layer.rename", name=mt_name)
+            span(mt_name, max(ct0, bh_t0), min(ct1, bh_t1))
+            add("layer.setTrackMatte", layer=fg_name, matte=mt_name, kind="luma")
+
+    for idx, beat in enumerate(front_beats):
+        device = str(beat.get("device") or "title").lower()
+        placement = str(beat.get("placement") or "room").lower()
+        bid = str(beat.get("id") or f"b{idx}")
+        k = f"b.{bid}"
+        t0 = float(beat.get("t0", beat.get("start", 0.0)))
+        t1 = float(beat.get("t1", beat.get("end", min(duration, t0 + 3.0))))
+        if t1 <= t0:
+            continue
+        land = float(beat.get("land", t0 + min(0.5, (t1 - t0) * 0.3)))
+        v = beat.get("vars") or beat
+        primary_text = str(v.get("text") or v.get("headline") or "")
+
+        if device in ("floating", "badge") or beat.get("svg"):
+            fx = float(beat.get("x") or (w * 0.74 if idx % 2 == 0 else w * 0.26))
+            fy = float(beat.get("y") or round(vstage_top + (vstage_bottom - vstage_top) * 0.24))
+            if beat.get("svg"):
+                add("edit.pasteSvg", svg=str(beat["svg"]), name=f"{k}.svg")
+                expr(f"{k}.svg", "transform/position", f"[{fx:.1f}, {fy:.1f}+Math.sin((time-{t0:.4f})*3.2)*{8 * sc:.1f}]")
+                expr(f"{k}.svg", "transform/scale", f"var s=100*eo((time-{t0:.4f})/0.32); [s,s]")
+                expr(f"{k}.svg", "transform/opacity", f"100*eo((time-{t0:.4f})/0.22)*(1-cl((time-{t1:.4f}+0.18)/0.18))")
+                span(f"{k}.svg", t0, t1)
+            else:
+                badge_w = min(round(col_w * 0.56), max(round(240 * sc), round(len(primary_text) * 26 * sc + 80 * sc)))
+                badge_h = round(108 * sc)
+                badge_bg = paper if light_surface else card_bg
+                badge_txt = ink if light_surface else "#ffffff"
+                float_y = f"{fy:.1f}+Math.sin((time-{t0:.4f})*2.8)*{6 * sc:.1f}"
+                add_shape(f"{k}.badge", "rounded", fx, fy, badge_w, badge_h, badge_bg, radius=round(24 * sc), opacity=94, edge=not light_surface)
+                expr(f"{k}.badge", "transform/position", f"[{fx:.1f}, {float_y}]")
+                expr(f"{k}.badge", "transform/scale", f"var s=100*(0.82+0.18*eo((time-{t0:.4f})/0.32)); [s,s]")
+                expr(f"{k}.badge", "transform/opacity", f"94*eo((time-{t0:.4f})/0.22)*(1-cl((time-{t1:.4f}+0.15)/0.15))")
+                span(f"{k}.badge", t0, t1)
+                if primary_text:
+                    txt_b, marks_b = _marked_text(primary_text)
+                    add_text(f"{k}.btxt", txt_b, fx, fy + round(14 * sc), max(MIN_CAPTION_PX, round(42 * sc)),
+                             fill=badge_txt, justify="center", marks=marks_b)
+                    expr(f"{k}.btxt", "transform/position", f"[{fx:.1f}, {float_y}+{round(14 * sc)}]")
+                    expr(f"{k}.btxt", "transform/opacity", f"100*eo((time-{t0:.4f})/0.24)*(1-cl((time-{t1:.4f}+0.15)/0.15))")
+                    span(f"{k}.btxt", t0, t1)
+            continue
+
+        if placement in _TOP_PLACEMENTS and device in ("hook", "title", "text"):
+            # Clean centered upper editorial hook directly over full-frame footage (zero black lower card!)
+            ux = w / 2.0
+            uy = float(beat.get("y") or (safe_top + round(88 * sc)))
+            words_u, marks_u = _marked_text(primary_text)
+            u_sz = max(MIN_CAPTION_PX, int(beat.get("size_px") or round(78 * sc)))
+            add_words(f"{k}.upper", words_u, marks_u, 0, 0, u_sz,
+                      box=[safe_left, uy - round(u_sz * 0.5), col_w, round(u_sz * 2.6)], lead_weight="Bold")
+            if not light_surface:
+                soften(f"{k}.upper")
+            animate_words(f"{k}.upper", t0, rise=20 * sc, blur=8 * sc, stagger=0.06, dur=0.35)
+            expr(f"{k}.upper", "transform/opacity", f"100*(1-cl((time-{t1:.4f}+0.18)/0.18))")
+            span(f"{k}.upper", t0, t1)
+            active_beat_spans.append((t0, t1, uy))
+            continue
+
+        if device == "hook":
+            cx, cy = w / 2.0, round(h * 0.67)
+            wide = round(col_w * 0.92)
+            card_h = round(148 * sc)
+            rad = round(26 * sc)
+            bar_w = max(round(120 * sc), wide - round(84 * sc))
+            bar_h = max(3, round(5 * sc))
+            text_sz = max(MIN_CAPTION_PX, round(72 * sc))
+            items = list(v.get("items") or ([{"text": primary_text, "at": t0}] if primary_text else []))
+            slide_in = f"var up={round(28 * sc)}*(1-eo((time-{t0:.4f})/0.4)); "
+            add_shape(f"{k}.glass", "rounded", cx, cy, wide, card_h, card_bg, radius=rad, opacity=92, edge=True)
+            expr(f"{k}.glass", "transform/position", slide_in + f"[{cx}, {cy}+up]")
+            expr(f"{k}.glass", "transform/opacity", f"92*eo((time-{t0:.4f})/0.35)*(1-cl((time-{t1:.4f}+0.15)/0.15))")
+            span(f"{k}.glass", t0, t1)
+            bar_y = cy + card_h / 2.0 - round(16 * sc)
+            add_shape(f"{k}.bar", "rect", cx, bar_y, bar_w, bar_h, accent)
+            expr(f"{k}.bar", "transform/position", slide_in + f"[{cx}, {bar_y}+up]")
+            expr(f"{k}.bar", "transform/scale", f"[100*cl((time-{t0:.4f})/{max(0.2, t1 - t0):.4f}), 100]")
+            span(f"{k}.bar", t0, t1)
+            for i, it in enumerate(items):
+                txt, marks = _marked_text(it.get("text", "") if isinstance(it, dict) else str(it))
+                on = float(it.get("at", t0)) if isinstance(it, dict) else t0
+                off = float(items[i + 1].get("at", t1)) if (i + 1 < len(items) and isinstance(items[i + 1], dict)) else t1
+                ty = cy + round(text_sz * 0.24)
+                add_text(f"{k}.p{i}", txt, cx, ty, text_sz, justify="center", marks=marks)
+                expr(f"{k}.p{i}", "transform/position", slide_in + f"[{cx}, {ty}+up]")
+                expr(f"{k}.p{i}", "transform/opacity", f"100*eo((time-{on:.4f})/0.3)*(1-cl((time-{off:.4f}+0.15)/0.15))")
+                span(f"{k}.p{i}", on, off)
+                moving.append(f"{k}.p{i}")
+            active_beat_spans.append((t0, t1, cy))
+
+        elif device == "stat":
+            val_str = str(v.get("value") or primary_text or "0")
+            label_str = str(v.get("label") or v.get("body") or "")
+            top_y = split_y + round(200 * sc)
+            add_text(f"{k}.value", val_str, safe_left, top_y, max(MIN_CAPTION_PX, round(170 * sc)))
+            whole = re.fullmatch(r"(\D*)(\d+)(\D*)", val_str)
+            if whole:
+                pre_s, num_s, post_s = whole.groups()
+                expr(f"{k}.value", "text/sourceText", f"{json.dumps(pre_s)}+Math.round({int(num_s)}*eo((time-{t0:.4f})/0.9))+{json.dumps(post_s)}")
+            span(f"{k}.value", t0, t1)
+            add_shape(f"{k}.rule", "rect", safe_left + round(72 * sc), top_y + round(44 * sc), round(144 * sc), max(3, round(4 * sc)), accent)
+            span(f"{k}.rule", t0, t1)
+            if label_str:
+                add_text(f"{k}.label", label_str, safe_left, top_y + round(110 * sc), max(MIN_CAPTION_PX, round(46 * sc)), fill=dim, weight="Medium")
+                span(f"{k}.label", t0, t1)
+            moving.append(f"{k}.value")
+            active_beat_spans.append((t0, t1, top_y))
+
+        elif device == "list":
+            y0 = split_y + round(120 * sc)
+            list_head = v.get("title") or v.get("headline")
+            if list_head:
+                add_text(f"{k}.head", str(list_head), safe_left, y0, max(MIN_CAPTION_PX, round(60 * sc)), fill=hi, use_serif=True)
+                span(f"{k}.head", t0, t1)
+                y0 += round(84 * sc)
+            items = list(v.get("items") or ())
+            for i, it in enumerate(items):
+                txt = str(it.get("text", "")) if isinstance(it, dict) else str(it)
+                at = float(it.get("at", t0 + 0.35 * i)) if isinstance(it, dict) else t0 + 0.35 * i
+                row_y = y0 + round(80 * sc) * i
+                badge = round(56 * sc)
+                add_shape(f"{k}.m{i}", "rounded", safe_left + badge / 2.0, row_y - round(14 * sc), badge, badge, accent, radius=round(14 * sc))
+                add_text(f"{k}.n{i}", str(i + 1), safe_left + badge / 2.0, row_y - round(2 * sc), max(MIN_CAPTION_PX, round(34 * sc)), fill=on_accent, justify="center")
+                add_text(f"{k}.i{i}", txt, safe_left + round(82 * sc), row_y, max(MIN_CAPTION_PX, round(46 * sc)))
+                for lname in (f"{k}.m{i}", f"{k}.n{i}", f"{k}.i{i}"):
+                    expr(lname, "transform/opacity", f"100*eo((time-{at:.4f})/0.3)")
+                    span(lname, at, t1)
+                    moving.append(lname)
+            active_beat_spans.append((t0, t1, y0 + round(80 * sc)))
+
+        elif device == "text":
+            add("layer.newSolid", name=f"{k}.ground", color=base, width=w, height=h)
+            add_glow(f"{k}.light", w / 2.0, h * 0.45, w * 0.58, h * 0.52, opacity=48)
+            span(f"{k}.ground", t0, t1)
+            span(f"{k}.light", t0, t1)
+            rows = [_marked_text(r.strip()) for r in primary_text.split(" / ") if r.strip()]
+            step_y = round(140 * sc)
+            y0 = (safe_top + safe_bottom) / 2.0 - (step_y / 2.0) * max(0, len(rows) - 1)
+            for i, (words, marks) in enumerate(rows):
+                add_text(
+                    f"{k}.r{i}", words, safe_left, y0 + step_y * i, max(MIN_CAPTION_PX, round(118 * sc)),
+                    fill=hi if marks else "#ffffff", use_serif=bool(marks),
+                )
+                expr(f"{k}.r{i}", "transform/opacity", f"100*eo((time-{land:.4f})/0.45)")
+                span(f"{k}.r{i}", t0, t1)
+                moving.append(f"{k}.r{i}")
+            active_beat_spans.append((t0, t1, (safe_top + safe_bottom) / 2.0))
+
+        else:  # title (default beat)
+            words, marks = _marked_text(primary_text)
+            if not has_split_clip:
+                # Full-frame vertical footage: crisp elevated dark card in lower-third (never raw unbacked text!)
+                cx, cy = w / 2.0, round(h * 0.67)
+                wide = round(col_w * 0.94)
+                card_h = round(184 * sc)
+                rad = round(28 * sc)
+                pad_x = round(42 * sc)
+                text_sz = max(MIN_CAPTION_PX, round(66 * sc))
+                slide_in = f"var up={round(30 * sc)}*(1-eo((time-{t0:.4f})/0.42)); "
+                add_shape(f"{k}.card", "rounded", cx, cy, wide, card_h, card_bg, radius=rad, opacity=92, edge=True)
+                expr(f"{k}.card", "transform/position", slide_in + f"[{cx}, {cy}+up]")
+                expr(f"{k}.card", "transform/opacity", f"92*eo((time-{t0:.4f})/0.35)*(1-cl((time-{t1:.4f}+0.15)/0.15))")
+                span(f"{k}.card", t0, t1)
+                rule_w = round(68 * sc)
+                rule_x = cx - wide / 2.0 + pad_x + rule_w / 2.0
+                rule_y = cy - card_h / 2.0 + round(34 * sc)
+                add_shape(f"{k}.rule", "rect", rule_x, rule_y, rule_w, max(4, round(5 * sc)), accent)
+                expr(f"{k}.rule", "transform/position", slide_in + f"[{rule_x}, {rule_y}+up]")
+                expr(f"{k}.rule", "transform/opacity", f"100*eo((time-{t0:.4f})/0.35)*(1-cl((time-{t1:.4f}+0.15)/0.15))")
+                span(f"{k}.rule", t0, t1)
+                bx = cx - wide / 2.0 + pad_x
+                by = rule_y + round(24 * sc)
+                add_text(f"{k}.line", words, 0, 0, text_sz, marks=marks, box=[bx, by, wide - 2 * pad_x, card_h - round(60 * sc)])
+                expr(f"{k}.line", "transform/position", slide_in + "[value[0], value[1]+up]")
+                expr(f"{k}.line", "transform/opacity", f"100*eo((time-{t0:.4f})/0.4)*(1-cl((time-{t1:.4f}+0.15)/0.15))")
+                span(f"{k}.line", t0, t1)
+                moving.extend([f"{k}.card", f"{k}.line"])
+                active_beat_spans.append((t0, t1, cy))
+            else:
+                # Split-band stage layout: proportional typography on dark stage + safe-bounded outline echo
+                top_y = split_y + round(72 * sc)
+                if v.get("num"):
+                    add_text(f"{k}.num", str(v["num"]), safe_left, top_y + round(90 * sc), max(MIN_CAPTION_PX, round(150 * sc)), fill=hi)
+                    span(f"{k}.num", t0, t1)
+                    add_shape(f"{k}.rule", "rect", (safe_left + round(140 * sc) + safe_right) / 2.0, top_y + round(36 * sc), col_w - round(160 * sc), 2, hi, opacity=30)
+                    span(f"{k}.rule", t0, t1)
+                    top_y += round(150 * sc)
+                add_text(f"{k}.line", words, 0, 0, max(MIN_CAPTION_PX, round(96 * sc)), marks=marks, box=[safe_left, top_y, col_w, round(540 * sc)])
+                expr(f"{k}.line", "transform/opacity", f"100*eo((time-{t0:.4f})/0.5)")
+                span(f"{k}.line", t0, t1)
+                moving.append(f"{k}.line")
+                if marks:
+                    echo_words = words[marks[0][0]:marks[0][1]]
+                    add_text(f"{k}.echo", echo_words, safe_left, top_y + round(360 * sc), max(MIN_CAPTION_PX, round(155 * sc)), use_serif=True, outline=True)
+                    expr(f"{k}.echo", "transform/opacity", f"100*eo((time-{t0 + 0.4:.4f})/0.8)")
+                    span(f"{k}.echo", t0 + 0.4, t1)
+                active_beat_spans.append((t0, t1, top_y + round(120 * sc)))
+
+    # 3b. Scene beats, drawn to clips by HyperFrames: each fills the frame for its beat's span
+    for clip in scene_clips:
+        add("layer.addItem", item=Path(clip["source"]).name, time=round(float(clip["start"]), 4))
+        span(Path(clip["source"]).name, float(clip["start"]), float(clip["end"]))
+
+    # 4. Lightweight tonal grade & Vignette finish — STRICTLY ZERO per-frame grain or noise
+    grade = _resolve_grade(timeline)
+    if grade is None:
+        add("layer.newAdjustment", name="finish")
+        add("effect.apply", effect="Vignette", layers=["finish"])
+        add("prop.set", layer="finish", path="effects/#1/amount", value=32)
+    else:
+        need_vignette = grade["vignette"] > 1e-4
+        need_tonal = (
+            abs(grade["contrast"] - 1.0) > 1e-4
+            or abs(grade["saturation"] - 1.0) > 1e-4
+            or abs(grade["warmth"]) > 1e-4
+        )
+        if need_vignette or need_tonal:
+            add("layer.newAdjustment", name="finish")
+            eff_idx = 0
+            if need_vignette:
+                eff_idx += 1
+                add("effect.apply", effect="Vignette", layers=["finish"])
+                add("prop.set", layer="finish", path=f"effects/#{eff_idx}/amount", value=round(grade["vignette"], 2))
+            if need_tonal:
+                eff_idx += 1
+                add("effect.apply", effect="Color Grading", layers=["finish"])
+                if abs(grade["contrast"] - 1.0) > 1e-4:
+                    add("prop.set", layer="finish", path=f"effects/#{eff_idx}/basicCorrection/tone/contrast",
+                        value=round((grade["contrast"] - 1.0) * 100.0, 2))
+                if abs(grade["saturation"] - 1.0) > 1e-4:
+                    add("prop.set", layer="finish", path=f"effects/#{eff_idx}/basicCorrection/saturation",
+                        value=round(grade["saturation"] * 100.0, 2))
+                if abs(grade["warmth"]) > 1e-4:
+                    add("prop.set", layer="finish", path=f"effects/#{eff_idx}/basicCorrection/whiteBalance/temperature",
+                        value=round(grade["warmth"] * 100.0, 2))
+
+    # 5a. Rising end-card sheet (`mode: sheet`)
+    if sheet is not None and sheet_at is not None:
+        et0, push = sheet_at, sheet_push
+        et1 = float(sheet.get("t1", et0 + float(sheet.get("duration_s", max(0.5, duration - et0)))))
+        rise = f"var up={h}*(1-io((time-{et0:.4f})/{max(0.1, push):.4f})); "
+        add("layer.newSolid", name="end.ground", color=base, width=w, height=h)
+        expr("end.ground", "transform/position", rise + f"[{w / 2.0}, {h / 2.0}+up]")
+        add_glow("end.light", w / 2.0, h * 0.42, w * 0.7, h * 0.57, opacity=44)
+        expr("end.light", "transform/position", rise + f"[{w / 2.0}, {h * 0.42}+up]")
+
+        y = safe_top + round(180 * sc)
+        end_layers = ["end.ground", "end.light"]
+        if end_logo_src:   # as tall as the HyperFrames sheet's logo, its left edge on the safe box
+            logo_name = Path(end_logo_src).name
+            px = cv2.imread(str(end_logo_src), cv2.IMREAD_UNCHANGED)
+            lh, lw = px.shape[:2] if px is not None else (round(90 * sc), round(240 * sc))
+            s = min(76 * sc / lh, col_w / lw) if px is not None else 1.0
+            add("layer.addItem", item=logo_name, time=round(et0, 4), duration=round(et1 - et0, 4))
+            add("prop.set", layer=logo_name, path="transform/scale", value=[round(100 * s, 2)] * 2)
+            expr(logo_name, "transform/position", rise + f"[{safe_left + lw * s / 2:.1f}, {y + lh * s / 2:.1f}+up]")
+            end_layers.append(logo_name)
+            y += round(120 * sc)
+
+        head_words, head_marks = _marked_text(str(end_card["headline"]))
+        add_text("end.head", head_words, 0, 0, max(MIN_CAPTION_PX, round(88 * sc)), marks=head_marks, box=[safe_left, y, col_w, round(420 * sc)])
+        expr("end.head", "transform/position", rise + "[value[0], value[1]+up]")
+        end_layers.append("end.head")
+
+        y += round(240 * sc)
+        add_shape("end.rule", "rect", safe_left + round(72 * sc), y, round(144 * sc), max(3, round(4 * sc)), accent)
+        expr("end.rule", "transform/position", rise + f"[{safe_left + round(72 * sc)}, {y}+up]")
+        end_layers.append("end.rule")
+
+        sub_line = end_card.get("sub") or end_card.get("cta")
+        if sub_line:
+            y += round(52 * sc)
+            add_text("end.sub", str(sub_line), safe_left, y, max(MIN_CAPTION_PX, round(40 * sc)), fill=dim, weight="Medium")
+            expr("end.sub", "transform/position", rise + f"[{safe_left}, {y}+up]")
+            end_layers.append("end.sub")
+
+        pts = end_card.get("points") or end_card.get("bullets") or ()
+        for i, pt in enumerate(list(pts)[:3]):
+            y += round(78 * sc)
+            add_shape(f"end.t{i}", "ellipse", safe_left + round(28 * sc), y - round(14 * sc), round(52 * sc), round(52 * sc), accent)   # the Board accent, never a fixed green
+            add_text(f"end.p{i}", str(pt), safe_left + round(74 * sc), y, max(MIN_CAPTION_PX, round(44 * sc)))
+            expr(f"end.t{i}", "transform/position", rise + f"[{safe_left + round(28 * sc)}, {y - round(14 * sc)}+up]")
+            expr(f"end.p{i}", "transform/position", rise + f"[{safe_left + round(74 * sc)}, {y}+up]")
+            end_layers.extend([f"end.t{i}", f"end.p{i}"])
+
+        if end_card.get("url"):
+            y += round(104 * sc)
+            add_shape("end.go", "rounded", w / 2.0, y, col_w, round(100 * sc), accent, radius=round(28 * sc))
+            add_text("end.url", str(end_card["url"]), safe_left + round(32 * sc), y + round(14 * sc), max(MIN_CAPTION_PX, round(44 * sc)), fill=on_accent)
+            expr("end.go", "transform/position", rise + f"[{w / 2.0}, {y}+up]")
+            expr("end.url", "transform/position", rise + f"[{safe_left + round(32 * sc)}, {y + round(14 * sc)}+up]")
+            end_layers.extend(["end.go", "end.url"])
+
+        for lname in end_layers:
+            span(lname, et0, et1)
+
+    def end_words(et0: float, at: float, et1: float, logo: str | None, rule_y: float | None, head: tuple | None,
+                  url: tuple | None, *, shadow: bool, rule_delay: float = 0.6, head_delay: float = 0.8,
+                  url_delay: float = 1.65, logo_dur: float = 0.9, url_x: float | None = None) -> None:
+        """The end frame's choreography from `at` (its layers stand from `et0` to `et1`): the logo rises and
+        settles into focus, a hairline draws out from its centre, the line's words rise into focus one by one (its
+        marked words larger, in the keyword colour, with a soft halo) and the address tracks in. `head` is
+        (text, marks, box, px); `url` is (text, y, px)."""
+        ldur = round(max(0.25, float(logo_dur)), 4)
+        ldur_s = f"{ldur:g}"
+        pos_dur_s = f"{round(max(ldur, 1.1), 4):g}"
+        sc_dur_s = f"{round(max(ldur, 1.2), 4):g}"
+        if logo:
+            span(logo, et0, et1)
+            add("effect.apply", effect="Gaussian Blur", layers=[logo])
+            expr(logo, "effects/#1/blurriness", f"{10 * sc:.1f}*(1-p3((time-{at:.4f})/{ldur_s}))")
+            expr(logo, "transform/opacity", f"100*io((time-{at:.4f})/{ldur_s})")
+            expr(logo, "transform/position", f"[value[0], value[1]+{22 * sc:.1f}*(1-p3((time-{at:.4f})/{pos_dur_s}))]")
+            expr(logo, "transform/scale", f"var s=value[0]*(0.96+0.04*p3((time-{at:.4f})/{sc_dur_s})); [s,s]")
+        if rule_y is not None:
+            hairline("end.hairline", rule_y, round(150 * sc), at + rule_delay, et1)
+        if head:
+            text, marks, box, px = head
+            t_head, (stagger, dur) = at + head_delay, (0.10, 0.75)
+            words = dict(rise=26 * sc, blur=16 * sc, stagger=stagger, dur=dur,
+                         track=round((px / KEY_SCALE if marks else px) * 0.028, 2))
+            if marks:
+                land = t_head + (_word_index(text, marks[-1][0]) - 1) * stagger + dur
+                add_words("end.head.halo", text, marks, 0, 0, px, box=box, keys_only=True)
+                animate_words("end.head.halo", t_head, **words)
+                live("end.head.halo", t_head, et1, grow=0.012, drift=0, opacity=halo("end.head.halo", land, px, peak=60))
+                span("end.head.halo", et0, et1)
+            add_words("end.head", text, marks, 0, 0, px, box=box)
+            if shadow:
+                soften("end.head")
+            animate_words("end.head", t_head, **words)
+            live("end.head", t_head, et1, grow=0.012, drift=0)
+            span("end.head", et0, et1)
+        if url:
+            text, y, px = url
+            t_url = at + url_delay
+            ux = w / 2.0 if url_x is None else float(url_x)
+            add_text("end.url", text, ux, y, px, fill=lead_fill, font="Inter", weight="Medium", justify="center", tracking=260)
+            if shadow:
+                soften("end.url")
+            add("layer.addTextAnimator", layer="end.url", properties=["tracking"])   # tracks in from 420 to 260
+            expr("end.url", "text/animators/animator/properties/tracking", f"{px * 0.16:.2f}*(1-p3((time-{t_url:.4f})/1.2))")
+            expr("end.url", "transform/opacity", f"100*io((time-{t_url:.4f})/0.9)")
+            expr("end.url", "transform/position", f"[value[0], value[1]+{10 * sc:.1f}*(1-p3((time-{t_url:.4f})/1.1))]")
+            span("end.url", et0, et1)
+
+    # 5b. Minimal overlay / subject-aware end frame (`mode: minimal_overlay | minimal_subject_aware`):
+    # No sheet, bullets, or clutter; logo width/height-capped cleanly, polarity-aware scrim, placement & face-aware support.
+    if end_frame is not None:
+        ft0 = float(end_frame.get("t0", end_frame.get("start", max(0.0, duration - 4.0))))
+        ef_shade_col, ef_shade_op = _timeline_end_shade(timeline, end_frame)
+        raw_placement = str(end_frame.get("placement") or end_frame.get("position") or "").strip().lower()
+        raw_anchor = str(end_frame.get("anchor") or "").strip().lower()
+        solved_logo_px: float | None = None
+        if raw_placement == "auto" and isinstance(end_frame.get("face_boxes"), list) and end_frame["face_boxes"]:
+            solved = solve_end_card_placement(end_frame["face_boxes"], h, requested="auto")
+            eff_placement = solved["placement"]
+            solved_logo_px = float(solved["logo_px"])
+        elif raw_placement in ("top", "bottom", "upper_band"):
+            eff_placement = raw_placement
+        elif raw_anchor in ("top", "bottom", "center", "split_top_bottom"):
+            eff_placement = raw_anchor
+        else:
+            eff_placement = "top"
+
+        raw_max_w = end_frame.get("logo_max_w_pct")
+        if raw_max_w is not None:
+            max_w_pct = float(raw_max_w) / 100.0 if float(raw_max_w) > 1.0 else float(raw_max_w)
+        else:
+            max_w_pct = 0.52 if end_mode == "minimal_subject_aware" else 0.65
+        max_logo_w = (w - 2 * safe_left) * max_w_pct
+        raw_logo_px = end_frame.get("logo_px")
+        if raw_logo_px is not None:
+            logo_target_h = float(raw_logo_px) * sc
+        elif eff_placement == "upper_band":
+            logo_target_h = round(84 * sc)
+        elif solved_logo_px is not None:
+            logo_target_h = solved_logo_px
+        else:
+            logo_target_h = 190 * sc
+
+        if eff_placement == "upper_band":
+            # compact single-row header lockup inside upper band (y ~280-440 at 1080x1920, scaled proportionally)
+            ub_top = round(h * 280 / 1920)
+            ub_bot = round(h * 440 / 1920)
+            ub_mid = round((ub_top + ub_bot) / 2.0)
+            add_shade("end.shade", ub_bot + round(32 * sc), False, 54, ft0, None, 2 * FADE_S, color=ef_shade_col, opacity=ef_shade_op)
+            logo, head, url, url_x = None, None, None, None
+            text_x = float(safe_left)
+            text_w = float(col_w)
+            if end_logo_src:
+                logo = Path(end_logo_src).name
+                px = cv2.imread(str(end_logo_src), cv2.IMREAD_UNCHANGED)
+                lh, lw = px.shape[:2] if px is not None else (round(84 * sc), round(180 * sc))
+                max_ub_h = min(logo_target_h, round(104 * sc))
+                max_ub_w = min(max_logo_w, round(col_w * 0.28))
+                s = min(max_ub_h / lh, max_ub_w / lw) if px is not None else 1.0
+                draw_w = lw * s
+                add("layer.addItem", item=logo, time=round(ft0, 4), duration=round(duration - ft0, 4))
+                add("prop.set", layer=logo, path="transform/scale", value=[round(100 * s, 2)] * 2)
+                add("prop.set", layer=logo, path="transform/position", value=[round(safe_left + draw_w / 2.0, 1), round(ub_mid, 1)])
+                text_x = safe_left + draw_w + round(24 * sc)
+                text_w = max(200.0, safe_right - text_x)
+                url_x = text_x + text_w / 2.0
+            if end_frame.get("headline"):
+                head_px = max(MIN_CAPTION_PX, round(40 * sc))
+                text, marks = _marked_text(str(end_frame["headline"]))
+                head = (text, marks, [text_x, ub_top + round(14 * sc), text_w, round(90 * sc)], head_px)
+            if end_frame.get("url"):
+                url = (str(end_frame["url"]).upper(), ub_bot - round(18 * sc), max(MIN_CAPTION_PX, round(30 * sc)))
+            end_words(ft0, ft0 + 0.25, duration, logo, None, head, url, shadow=not light_surface, url_x=url_x)
+        else:
+            anchor = eff_placement
+            if anchor == "bottom":
+                add_shade("end.shade", round(h * 0.52), True, 62, ft0, None, 2 * FADE_S, color=ef_shade_col, opacity=ef_shade_op)
+            elif anchor == "split_top_bottom":
+                add_shade("end.shade.top", round(h * 0.36), False, 54, ft0, None, 2 * FADE_S, color=ef_shade_col, opacity=ef_shade_op)
+                add_shade("end.shade", round(h * 0.66), True, 58, ft0, None, 2 * FADE_S, color=ef_shade_col, opacity=ef_shade_op)
+            else:
+                add_shade("end.shade", round(h * 0.5), False, 62, ft0, None, 2 * FADE_S, color=ef_shade_col, opacity=ef_shade_op)
+
+            y_start = round(h * 0.64) if anchor == "bottom" else (round((safe_top + safe_bottom) * 0.42) if anchor == "center" else safe_top)
+            y, logo, rule_y, head, url = y_start, None, None, None, None
+            if end_logo_src:
+                logo = Path(end_logo_src).name
+                px = cv2.imread(str(end_logo_src), cv2.IMREAD_UNCHANGED)
+                lh, lw = px.shape[:2] if px is not None else (round(170 * sc), round(300 * sc))
+                s = min(logo_target_h / lh, max_logo_w / lw) if px is not None else 1.0
+                logo_y = safe_top if anchor == "split_top_bottom" else y
+                add("layer.addItem", item=logo, time=round(ft0, 4), duration=round(duration - ft0, 4))
+                add("prop.set", layer=logo, path="transform/scale", value=[round(100 * s, 2)] * 2)
+                add("prop.set", layer=logo, path="transform/position", value=[round(w / 2.0, 1), round(logo_y + lh * s / 2, 1)])
+                gap = round((80 if end_frame.get("headline") else 56) * sc)
+                if anchor == "split_top_bottom":
+                    y = round(vstage_bottom - 260 * sc)
+                    rule_y = y - round(36 * sc) if end_frame.get("headline") else None
+                else:
+                    rule_y = y + lh * s + gap / 2.0 if end_frame.get("headline") else None
+                    y += round(lh * s + gap)
+            if end_frame.get("headline"):
+                head_px = max(MIN_CAPTION_PX, round(64 * sc))
+                text, marks = _marked_text(str(end_frame["headline"]))
+                head = (text, marks, [safe_left, y, w - 2 * safe_left, round(head_px * 2.6)], head_px)
+                y += round(head_px * 2.6 + 48 * sc)
+            if end_frame.get("url"):   # the address in spaced capitals of the Kit's sans
+                url = (str(end_frame["url"]).upper(), y, max(MIN_CAPTION_PX, round(30 * sc)))
+            end_words(ft0, ft0 + 0.25, duration, logo, rule_y, head, url, shadow=not light_surface)
+
+    # 5c. Fade-to-dark / kinetic_poster_close end frame (`mode: fade_black | kinetic_poster_close`):
+    # Rich deep Board ink (or warm paper in Light Mode) + subtle glow (never pure #000000 triggering blackdetect!)
+    if fade_frame is not None and fade_at is not None:
+        ft0 = fade_at
+        et1 = min(duration, float(fade_frame.get("t1", ft0 + float(fade_frame.get("duration_s", max(0.5, duration - ft0))))))
+        is_poster = end_mode == "kinetic_poster_close"
+        fade_bg = paper if (is_poster and light_surface) else (_mix_hex(base, "#141822", 0.30))
+        add("layer.newSolid", name="end.backdrop", color=fade_bg, width=w, height=h)
+        expr("end.backdrop", "transform/opacity", f"100*io((time-{ft0:.4f})/{max(0.1, fade_dur):.4f})")
+        span("end.backdrop", ft0, et1)
+        add_glow("end.glow", w / 2.0, h * 0.44, w * 0.65, h * 0.45, opacity=22 if is_poster else 16)
+        expr("end.glow", "transform/opacity", f"{22 if is_poster else 16}*io((time-{ft0:.4f})/{max(0.1, fade_dur):.4f})")
+        span("end.glow", ft0, et1)
+
+        head_px = max(MIN_CAPTION_PX, round((82 if is_poster else 64) * sc))
+        url_px = max(MIN_CAPTION_PX, round(30 * sc))
+        gap_y = round(48 * sc)
+        max_logo_w = (w - 2 * safe_left) * float(fade_frame.get("logo_max_w_pct") or 0.56)
+        logo_dims: tuple[float, float, float] | None = None
+        blocks: list[tuple[str, float]] = []
+        if end_logo_src:
+            px = cv2.imread(str(end_logo_src), cv2.IMREAD_UNCHANGED)
+            lh, lw = px.shape[:2] if px is not None else (round(170 * sc), round(300 * sc))
+            fade_logo_h = float(fade_frame["logo_px"]) * sc if fade_frame.get("logo_px") is not None else 160 * sc
+            s = min(fade_logo_h / lh, max_logo_w / lw) if px is not None else 1.0
+            logo_dims = (lw, lh, s)
+            blocks.append(("logo", round(lh * s)))
+        if fade_frame.get("headline"):
+            blocks.append(("head", round(head_px * 2.4)))
+        if fade_frame.get("url"):
+            blocks.append(("url", float(url_px)))
+
+        total_h = sum(bh for _, bh in blocks) + gap_y * max(0, len(blocks) - 1)
+        y = max(safe_top, round((safe_top + safe_bottom) / 2.0 - total_h / 2.0))
+        logo, rule_y, head, url = None, None, None, None
+        if end_logo_src and logo_dims is not None:
+            lw, lh, s = logo_dims
+            logo = Path(end_logo_src).name
+            add("layer.addItem", item=logo, time=round(ft0, 4), duration=round(et1 - ft0, 4))
+            add("prop.set", layer=logo, path="transform/scale", value=[round(100 * s, 2)] * 2)
+            add("prop.set", layer=logo, path="transform/position", value=[round(w / 2.0, 1), round(y + lh * s / 2.0, 1)])
+            rule_y = y + round(lh * s) + gap_y / 2.0 if fade_frame.get("headline") else None
+            y += round(lh * s) + gap_y
+        if fade_frame.get("headline"):
+            text, marks = _marked_text(str(fade_frame["headline"]))
+            head = (text, marks, [safe_left, y, w - 2 * safe_left, round(head_px * 2.4)], head_px)
+            y += round(head_px * 2.4) + gap_y
+        if fade_frame.get("url"):
+            url = (str(fade_frame["url"]).upper(), y, url_px)
+        # start logo simultaneously with backdrop dissolve at ft0 so zero empty dark frames occur;
+        # headline/line follows ~0.45 s after ft0 (or immediately at ft0 when no logo is present).
+        end_words(
+            ft0,
+            ft0,
+            et1,
+            logo,
+            rule_y,
+            head,
+            url,
+            shadow=False,
+            rule_delay=0.35,
+            head_delay=0.45 if logo else 0.0,
+            url_delay=1.15 if logo else 0.85,
+            logo_dur=max(0.45, min(0.85, fade_dur)),
+        )
+
+    # 5d. Depth reveal close (`mode: depth_reveal_close`): lens rack-blur on closing shot + centered word-by-word signature
+    if depth_frame is not None:
+        ft0 = float(depth_frame.get("t0", depth_frame.get("start", max(0.0, duration - 4.0))))
+        add("layer.newAdjustment", name="end.depth.blur")
+        add("effect.apply", effect="Gaussian Blur", layers=["end.depth.blur"])
+        expr("end.depth.blur", "effects/#1/blurriness", f"{16 * sc:.1f}*io((time-{ft0:.4f})/0.85)")
+        span("end.depth.blur", ft0, duration)
+        add_shade("end.shade", round(h * 0.15), True, 44, ft0, None, 0.85)
+        y, logo, rule_y, head, url = round((safe_top + safe_bottom) * 0.36), None, None, None, None
+        max_logo_w = (w - 2 * safe_left) * float(depth_frame.get("logo_max_w_pct") or 0.52)
+        if end_logo_src:
+            logo = Path(end_logo_src).name
+            px = cv2.imread(str(end_logo_src), cv2.IMREAD_UNCHANGED)
+            lh, lw = px.shape[:2] if px is not None else (round(160 * sc), round(280 * sc))
+            s = min(160 * sc / lh, max_logo_w / lw) if px is not None else 1.0
+            add("layer.addItem", item=logo, time=round(ft0, 4), duration=round(duration - ft0, 4))
+            add("prop.set", layer=logo, path="transform/scale", value=[round(100 * s, 2)] * 2)
+            add("prop.set", layer=logo, path="transform/position", value=[round(w / 2.0, 1), round(y + lh * s / 2.0, 1)])
+            rule_y = y + lh * s + round(36 * sc) if depth_frame.get("headline") else None
+            y += round(lh * s + 72 * sc)
+        if depth_frame.get("headline"):
+            head_px = max(MIN_CAPTION_PX, round(68 * sc))
+            text, marks = _marked_text(str(depth_frame["headline"]))
+            head = (text, marks, [safe_left, y, w - 2 * safe_left, round(head_px * 2.4)], head_px)
+            y += round(head_px * 2.4 + 42 * sc)
+        if depth_frame.get("url"):
+            url = (str(depth_frame["url"]).upper(), y, max(MIN_CAPTION_PX, round(30 * sc)))
+        end_words(ft0, ft0 + 0.25, duration, logo, rule_y, head, url, shadow=not light_surface)
+
+    # 5e. Clean action pill (`mode: clean_action_pill`): modern creator/DTC close — 1 punchy line + single accent pill
+    if pill_frame is not None:
+        ft0 = float(pill_frame.get("t0", pill_frame.get("start", max(0.0, duration - 3.5))))
+        add_shade("end.shade", round(h * 0.55), True, 56, ft0, None, 0.7)
+        y = round(vstage_bottom - 360 * sc)
+        logo, rule_y, head = None, None, None
+        max_logo_w = (w - 2 * safe_left) * float(pill_frame.get("logo_max_w_pct") or 0.44)
+        if end_logo_src:
+            logo = Path(end_logo_src).name
+            px = cv2.imread(str(end_logo_src), cv2.IMREAD_UNCHANGED)
+            lh, lw = px.shape[:2] if px is not None else (round(110 * sc), round(220 * sc))
+            s = min(104 * sc / lh, max_logo_w / lw) if px is not None else 1.0
+            add("layer.addItem", item=logo, time=round(ft0, 4), duration=round(duration - ft0, 4))
+            add("prop.set", layer=logo, path="transform/scale", value=[round(100 * s, 2)] * 2)
+            add("prop.set", layer=logo, path="transform/position", value=[round(w / 2.0, 1), round(y + lh * s / 2.0, 1)])
+            y += round(lh * s + 44 * sc)
+        if pill_frame.get("headline"):
+            head_px = max(MIN_CAPTION_PX, round(58 * sc))
+            text, marks = _marked_text(str(pill_frame["headline"]))
+            head = (text, marks, [safe_left, y, w - 2 * safe_left, round(head_px * 2.2)], head_px)
+            y += round(head_px * 2.1 + 36 * sc)
+        end_words(ft0, ft0 + 0.15, duration, logo, None, head, None, shadow=not light_surface)
+        pill_label = str(pill_frame.get("cta") or pill_frame.get("url") or "").strip()
+        if pill_label:
+            pill_w = min(col_w, max(round(280 * sc), round(len(pill_label) * 26 * sc + 96 * sc)))
+            pill_h = round(84 * sc)
+            t_pill = ft0 + 0.55
+            add_shape("end.pill", "rounded", w / 2.0, y + pill_h / 2.0, pill_w, pill_h, accent, radius=round(42 * sc))
+            expr("end.pill", "transform/scale", f"var s=100*(0.88+0.12*eo((time-{t_pill:.4f})/0.35)); [s,s]")
+            expr("end.pill", "transform/opacity", f"100*eo((time-{t_pill:.4f})/0.3)")
+            span("end.pill", ft0, duration)
+            add_text("end.pill.txt", pill_label, w / 2.0, y + pill_h / 2.0 + round(13 * sc), max(MIN_CAPTION_PX, round(38 * sc)),
+                     fill=on_accent, weight="Bold", justify="center")
+            expr("end.pill.txt", "transform/opacity", f"100*eo((time-{t_pill:.4f})/0.3)")
+            span("end.pill.txt", ft0, duration)
+
+    # 6. Captions: full parity across `ground` (`box` | `outline` | `none`), `stress` (`chip` | `accent` | `none`)
+    # and `motion` (`editorial` | `kinetic` | `calm`)
+    for idx, cap in enumerate(_timeline_captions(timeline)):
+        ct0 = float(cap.get("t0", cap.get("start", 0.0)))
+        ct1 = float(cap.get("t1", cap.get("end", ct0 + 1.0)))
+        if ct1 <= ct0:
+            continue
+        raw_cap_sz = cap.get("size") or cap.get("font_px")
+        cap_size = max(MIN_CAPTION_PX, int(raw_cap_sz) if raw_cap_sz is not None else round(48 * sc))
+        pos_obj = cap.get("position") if isinstance(cap.get("position"), dict) else {}
+        cy = int(cap.get("y", pos_obj.get("y", cap_y)))
+        # Keep captions strictly clear of any overlapping beat card (zero collision!)
+        for bt0, bt1, by in active_beat_spans:
+            if bt0 < ct1 and bt1 > ct0 and abs(cy - by) < round(190 * sc):
+                cy = round(h * 0.855) if by < h * 0.76 else round(h * 0.14)
+
+        cap_text, raw_hi_ranges = _caption_text_and_ranges(cap)
+        if not cap_text.strip():
+            continue
+
+        cap_ground = str(cap.get("ground") or "box").strip().lower()
+        cap_stress = str(cap.get("stress") or "chip").strip().lower()
+        cap_motion = _caption_motion(cap, cap_ground)
+        hi_ranges = [] if cap_stress == "none" else raw_hi_ranges
+        colour_fill = on_accent if cap_stress == "chip" else key_colour
+        word_starts = _caption_word_starts(cap, cap_text)
+        raw_cap_weight = (
+            cap.get("weight")
+            or ((timeline.get("graphics") or {}).get("captions") or {}).get("weight")
+            or ((timeline.get("look") or {}).get("captions") or {}).get("weight")
+        )
+        cap_weight_num = int(raw_cap_weight or 0)
+        cap_lead_weight: str | None = _caption_lead_weight(cap_weight_num) if cap_weight_num > 0 else None
+        cap_lead_size: float | None = float(cap_size) if cap_weight_num > 0 else None
+
+        txt_name = f"cap{idx}"
+        fade = min(FADE_S, (ct1 - ct0) / 3.0)
+        base_y = cy + round(cap_size * 0.34)
+        stagger, dur = WORD_TIMES.get(cap_motion, (0.0, 0.0))
+        # the words are measured once every one has settled, so a box or chip never wobbles as they come in
+        settle_t = (word_starts[-1] + dur + 0.25) if word_starts else (ct0 + max(0, len(cap_text.split()) - 1) * stagger + 1.0)
+        seen = "time" if cap_motion == "calm" else f"Math.max(time,{settle_t:.4f})"
+        out = min(0.42, (ct1 - ct0) / 4.0) if cap_motion == "editorial" else 0.0   # editorial words leave as they came
+        # mixed type: bare editorial words set their stressed keywords apart in the italic face and keyword colour
+        keys = hi_ranges if (cap_motion, cap_stress, cap_ground) == ("editorial", "accent", "none") else []
+        eff_track_px = cap_lead_size if (keys and cap_lead_size is not None) else (cap_size / KEY_SCALE if keys else cap_size)
+        words = dict(rise=26 * sc, blur=16 * sc, stagger=stagger, dur=dur,
+                     track=round(eff_track_px * 0.028, 2),
+                     word_starts=word_starts)
+        if keys:
+            kw_idx = _word_index(cap_text, keys[-1][0])
+            land = (word_starts[min(kw_idx - 1, len(word_starts) - 1)] + dur) if word_starts else (ct0 + (kw_idx - 1) * stagger + dur)
+        else:
+            land = ct0
+        chips = _chip_spans(cap_text, hi_ranges) if cap_stress == "chip" else []
+        chip_h = round(cap_size * 1.26)
+        # size chip padding proportionally (~0.30 em per side) so stressed chips never crowd adjacent words
+        chip_pad = round(max(34 * sc, cap_size * 0.60))
+
+        def _add_stress_chips() -> None:   # under the words; each is sized and placed once the line is set
+            for j, (a, b) in enumerate(chips):
+                init_w = max(round(64 * sc), round((b - a) * cap_size * 0.64 + chip_pad))
+                add_shape(f"{txt_name}.chip{j}", "rounded", w / 2.0, cy, init_w, chip_h, accent, radius=round(12 * sc))
+
+        def _wire_stress_chips(*, with_fade: bool = False, with_pop: bool = False) -> None:
+            """Each chip measures its words as the keyword hairline does: two unseen twins of the line, set as it is
+            set, hold the line up to the chip's end and the chip's words alone. The chip fits its words in any face
+            and moves with the line."""
+            line = next(c["params"] for c in reversed(cmds) if c["command"] == "layer.newText" and c["params"]["name"] == txt_name)
+            rect = 'thisComp.layer("{}").sourceRectAtTime(' + seen + ",false)"
+            for j, (a, b) in enumerate(chips):
+                chip_name, upto, word = f"{txt_name}.chip{j}", f"{txt_name}.upto{j}", f"{txt_name}.kw{j}"
+                for twin, text in ((upto, cap_text[:b]), (word, cap_text[a:b])):
+                    add("layer.newText", **{**line, "name": twin, "text": text})
+                    add("prop.set", layer=twin, path="transform/opacity", value=0)
+                    span(twin, ct0, ct1)
+                on_line = f'var t=thisComp.layer("{txt_name}"), k={rect.format(word)}, s=t.transform.scale[0]/100; '
+                expr(chip_name, "contents/group/contents/rect/size",
+                     on_line + f"[Math.min(k.width*s+{chip_pad}, {w - round(40 * sc)}), {chip_h}]")
+                expr(chip_name, "transform/position",
+                     on_line + f"var f={rect.format(txt_name)}, u={rect.format(upto)}; "
+                     f"[t.transform.position[0]+(f.left+u.width-k.width/2)*s, t.transform.position[1]-{base_y - cy}*s]")
+                w_idx = _word_index(cap_text, a)
+                at = word_starts[min(w_idx - 1, len(word_starts) - 1)] if word_starts else (ct0 + (w_idx - 1) * stagger)
+                if cap_motion != "calm":   # each chip comes in with its word, and an editorial one leaves with its line
+                    leave = f"*(1-io((time-{ct1 - out:.4f})/{out:.4f}))" if out else ""
+                    expr(chip_name, "transform/opacity", f"100*eo((time-{at:.4f})/{dur / 2:.4f}){leave}")
+                    expr(chip_name, "transform/scale", f"var s=100*(0.85+0.15*eo((time-{at:.4f})/{dur:.4f})); [s,s]")
+                elif with_fade:
+                    expr(chip_name, "transform/opacity", f"100*Math.min(io((time-{ct0:.4f})/{fade:.4f}),1-io((time-{ct1 - fade:.4f})/{fade:.4f}))")
+                elif with_pop:
+                    expr(chip_name, "transform/scale", f"var s=100*(0.92+0.08*eo((time-{ct0:.4f})/0.14)); [s,s]")
+                span(chip_name, ct0, ct1)
+
+        # what stands behind the words: a soft polarity-aware shade from the nearer edge (`none`), a glass box (`box`), or nothing
+        if cap_ground == "none":
+            upper = cy < h / 2.0
+            scrim_col, scrim_op = _timeline_caption_scrim(timeline, cap)
+            add_shade(f"cap{idx}.shade", cy + round(h * 0.16) if upper else cy - round(h * 0.16), not upper, 45, ct0, ct1, fade,
+                      color=scrim_col, opacity=scrim_op)
+        box_name, box_h, pad_box = f"cap{idx}.box", round(cap_size * 1.62), round(56 * sc)
+        if cap_ground == "box":
+            add_shape(box_name, "rounded", w / 2.0, cy, min(w - round(40 * sc), max(round(200 * sc), len(cap_text) * cap_size * 0.60 + pad_box)), box_h, glass, radius=round(18 * sc), edge=True)
+        _add_stress_chips()
+        if keys:   # the stressed words' soft halo, under the words themselves
+            add_words(f"{txt_name}.halo", cap_text, keys, w / 2.0, base_y, cap_size,
+                      keys_only=True, lead_weight=cap_lead_weight, lead_size=cap_lead_size)
+            animate_words(f"{txt_name}.halo", ct0, **words)
+            live(f"{txt_name}.halo", ct0, ct1, grow=0.015, drift=4 * sc, leave=12 * sc, out=out,
+                 opacity=halo(f"{txt_name}.halo", land, cap_size, peak=70))
+            span(f"{txt_name}.halo", ct0, ct1)
+
+        # the words: bare editorial words in the display face (mixed type with keywords), else the display face or
+        # the white words with a dark outline or on their box, the stressed words coloured
+        if cap_ground == "none" and cap_motion == "editorial":
+            add_words(txt_name, cap_text, keys, w / 2.0, base_y, cap_size,
+                      lead_weight=cap_lead_weight, lead_size=cap_lead_size)
+            for a, b in [] if keys else hi_ranges:
+                add("layer.setText", layer=txt_name, range=[a, b], fill=colour_fill)
+        elif cap_ground == "none":
+            non_ed_weight = bare_face if (italic_display or cap_lead_weight is None) else cap_lead_weight
+            add_text(txt_name, cap_text, w / 2.0, base_y, cap_size, fill=lead_fill, weight=non_ed_weight, justify="center",
+                     colour_ranges=hi_ranges, colour_fill=colour_fill)
+        elif cap_ground == "outline":   # crisp dark outer stroke around white fill, no box
+            add_text(txt_name, cap_text, w / 2.0, base_y, cap_size, justify="center",
+                     colour_ranges=hi_ranges, colour_fill=colour_fill,
+                     stroke_fill="#0a0b0f", stroke_width=max(4.0, round(6 * sc, 1)))
+        else:
+            add_text(txt_name, cap_text, w / 2.0, base_y, cap_size, justify="center",
+                     colour_ranges=hi_ranges, colour_fill=colour_fill)
+        if cap_ground != "box" and not light_surface:
+            soften(txt_name)
+
+        # how the words move
+        if cap_motion == "editorial":   # rise into focus word by word, live with the shot, leave upward softly
+            animate_words(txt_name, ct0, **words)
+            live(txt_name, ct0, ct1, grow=0.015, drift=4 * sc, leave=12 * sc, out=out)
+            add("effect.apply", effect="Gaussian Blur", layers=[txt_name])
+            blur_eff_idx = 1 if (cap_ground == "box" or light_surface) else 2
+            expr(txt_name, f"effects/#{blur_eff_idx}/blurriness",
+                 f"{6 * sc:.1f}*ei((time-{ct1 - out:.4f})/{out:.4f})")
+            if keys:
+                underline(txt_name, cap_text, keys, base_y, cap_size, land - 0.15, ct1, out, seen,
+                          lead_weight=cap_lead_weight, lead_size=cap_lead_size)
+        elif cap_motion == "kinetic":   # snap up word by word; each stressed word pops past its size and settles
+            animate_words(txt_name, ct0, rise=18 * sc, blur=0, stagger=stagger, dur=dur, word_starts=word_starts)
+            hot = sorted({_word_index(cap_text, a) for a, _ in hi_ranges})
+            if hot:
+                a2 = "text/animators/animator#2"
+                add("prop.set", layer=txt_name, path="text/moreOptions/anchorGrouping", value=1)   # a word scales whole
+                add("layer.addTextAnimator", layer=txt_name, properties=["scale"])
+                add("layer.addTextSelector", layer=txt_name, animator=2, kind="expression")
+                add("prop.set", layer=txt_name, path=f"{a2}/properties/scale", value=[72, 72, 100])
+                add("prop.set", layer=txt_name, path=f"{a2}/selectors/expressionSelector/basedOn", value=2)
+                if word_starts:
+                    ts_js = json.dumps([round(float(s), 4) for s in word_starts])
+                    expr(txt_name, f"{a2}/selectors/expressionSelector/amount",
+                         f"var a=0, ts={ts_js}; if({json.dumps(hot)}.indexOf(textIndex)>=0){{"
+                         f"var wt=ts[Math.min(Math.max(textIndex-1,0),ts.length-1)]; "
+                         f"var x=cl((time-wt)/0.42)-1; a=-100*(3.6*x*x*x+2.6*x*x);}} [a,a,a]")
+                else:
+                    expr(txt_name, f"{a2}/selectors/expressionSelector/amount",
+                         f"var a=0; if({json.dumps(hot)}.indexOf(textIndex)>=0){{"
+                         f"var x=cl((time-{ct0:.4f}-(textIndex-1)*{stagger:.4f})/0.42)-1; a=-100*(3.6*x*x*x+2.6*x*x);}} [a,a,a]")
+        elif cap_ground == "none":   # calm: one plain fade in and out
+            expr(txt_name, "transform/opacity", f"100*Math.min(io((time-{ct0:.4f})/{fade:.4f}),1-io((time-{ct1 - fade:.4f})/{fade:.4f}))")
+
+        if cap_ground == "box":
+            expr(box_name, "contents/group/contents/rect/size", f'var r=thisComp.layer("{txt_name}").sourceRectAtTime({seen},false); [Math.min(r.width+{pad_box},{w - round(40 * sc)}), {box_h}]')
+            expr(box_name, "transform/scale", f"var s=100*(0.92+0.08*eo((time-{ct0:.4f})/0.14)); [s,s]")
+            if out:
+                expr(box_name, "transform/opacity", f"100*(1-io((time-{ct1 - out:.4f})/{out:.4f}))")
+            span(box_name, ct0, ct1)
+        _wire_stress_chips(with_fade=cap_ground == "none", with_pop=cap_ground == "box")
+        span(txt_name, ct0, ct1)
+
+    # 7. Motion blur on moving layers only (captions stay razor-sharp)
+    add("comp.setSwitch", switch="motionBlur", value=True)
+    if moving:
+        add("layer.setSwitch", layers=moving, switch="motionBlur", value=True)
+
+    return cmds
+
+
+def _resolve_audio_path(timeline: dict) -> Path | None:
+    audio_ref = timeline.get("audio") or timeline.get("audio_path")
+    if audio_ref is None and isinstance(timeline.get("tracks"), dict):
+        audio_ref = timeline["tracks"].get("audio")
+    if isinstance(audio_ref, dict):
+        audio_ref = audio_ref.get("mix_file") or audio_ref.get("voice_file") or audio_ref.get("music_file")
+    resolved = _resolve_media_path(audio_ref, timeline)
+    if not resolved:
+        return None
+    p = Path(resolved)
+    return p if p.is_file() else None
+
+
+def _encode_final(
+    silent_mp4: Path,
+    audio_path: Path | None,
+    out_mp4: Path,
+    timeline: dict,
+    *,
+    range_s: tuple[float, float] | None = None,
+) -> None:
+    """The finished file: the timeline's length in whole frames (an engine may draw one frame more,
+    which would move every later chapter of an episode off its voice), with the audio when there is one.
+    When `range_s=(s0, s1)` is provided for fast partial previews, slices the audio track to `[s0, s1]`."""
+    _, _, fps = _canvas_dims(timeline)
+    if range_s is not None:
+        span_s = max(0.05, float(range_s[1]) - float(range_s[0]))
+        frames = ["-frames:v", str(max(1, round(span_s * fps)))]
+        audio_trim = ["-ss", f"{max(0.0, float(range_s[0])):.4f}", "-t", f"{span_s:.4f}"]
+    else:
+        frames = ["-frames:v", str(round(_timeline_duration(timeline) * fps))]
+        audio_trim = []
+    out_mp4.parent.mkdir(parents=True, exist_ok=True)
+    if audio_path is not None:
+        _run_ffmpeg([
+            "-y", "-v", "error", "-i", str(silent_mp4), *audio_trim, "-i", str(audio_path),
+            "-map", "0:v:0", "-map", "1:a:0", *frames,
+            "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-b:a", "256k", "-ar", str(audio_adapter.SR),
+            "-shortest", "-movflags", "+faststart", str(out_mp4),
+        ])
+    else:
+        _run_ffmpeg([
+            "-y", "-v", "error", "-i", str(silent_mp4), *frames,
+            "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p",
+            "-movflags", "+faststart", str(out_mp4),
+        ])
+
+
+def render_effectcraft(timeline: dict, work_dir: Path, out_mp4: Path) -> dict:
+    """Build EffectCraft commands, render silent picture with bundled kit fonts, and mux audio."""
+    work = Path(work_dir).resolve()
+    out = Path(out_mp4).resolve()
+    work.mkdir(parents=True, exist_ok=True)
+    out.parent.mkdir(parents=True, exist_ok=True)
+
+    cmds = build_effectcraft_commands(timeline)
+    commands_path = work / "commands.json"
+    project_path = work / "film.ecproj"
+    silent_mp4 = work / "picture.mp4"
+    comp_name = str(timeline.get("name") or "Film")
+
+    commands_path.write_text(json.dumps(cmds, indent=2, ensure_ascii=False))
+
+    build_proc = _run_effectcraft(
+        ["run", "--commands", str(commands_path), "--empty", "--save-as", str(project_path)],
+        cwd=work,
+    )
+    if build_proc.returncode != 0:
+        raise EngineError(
+            f"{EFFECTCRAFT_TOOL} run failed: {(build_proc.stdout + build_proc.stderr).strip()[-600:]}",
+            "Check commands.json and kit font shelf.",
+        )
+
+    render_proc = _run_effectcraft(
+        [
+            "render", "--comp", comp_name, "--out", str(silent_mp4),
+            "--format", "h264", "--bitrate", str(PICTURE_KBPS), "--audio", "off",
+            "--project", str(project_path),
+        ],
+        cwd=work,
+    )
+    if render_proc.returncode != 0:
+        raise EngineError(
+            f"{EFFECTCRAFT_TOOL} render failed: {(render_proc.stdout + render_proc.stderr).strip()[-600:]}",
+            "Verify project layers and retry, or fall back to HyperFrames.",
+        )
+
+    _encode_final(silent_mp4, _resolve_audio_path(timeline), out, timeline)
+    return {
+        "engine": "effectcraft",
+        "version": EFFECTCRAFT_VERSION,
+        "file": str(out),
+        "commands_file": str(commands_path),
+        "project_file": str(project_path),
+        "bytes": out.stat().st_size if out.is_file() else 0,
+    }
+
+
+_SVG_ICONS: dict[str, tuple[str, str]] = {
+    # icon_name: (default_color, inner_svg_markup_24x24)
+    "video": (
+        "#ef6347",
+        '<rect x="2" y="6" width="14" height="12" rx="2.6" fill="currentColor"/>'
+        '<path d="M16 10.2l5.2-3.1A1 1 0 0 1 22.7 8v8a1 1 0 0 1-1.5.9L16 13.8v-3.6z" fill="currentColor"/>',
+    ),
+    "scissors": (
+        "#5b8def",
+        '<circle cx="6.5" cy="6.5" r="3" fill="none" stroke="currentColor" stroke-width="2.2"/>'
+        '<circle cx="6.5" cy="17.5" r="3" fill="none" stroke="currentColor" stroke-width="2.2"/>'
+        '<path d="M20 4.5L8.6 15.2M14.2 14.2L20 19.5M8.6 8.8L12.1 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+    ),
+    "image": (
+        "#29c76f",
+        '<rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2.1"/>'
+        '<circle cx="8.5" cy="9.5" r="1.6" fill="currentColor"/>'
+        '<path d="M21 15.5l-4.5-4.5-6.5 6.5M14 14l-2.5-2.5L5 18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>',
+    ),
+    "chart": (
+        "#5b8def",
+        '<path d="M4 19h16M7 16V11M12 16V6M17 16V9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+    ),
+    "spark": (
+        "#f59e0b",
+        '<path d="M12 2.5l2.2 6.8 6.8 2.2-6.8 2.2L12 20.5l-2.2-6.8L3 11.5l6.8-2.2L12 2.5z" fill="currentColor"/>',
+    ),
+    "layers": (
+        "#a78bfa",
+        '<path d="M12 3l9 4.8-9 4.8-9-4.8L12 3z" fill="currentColor" opacity="0.9"/>'
+        '<path d="M3 12.6l9 4.8 9-4.8M3 16.8l9 4.8 9-4.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>',
+    ),
+    "check": (
+        "#29c76f",
+        '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.1"/>'
+        '<path d="M8 12.3l2.7 2.7L16.3 9.4" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>',
+    ),
+    "bolt": (
+        "#f59e0b",
+        '<path d="M13 2L4.5 13.5h6L9.5 22l9.5-11.5h-6L13 2z" fill="currentColor"/>',
+    ),
+    "mic": (
+        "#ef6347",
+        '<rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/>'
+        '<path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>',
+    ),
+    "globe": (
+        "#5b8def",
+        '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.1"/>'
+        '<ellipse cx="12" cy="12" rx="4" ry="9" fill="none" stroke="currentColor" stroke-width="1.9"/>'
+        '<path d="M3.5 9h17M3.5 15h17" fill="none" stroke="currentColor" stroke-width="1.9"/>',
+    ),
+    "code": (
+        "#a78bfa",
+        '<path d="M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5M13.5 5.5l-3 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+    ),
+    "shield": (
+        "#29c76f",
+        '<path d="M12 3l7.5 3v5.5c0 4.8-3.2 8.2-7.5 9.8-4.3-1.6-7.5-5-7.5-9.8V6L12 3z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>'
+        '<path d="M9 12.2l2 2 4.2-4.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+    ),
+    "play": (
+        "#ef6347",
+        '<polygon points="7,4.5 20,12 7,19.5" fill="currentColor"/>',
+    ),
+}
+
+
+_TRAILING_EM_PUNCT_RE = re.compile(r"^([.,!?:;]+)(.*)$", re.S)
+
+
+def _render_marked_html(text: str) -> str:
+    """Render `*marked*` phrases as `<em class="serif-em">...</em>` with strict HTML escaping.
+
+    Pulls immediately trailing punctuation (e.g. `. , ! ? : ;`) inside the italic span so
+    headlines like `'Hear the full *episode*.'` have no visual gap before an upright stop.
+    Converts explicit newline breaks (`\\n`) to `<br/>` so written balanced two-line breaks render faithfully.
+    """
+    def _esc_br(chunk: str) -> str:
+        return html.escape(chunk).replace("\r\n", "\n").replace("\n", "<br/>")
+
+    raw = str(text or "")
+    parts = re.split(r"(\*[^*]+\*)", raw)
+    out: list[str] = []
+    i = 0
+    while i < len(parts):
+        part = parts[i]
+        if len(part) >= 3 and part.startswith("*") and part.endswith("*"):
+            inner = part[1:-1]
+            if i + 1 < len(parts):
+                m = _TRAILING_EM_PUNCT_RE.match(parts[i + 1])
+                if m:
+                    inner += m.group(1)
+                    parts[i + 1] = m.group(2)
+            out.append(f'<em class="serif-em">{_esc_br(inner)}</em>')
+        else:
+            out.append(_esc_br(part))
+        i += 1
+    return "".join(out)
+
+
+def _render_icon_svg(icon_name: str, color_override: str | None = None) -> str:
+    key = str(icon_name or "spark").strip().lower()
+    default_col, inner = _SVG_ICONS.get(key, _SVG_ICONS["spark"])
+    col = html.escape(str(color_override or default_col))
+    return f'<svg class="card-icon" viewBox="0 0 24 24" style="color:{col}" aria-hidden="true">{inner}</svg>'
+
+
+def _card_moves(framing: list[dict], talk_end: float) -> tuple[str, list[dict]]:
+    """The presenter card's look at the start, and its moves: `full` fills the frame, `off` hides the card, and between
+    spans it sits in the card. A move plays over the look that shows the most scene (off, then card, never full), so
+    the stage beside the card never stands empty while it grows or shrinks."""
+    looks, at = [], 0.0
+    for span in framing:
+        if span["start"] > at + 0.05:
+            looks.append((at, span["start"], "card"))
+        looks.append((span["start"], span["end"], span["presenter"]))
+        at = span["end"]
+    if at < talk_end - 0.05:   # a span to the end stays: the end sheet covers it
+        looks.append((at, talk_end, "card"))
+    rank, moves = {"full": 0, "card": 1, "off": 2}, []
+    for (t0, t, a), (_, t1, b) in zip(looks, looks[1:]):
+        if a != b:
+            # finish card->off fades before the `off` cutaway begins so two presenters never overlap
+            before = rank[a] > rank[b] or b == "off"
+            s = min(0.6 if "full" in (a, b) else 0.35, ((t - t0) if before else (t1 - t)) / 2)
+            moves.append({"at": round(t - s if before else t, 4), "from": a, "to": b, "s": round(s, 4)})
+    return (looks[0][2] if looks else "card"), moves
+
+
+def _srgb_rel_lum_rgb(r: float, g: float, b: float) -> float:
+    def _lin(ch: float) -> float:
+        return ch / 12.92 if ch <= 0.03928 else ((ch + 0.055) / 1.055) ** 2.4
+    return 0.2126 * _lin(r) + 0.7152 * _lin(g) + 0.0722 * _lin(b)
+
+
+def _srgb_rel_lum_hex(hex_color: str) -> float | None:
+    raw = str(hex_color or "").strip().lstrip("#")
+    if len(raw) == 3:
+        raw = "".join(c * 2 for c in raw)
+    if len(raw) != 6:
+        return None
+    try:
+        r, g, b = (int(raw[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+    except ValueError:
+        return None
+    return _srgb_rel_lum_rgb(r, g, b)
+
+
+def _wcag_contrast_ratio(lum_a: float, lum_b: float) -> float:
+    hi, lo = max(lum_a, lum_b), min(lum_a, lum_b)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def _auto_on_accent(accent_hex: str) -> str:
+    lum = _srgb_rel_lum_hex(accent_hex)
+    if lum is None:
+        return "#ffffff"
+    # Use crisp dark ink only on genuinely bright accents (gold, yellow, mint, light pastel);
+    # keep crisp white bold text on saturated mid/deep brand colours (crimson red, cobalt, emerald).
+    return "#0c0d10" if lum >= 0.34 else "#ffffff"
+
+
+def _vivid_dark_highlight(hex_color: str, *, bg_hex: str = "#0c0d10", min_contrast: float = 5.5) -> str:
+    """Derive a crisp, luminous highlight colour on dark backgrounds with WCAG luminance protection.
+
+    Preserves vivid hue saturation for naturally bright colours (e.g. gold `#d99b26`), while lifting
+    deep low-luminance reds/blues/greens (e.g. `#f52124` on dark navy) until contrast reaches
+    `>= min_contrast` so italic keywords stay legible through 4:2:0 video compression.
+    """
+    import colorsys
+    raw = str(hex_color or "#e86f51").strip().lstrip("#")
+    if len(raw) == 3:
+        raw = "".join(c * 2 for c in raw)
+    if len(raw) != 6:
+        return "#ffd84d"
+    try:
+        r, g, b = (int(raw[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+    except ValueError:
+        return "#ffd84d"
+    h, s, v = colorsys.rgb_to_hsv(r, g, b)
+    if s > 0.12:
+        s = max(s, 0.80)
+    v = max(v, 0.98)
+    nr, ng, nb = colorsys.hsv_to_rgb(h, min(1.0, s), min(1.0, v))
+    bg_lum = _srgb_rel_lum_hex(bg_hex)
+    ref_lum = bg_lum if (bg_lum is not None and bg_lum < 0.15) else 0.019
+    for _ in range(16):
+        if _wcag_contrast_ratio(_srgb_rel_lum_rgb(nr, ng, nb), ref_lum) >= float(min_contrast):
+            break
+        nr = nr + (1.0 - nr) * 0.09
+        ng = ng + (1.0 - ng) * 0.09
+        nb = nb + (1.0 - nb) * 0.09
+    return f"#{round(nr * 255):02x}{round(ng * 255):02x}{round(nb * 255):02x}"
+
+
+def _build_hyperframes_html(timeline: dict, *, comp_dir: Path | None = None) -> str:
+    w, h, fps = _canvas_dims(timeline)
+    duration = _timeline_duration(timeline)
+    palette = timeline.get("palette") or timeline.get("colours") or timeline.get("colors") or {}
+    light_surface = _is_light_surface(timeline)
+    raw_accent = str(palette.get("accent") or "#e86f51")
+    raw_ink = str(palette.get("ink") or "#111827")
+    raw_paper = str(palette.get("paper") or "#f8fafc")
+    accent = html.escape(raw_accent)
+    ink = html.escape(raw_ink)
+    paper = html.escape(raw_paper)
+    on_accent = html.escape(str(palette.get("on_accent") or _auto_on_accent(raw_accent)))
+    dark_bg_ref = raw_ink if (not _light(raw_ink)) else "#0c0d10"
+    hi_dark = html.escape(str(palette.get("hi_dark") or _vivid_dark_highlight(raw_accent, bg_hex=dark_bg_ref)))
+    raw_base = _mix_hex(raw_ink, "#000000", 0.54)
+    base = html.escape(raw_base)
+    fade_bg_hex = _mix_hex(raw_paper, "#ffffff", 0.14) if light_surface else _mix_hex(raw_base, "#141822", 0.30)
+    fade_bg = html.escape(fade_bg_hex)
+    lang = html.escape(str(timeline.get("language") or "en"))
+    data_json = json.dumps({k: v for k, v in timeline.items() if k != "_media_root"}, ensure_ascii=False).replace("</", "<\\/")
+
+    pres = timeline.get("presenter") if isinstance(timeline.get("presenter"), dict) else {}
+    pres_layout = str(pres.get("layout") or timeline.get("presenter_layout") or "").strip().lower()
+    avatar_raw = pres.get("source") or timeline.get("avatar_file") or timeline.get("avatar")
+    avatar_abs = _resolve_media_path(avatar_raw, timeline) if avatar_raw else None
+    matte_abs = _resolve_media_path(pres.get("matte"), timeline) if pres.get("matte") else None
+    is_landscape = w >= h
+    is_full_presenter = is_landscape and pres_layout in ("full-overlay", "behind-head", "full", "documentary", "full-bleed")
+    use_avatar_right = is_landscape and not is_full_presenter and (pres_layout == "avatar-right" or (not pres_layout and bool(avatar_abs)))
+    use_full_presenter = is_full_presenter and bool(avatar_abs)
+
+    media_out = (comp_dir / "media") if comp_dir is not None else None
+    raw_end_card = _timeline_end_card(timeline)
+    end_mode = _resolve_end_frame_mode(raw_end_card)
+    end_frame = raw_end_card if end_mode in ("minimal_overlay", "minimal_subject_aware") else None
+    fade_frame = raw_end_card if end_mode in ("fade_black", "kinetic_poster_close") else None
+    depth_frame = raw_end_card if end_mode == "depth_reveal_close" else None
+    pill_frame = raw_end_card if end_mode == "clean_action_pill" else None
+    end_card = raw_end_card if end_mode == "sheet" and isinstance(raw_end_card, dict) and raw_end_card.get("headline") else None
+    fade_at = float(fade_frame.get("t0", fade_frame.get("start", max(0.0, duration - 4.0)))) if fade_frame else duration
+    fade_dur = float(fade_frame.get("fade_s", FADE_S)) if fade_frame else 0.0
+    talk_end = (
+        float(end_card.get("t0", end_card.get("start", max(0.0, duration - 4.0))))
+        if end_card
+        else (fade_at if fade_frame else duration)
+    )
+    push = float(end_card.get("push_s") or 0.65) if end_card else (fade_dur if fade_frame else 0.0)
+    framing = list(pres.get("framing") or ()) if use_avatar_right else []
+    start_look, card_moves = _card_moves(framing, talk_end)
+
+    # Copy & embed presenter media: either right-side portrait card (`avatar-right`) or full-bleed (`full-overlay` / `behind-head`)
+    avatar_html = ""
+    matte_html = ""
+    if use_avatar_right or use_full_presenter:
+        avatar_rel = ""
+        avatar_is_video = False
+        if avatar_abs and Path(avatar_abs).is_file():
+            ap = Path(avatar_abs)
+            avatar_is_video = ap.suffix.lower() in (".mp4", ".mov", ".webm")
+            avatar_rel = ap.name
+            if media_out is not None:
+                media_out.mkdir(parents=True, exist_ok=True)
+                dst_name = f"avatar-{ap.name}"
+                shutil.copy2(ap, media_out / dst_name)
+                avatar_rel = f"media/{dst_name}"
+        if avatar_rel:
+            esc_av = html.escape(avatar_rel)
+            if avatar_is_video:   # timed, so that HyperFrames plays it; muted, because the voice comes from the mix
+                media_tag = (f'<video id="presenter-video" class="avatar-media" src="{esc_av}" muted playsinline data-start="0" '
+                             f'data-duration="{min(duration, talk_end + push):.4f}" '   # on until the end sheet covers it
+                             f'data-media-start="{float(pres.get("offset_s") or 0.0):.4f}"></video>')
+            else:
+                media_tag = f'<img class="avatar-media" src="{esc_av}" alt="" />'
+        else:
+            media_tag = '<div class="avatar-placeholder"></div>'
+        if use_full_presenter:
+            avatar_html = f'    <div id="presenter-full" class="presenter-full">{media_tag}</div>'
+            if matte_abs and Path(matte_abs).is_file():
+                mp = Path(matte_abs)
+                matte_rel = mp.name
+                if media_out is not None:
+                    media_out.mkdir(parents=True, exist_ok=True)
+                    dst_matte = f"matte-{mp.name}"
+                    shutil.copy2(mp, media_out / dst_matte)
+                    matte_rel = f"media/{dst_matte}"
+                esc_m = html.escape(matte_rel)
+                matte_html = (
+                    f'    <video id="presenter-matte" class="matte-source" src="{esc_m}" muted playsinline data-start="0" '
+                    f'data-duration="{min(duration, talk_end + push):.4f}" data-media-start="{float(pres.get("offset_s") or 0.0):.4f}"></video>\n'
+                    f'    <canvas id="fg-matte-canvas" class="fg-matte-canvas" width="{w}" height="{h}"></canvas>'
+                )
+        else:
+            avatar_html = f'    <aside id="avatar-card" class="avatar-card">{media_tag}</aside>'
+
+    split_y_px = _resolve_split_y_px(timeline, h)
+    visuals_html = []
+    for idx, clip in enumerate(_timeline_clips(timeline)):
+        src = _resolve_media_path(clip.get("src") or clip.get("source") or clip.get("file") or clip.get("path"), timeline)
+        if not src:
+            continue
+        src_path = Path(src)
+        if not src_path.is_file():
+            continue
+        t0 = float(clip.get("t0", clip.get("start", 0.0)))
+        t1 = float(clip.get("t1", clip.get("end", t0 + float(clip.get("duration", clip.get("duration_s", duration - t0))))))
+        if t1 <= t0:
+            continue
+        if (end_card or fade_frame) and t1 >= talk_end - 0.05:
+            v1 = min(duration, max(t1, talk_end + push))
+        else:
+            v1 = t1
+        rel_src = src_path.name
+        if media_out is not None:
+            media_out.mkdir(parents=True, exist_ok=True)
+            dst_name = f"m{idx:02d}-{src_path.name}"
+            shutil.copy2(src_path, media_out / dst_name)
+            rel_src = f"media/{dst_name}"
+        is_img = src_path.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")
+        esc_src = html.escape(rel_src)
+
+        raw_framing = clip.get("framing")
+        vis_framing = raw_framing if isinstance(raw_framing, dict) else {"shape": str(raw_framing or "full").strip().lower()}
+        shape_name = str(vis_framing.get("shape") or ("split" if vis_framing.get("split") else "full")).strip().lower()
+        raw_card_rect = vis_framing.get("rect") if shape_name == "card" else None
+        is_card = shape_name == "card" and isinstance(raw_card_rect, (list, tuple)) and len(raw_card_rect) == 4
+        vis_cls = "vis vis-card" if is_card else "vis"
+        vis_styles: list[str] = []
+        if is_card:
+            rx, ry, rw, rh = (float(v) for v in raw_card_rect)
+            rad = max(0.0, float(vis_framing.get("radius", 0.0)))
+            vis_styles.append(
+                f"left:{rx:g}px;top:{ry:g}px;width:{rw:g}px;height:{rh:g}px;right:auto;bottom:auto;border-radius:{rad:g}px"
+            )
+        elif shape_name == "split":
+            vis_styles.append(f"height:{split_y_px}px;bottom:auto")
+        vis_style_attr = f' style="{";".join(vis_styles)}"' if vis_styles else ""
+
+        zoom_val = float(vis_framing["zoom"]) if vis_framing.get("zoom") is not None else (
+            float(vis_framing["scale"]) if (is_card and vis_framing.get("scale") is not None) else 1.0
+        )
+        ox = float(vis_framing.get("offset_x_px", 0.0))
+        oy = float(vis_framing.get("offset_px", 0.0))
+        media_style_attr = ""
+        if abs(zoom_val - 1.0) > 1e-4 or abs(ox) > 1e-4 or abs(oy) > 1e-4:
+            media_style_attr = (
+                f' style="transform:translate({ox:.1f}px,{oy:.1f}px) scale({zoom_val:.4f});transform-origin:center center"'
+            )
+
+        raw_op = clip.get("opacity")
+        try:
+            vis_op = max(0.0, min(1.0, float(raw_op))) if raw_op is not None else 1.0
+        except (TypeError, ValueError):
+            vis_op = 1.0
+        vis_kind = "still" if is_img else "video"
+        vis_cam = html.escape(str(clip.get("camera") or "").strip().lower())
+        inner = (f'<img class="vis-media" src="{esc_src}" alt=""{media_style_attr} />' if is_img else
+                 f'<video id="vis-{idx}" class="vis-media" src="{esc_src}" muted playsinline data-start="{t0:.4f}" '
+                 f'data-duration="{v1 - t0:.4f}" data-media-start="{float(clip.get("in_s") or 0.0):.4f}"{media_style_attr}></video>')
+        visuals_html.append(
+            f'    <div id="visbox-{idx}" class="{vis_cls}"{vis_style_attr} data-t0="{t0:.4f}" data-t1="{v1:.4f}" '
+            f'data-opacity="{vis_op:.3f}" data-kind="{vis_kind}" data-camera="{vis_cam}">{inner}</div>'
+        )
+
+    beats_html = []
+    widget_css_map: dict[str, str] = {}
+    icon_cycle = ("video", "scissors", "image", "chart")
+    for idx, beat in enumerate(_timeline_beats(timeline)):
+        bid = html.escape(str(beat.get("id") or f"b{idx}"))
+        dev = str(beat.get("device") or "title").strip().lower()
+        placement = str(beat.get("placement") or "").strip().lower()
+        z_layer = str(beat.get("z_layer") or "").strip().lower()
+        over_pres = (
+            placement in ("overlay", "full", "cover", "floating", "badge")
+            or placement in _TOP_PLACEMENTS
+            or placement in _BOTTOM_PLACEMENTS
+            or placement in _CENTER_PLACEMENTS
+            or z_layer in ("over", "top", "front")
+        )
+        behind_subj = placement in ("behind-subject", "behind-head", "behind") or z_layer == "behind"
+        pos_cls = (
+            " pos-behind-subject" if behind_subj else
+            (" pos-upper over-presenter" if placement in _TOP_PLACEMENTS else
+             (" pos-lower over-presenter" if placement in _BOTTOM_PLACEMENTS else
+              (" pos-center over-presenter" if placement in _CENTER_PLACEMENTS else
+               (" over-presenter" if over_pres else ""))))
+        )
+        t0 = float(beat.get("t0", beat.get("start", 0.0)))
+        t1 = float(beat.get("t1", beat.get("end", t0 + 2.0)))
+        v = beat.get("vars") or beat
+        headline_html = _render_marked_html(str(v.get("text") or v.get("headline") or ""))
+        body_html = _render_marked_html(str(v.get("body") or ""))
+        items = list(v.get("items") or ())
+
+        if beat.get("widget"):
+            w_slug = str(beat["widget"]).strip()
+            w_markup, w_css = _render_video_widget(w_slug, beat.get("widget_vars") or {}, t0=t0, t1=t1)
+            if w_css and w_slug not in widget_css_map:
+                widget_css_map[w_slug] = w_css
+            beats_html.append(
+                f'    <section id="{bid}" class="beat d-widget w-host-{html.escape(w_slug)}{pos_cls}" '
+                f'data-widget="{html.escape(w_slug)}" data-t0="{t0:.4f}" data-t1="{t1:.4f}">{w_markup}</section>'
+            )
+            continue
+
+        if beat.get("scene"):
+            scene_abs = _resolve_media_path(beat["scene"], timeline)
+            if comp_dir is not None and scene_abs:
+                (comp_dir / "scenes").mkdir(parents=True, exist_ok=True)
+                shutil.copy2(scene_abs, comp_dir / "scenes" / f"{bid}.html")
+                for media in beat.get("media") or ():
+                    found = _resolve_media_path(media["file"] if isinstance(media, dict) else media, timeline)
+                    if found and media_out is not None:
+                        media_out.mkdir(parents=True, exist_ok=True)
+                        shutil.copy2(found, media_out / Path(found).name)
+            until = min(duration, talk_end + push) if (end_card or fade_frame) and t1 >= talk_end - 0.05 else t1   # on until the end sheet/fade covers it
+            scene_cls = "scene-host over-presenter" if over_pres else "scene-host"
+            beats_html.append(
+                f'    <div id="{bid}" class="{scene_cls}" data-composition-id="{bid}" data-composition-src="scenes/{bid}.html" '
+                f'data-start="{t0:.4f}" data-duration="{until - t0:.4f}" data-width="{w}" data-height="{h}"></div>'
+            )
+        elif dev in ("floating", "badge", "svg") or beat.get("svg"):
+            svg_markup = str(beat.get("svg") or v.get("svg") or "").strip()
+            kicker_txt = html.escape(str(v.get("kicker") or v.get("label") or ""))
+            val_txt = html.escape(str(v.get("value") or ""))
+            pos_styles: list[str] = []
+            if beat.get("x") is not None:
+                xv = beat["x"]
+                pos_styles.append(f"left:{xv}px" if isinstance(xv, (int, float)) and float(xv) > 1.0 else f"left:{float(xv) * 100:.1f}%")
+            if beat.get("y") is not None:
+                yv = beat["y"]
+                pos_styles.append(f"top:{yv}px" if isinstance(yv, (int, float)) and float(yv) > 1.0 else f"top:{float(yv) * 100:.1f}%")
+            style_attr = f' style="{";".join(pos_styles)}"' if pos_styles else ""
+            badge_inner = svg_markup if svg_markup.startswith("<svg") else (
+                f'<div class="floating-pill">'
+                f'{f"<span class=floating-kicker>{kicker_txt}</span>" if kicker_txt else ""}'
+                f'{f"<strong class=floating-val>{val_txt}</strong>" if val_txt else ""}'
+                f'{f"<span class=floating-text>{headline_html}</span>" if headline_html else ""}'
+                f'</div>'
+            )
+            beats_html.append(
+                f'    <section id="{bid}" class="beat d-floating over-presenter{pos_cls}"{style_attr} data-t0="{t0:.4f}" data-t1="{t1:.4f}">{badge_inner}</section>'
+            )
+        elif behind_subj:
+            b_font = html.escape(str(beat.get("font") or "Oswald"))
+            b_px = int(beat.get("size_px") or round(min(w, h) * 0.20))
+            beats_html.append(
+                f'    <section id="{bid}" class="beat d-behind pos-behind-subject" data-t0="{t0:.4f}" data-t1="{t1:.4f}">'
+                f'<div class="behind-word" style="font-family:&quot;{b_font}&quot;, &quot;Inter&quot;, sans-serif;font-size:{b_px}px">{headline_html}</div>'
+                f'</section>'
+            )
+        elif dev in ("cards", "card"):
+            tiles: list[str] = []
+            for j, it in enumerate(items[:4]):
+                if isinstance(it, dict):
+                    icon_name = str(it.get("icon") or icon_cycle[j % len(icon_cycle)])
+                    icon_col = it.get("color")
+                    label = html.escape(str(it.get("label") or it.get("title") or it.get("text") or ""))
+                    sub = html.escape(str(it.get("sub") or it.get("value") or ""))
+                else:
+                    icon_name = icon_cycle[j % len(icon_cycle)]
+                    icon_col = None
+                    label = html.escape(str(it))
+                    sub = ""
+                svg = _render_icon_svg(icon_name, icon_col)
+                sub_tag = f'<div class="icon-tile-sub">{sub}</div>' if sub else ""
+                tiles.append(
+                    f'<div class="icon-tile">{svg}<div class="icon-tile-label">{label}</div>{sub_tag}</div>'
+                )
+            cols = max(1, min(4, len(tiles) or 3))
+            inner = (
+                f'<div class="mg-stage">'
+                f'<h1 class="mg-headline">{headline_html}</h1>'
+                f'{f"<p class=mg-body>{body_html}</p>" if body_html else ""}'
+                f'<div class="icon-grid" style="--cols:{cols}">{"".join(tiles)}</div>'
+                f'</div>'
+            )
+            beats_html.append(
+                f'    <section id="{bid}" class="beat d-cards{pos_cls}" data-t0="{t0:.4f}" data-t1="{t1:.4f}">{inner}</section>'
+            )
+        elif dev == "screen":
+            rows_html = []
+            for it in items[:4]:
+                lbl = html.escape(str(it.get("label") or it.get("text") or it) if isinstance(it, dict) else str(it))
+                val = html.escape(str(it.get("value") or "")) if isinstance(it, dict) and it.get("value") else ""
+                val_tag = f'<span class="ui-row-val">{val}</span>' if val else ""
+                rows_html.append(f'<div class="ui-row"><span class="ui-check">✓</span><span class="ui-row-label">{lbl}</span>{val_tag}</div>')
+            inner = (
+                f'<div class="mg-stage">'
+                f'<h1 class="mg-headline">{headline_html}</h1>'
+                f'<div class="ui-window">'
+                f'<div class="ui-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>'
+                f'<span class="ui-bar-title">workspace</span></div>'
+                f'{f"<p class=ui-sub>{body_html}</p>" if body_html else ""}'
+                f'<div class="ui-rows">{"".join(rows_html)}</div>'
+                f'</div></div>'
+            )
+            beats_html.append(
+                f'    <section id="{bid}" class="beat d-screen{pos_cls}" data-t0="{t0:.4f}" data-t1="{t1:.4f}">{inner}</section>'
+            )
+        else:
+            li_html = "".join(
+                f'<li><span class="li-check">✓</span><span>{html.escape(str(it.get("text", it.get("label", it)) if isinstance(it, dict) else it))}</span></li>'
+                for it in items[:4]
+            )
+            kicker_txt = html.escape(str(v.get("kicker") or ""))
+            inner = (
+                f'<div class="mg-stage">'
+                f'{f"<div class=mg-kicker>{kicker_txt}</div>" if kicker_txt else ""}'
+                f'<div class="mg-rule"></div>'
+                f'<h1 class="mg-headline">{headline_html}</h1>'
+                f'{f"<p class=mg-body>{body_html}</p>" if body_html else ""}'
+                f'{f"<ul class=mg-list>{li_html}</ul>" if li_html else ""}'
+                f'</div>'
+            )
+            beats_html.append(
+                f'    <section id="{bid}" class="beat d-{html.escape(dev)}{pos_cls}" data-t0="{t0:.4f}" data-t1="{t1:.4f}">{inner}</section>'
+            )
+
+    active_end = end_card or end_frame or fade_frame or depth_frame or pill_frame or {}
+    raw_logo_max = active_end.get("logo_max_w_pct")
+    if raw_logo_max is not None:
+        logo_max_w_pct = float(raw_logo_max) if float(raw_logo_max) > 1.0 else float(raw_logo_max) * 100.0
+    else:
+        logo_max_w_pct = 52.0 if end_mode == "minimal_subject_aware" else 65.0
+    logo_abs = _resolve_media_path(active_end.get("logo") or active_end.get("logo_file"), timeline)
+    logo_tag = ""
+    if logo_abs and Path(logo_abs).is_file():
+        if media_out is not None:
+            media_out.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(logo_abs, media_out / f"end-logo{Path(logo_abs).suffix.lower()}")
+            logo_tag = f'<img class="end-logo" src="media/end-logo{Path(logo_abs).suffix.lower()}" alt="" />'
+        else:
+            logo_tag = f'<img class="end-logo" src="{html.escape(Path(logo_abs).name)}" alt="" />'
+    end_frame_logo_px: int | None = None
+    if end_frame:   # minimal_overlay | minimal_subject_aware: logo + 1 editorial line + URL over moving footage with polarity-aware scrim
+        frame_head = _render_marked_html(str(end_frame.get("headline") or ""))
+        frame_url = html.escape(str(end_frame.get("url") or "").upper())
+        raw_pl = str(end_frame.get("placement") or end_frame.get("position") or "").strip().lower()
+        raw_an = str(end_frame.get("anchor") or "").strip().lower()
+        solved_lp: int | None = None
+        if raw_pl == "auto" and isinstance(end_frame.get("face_boxes"), list) and end_frame["face_boxes"]:
+            solved_hf = solve_end_card_placement(end_frame["face_boxes"], h, requested="auto")
+            eff_pl = solved_hf["placement"]
+            solved_lp = int(solved_hf["logo_px"])
+        elif raw_pl in ("top", "bottom", "upper_band"):
+            eff_pl = raw_pl
+        elif raw_an in ("top", "bottom", "center", "split_top_bottom"):
+            eff_pl = raw_an
+        else:
+            eff_pl = "top"
+        if end_frame.get("logo_px") is not None:
+            end_frame_logo_px = int(round(float(end_frame["logo_px"]) * (min(w, h) / 1080.0)))
+        elif eff_pl == "upper_band":
+            end_frame_logo_px = round(84 * (min(w, h) / 1080.0))
+        elif solved_lp is not None:
+            end_frame_logo_px = solved_lp
+
+        if eff_pl == "upper_band":
+            anchor_cls = " placement-upper_band"
+            stack_html = (
+                f'<div class="frame-stack">{logo_tag}<div class="upper-band-copy">'
+                f'{f"<h1 class=frame-head>{frame_head}</h1>" if frame_head else ""}'
+                f'{f"<div class=frame-url>{frame_url}</div>" if frame_url else ""}</div></div>'
+            )
+        elif eff_pl == "split_top_bottom":
+            anchor_cls = " anchor-split_top_bottom"
+            rule_tag = '<i class="end-rule"></i>' if logo_tag and frame_head else ""
+            stack_html = (
+                f'<div class="frame-stack split-top">{logo_tag}{rule_tag}</div>'
+                f'<div class="frame-stack split-bottom">'
+                f'{f"<h1 class=frame-head>{frame_head}</h1>" if frame_head else ""}'
+                f'{f"<div class=frame-url>{frame_url}</div>" if frame_url else ""}</div>'
+            )
+        else:
+            anchor_cls = f" anchor-{html.escape(eff_pl)}" if eff_pl in ("bottom", "center") else ""
+            rule_tag = '<i class="end-rule"></i>' if logo_tag and frame_head else ""
+            stack_html = (
+                f'<div class="frame-stack">{logo_tag}{rule_tag}'
+                f'{f"<h1 class=frame-head>{frame_head}</h1>" if frame_head else ""}'
+                f'{f"<div class=frame-url>{frame_url}</div>" if frame_url else ""}</div>'
+            )
+        end_html = (
+            f'    <section id="end-frame" class="end-frame{anchor_cls}" data-t0="{float(end_frame.get("t0", end_frame.get("start", max(0.0, duration - 4.0)))):.4f}">'
+            f'<div class="frame-shade"></div>{stack_html}</section>'
+        )
+    elif fade_frame:   # fade_black | kinetic_poster_close: rich non-black brand backdrop + word-by-word choreography
+        ft0 = fade_at
+        et1 = min(duration, round(float(fade_frame.get("t1", ft0 + float(fade_frame.get("duration_s", max(0.5, duration - ft0))))), 4))
+        fade_head = _render_marked_html(str(fade_frame.get("headline") or ""))
+        fade_url = html.escape(str(fade_frame.get("url") or "").upper())
+        rule_tag = '<i class="end-rule"></i>' if logo_tag and fade_head else ""
+        kinetic_cls = " kinetic-poster" if end_mode == "kinetic_poster_close" else ""
+        end_html = (
+            f'    <section id="end-fade" class="end-fade{kinetic_cls}" data-t0="{ft0:.4f}" data-t1="{et1:.4f}" data-fade="{fade_dur:.3f}" data-mode="{html.escape(str(end_mode))}">'
+            f'<div class="fade-backdrop"></div><div class="fade-stack">{logo_tag}{rule_tag}'
+            f'{f"<h1 class=\"fade-head\">{fade_head}</h1>" if fade_head else ""}'
+            f'{f"<div class=\"fade-url\">{fade_url}</div>" if fade_url else ""}</div></section>'
+        )
+    elif depth_frame:   # depth_reveal_close: moving footage softened + large subtle watermark + editorial word-by-word reveal
+        dt0 = float(depth_frame.get("t0", depth_frame.get("start", max(0.0, duration - 3.6))))
+        dt1 = min(duration, round(float(depth_frame.get("t1", dt0 + float(depth_frame.get("duration_s", max(0.5, duration - dt0))))), 4))
+        d_head = _render_marked_html(str(depth_frame.get("headline") or ""))
+        d_url = html.escape(str(depth_frame.get("url") or "").upper())
+        raw_wm = re.sub(r"\*+", "", str(depth_frame.get("headline") or depth_frame.get("url") or "")).strip()
+        wm_word = html.escape((raw_wm.split()[0] if raw_wm else "").upper())
+        rule_tag = '<i class="end-rule"></i>' if logo_tag and d_head else ""
+        end_html = (
+            f'    <section id="end-depth" class="end-depth" data-t0="{dt0:.4f}" data-t1="{dt1:.4f}">'
+            f'<div class="depth-shade"></div>'
+            f'{f"<div class=depth-wm>{wm_word}</div>" if wm_word else ""}'
+            f'<div class="depth-stack">{logo_tag}{rule_tag}'
+            f'{f"<h1 class=frame-head>{d_head}</h1>" if d_head else ""}'
+            f'{f"<div class=frame-url>{d_url}</div>" if d_url else ""}</div></section>'
+        )
+    elif pill_frame:   # clean_action_pill: presenter/final shot alive + sleek bottom-third frosted CTA pill
+        pt0 = float(pill_frame.get("t0", pill_frame.get("start", max(0.0, duration - 3.2))))
+        pt1 = min(duration, round(float(pill_frame.get("t1", pt0 + float(pill_frame.get("duration_s", max(0.5, duration - pt0))))), 4))
+        p_cta = _render_marked_html(str(pill_frame.get("cta") or pill_frame.get("headline") or ""))
+        p_url = html.escape(str(pill_frame.get("url") or ""))
+        end_html = (
+            f'    <section id="end-pill" class="end-pill" data-t0="{pt0:.4f}" data-t1="{pt1:.4f}">'
+            f'<div class="action-pill">{logo_tag}'
+            f'<div class="pill-copy">'
+            f'{f"<div class=pill-cta>{p_cta}</div>" if p_cta else ""}'
+            f'{f"<div class=pill-url>{p_url}</div>" if p_url else ""}'
+            f'</div></div></section>'
+        )
+    elif end_card:
+        et0 = talk_end
+        et1 = round(et0 + float(end_card.get("duration_s", max(0.5, duration - et0))), 4)
+        ec_head = _render_marked_html(str(end_card["headline"]))
+        ec_cta = html.escape(str(end_card.get("cta") or end_card.get("sub") or ""))
+        ec_url = html.escape(str(end_card.get("url") or ""))
+        ec_pts = "".join(
+            f'<li><span class="li-check">✓</span><span>{html.escape(str(p))}</span></li>'
+            for p in list(end_card.get("bullets") or end_card.get("points") or ())[:3]
+        )
+        stack_row_cls = (
+            " end-row-stack"
+            if (ec_cta and ec_url and (len(ec_url) >= 18 or (h > w and (len(ec_cta) + len(ec_url)) >= 24)))
+            else ""
+        )
+        end_html = (
+            f'    <section id="end-card" class="end-sheet" data-t0="{et0:.4f}" data-t1="{et1:.4f}" '
+            f'data-push="{push:.3f}"><div class="end-inner">{logo_tag}'
+            f'<h1 class="end-head">{ec_head}</h1>'
+            f'{f"<ul class=mg-list>{ec_pts}</ul>" if ec_pts else ""}'
+            f'<div class="end-row{stack_row_cls}">{f"<span class=end-cta>{ec_cta}</span>" if ec_cta else ""}'
+            f'{f"<span class=end-url>{ec_url}</span>" if ec_url else ""}</div></div></section>'
+        )
+    else:
+        end_html = ""
+
+    safe_box = (timeline.get("canvas") or {}).get("safe")
+    if h > w:
+        if isinstance(safe_box, (list, tuple)) and len(safe_box) >= 4:
+            cap_bottom_pct = round(max(18.0, min(28.0, (h - float(safe_box[3])) / h * 100.0)), 1)
+            end_safe_top_px = max(round(h * 0.13), int(round(float(safe_box[1]) + min(w, h) * 0.015)))
+            end_safe_bot_px = max(round(h * 0.11), int(round((h - float(safe_box[3])) + min(w, h) * 0.020)))
+        else:
+            cap_bottom_pct = 20.0
+            end_safe_top_px = round(h * 0.13)
+            end_safe_bot_px = round(h * 0.21)
+    else:
+        cap_bottom_pct = 8.0
+        end_safe_top_px = round(h * 0.13)
+        end_safe_bot_px = round(h * 0.11)
+    default_cap_bot_px = round(h * cap_bottom_pct / 100.0)
+
+    caps_html = []
+    for idx, cap in enumerate(_timeline_captions(timeline)):
+        ct0 = float(cap.get("t0", cap.get("start", 0.0)))
+        ct1 = float(cap.get("t1", cap.get("end", ct0 + 1.0)))
+        size = max(MIN_CAPTION_PX, int(cap.get("size") or cap.get("font_px") or 54))
+        cap_text, hi_ranges = _caption_text_and_ranges(cap)
+        cap_ground = str(cap.get("ground") or "box").strip().lower()
+        cap_stress = str(cap.get("stress") or "chip").strip().lower()
+        rendered_text = _render_caption_html(cap_text, hi_ranges, cap_stress)
+        ground_cls = " bare" if cap_ground == "none" else (" outline" if cap_ground == "outline" else "")
+        pos = cap.get("position") if isinstance(cap.get("position"), dict) else {}
+        has_explicit_y = ("y" in cap and cap["y"] is not None) or ("y" in pos and pos["y"] is not None)
+        raw_y = float(cap.get("y", pos.get("y", h))) if has_explicit_y else float(h)
+        is_upper = has_explicit_y and raw_y < h / 2.0
+        if is_upper:
+            top_px = max(0, round(raw_y - size * 0.6))
+            pos_css = f";top:{top_px}px;bottom:auto;--cap-top:{top_px}px"   # words high in the frame
+        elif has_explicit_y and raw_y < h:
+            min_bot = round(h * 0.14) if h > w else round(h * 0.06)
+            bot_px = max(min_bot, round(h - raw_y - size * 0.5))
+            pos_css = f";bottom:{bot_px}px;--cap-bot:{bot_px}px"
+        else:
+            pos_css = ""
+        raw_hf_weight = (
+            cap.get("weight")
+            or ((timeline.get("graphics") or {}).get("captions") or {}).get("weight")
+            or ((timeline.get("look") or {}).get("captions") or {}).get("weight")
+        )
+        hf_weight_num = int(raw_hf_weight or 0)
+        if hf_weight_num > 0:
+            eff_hf_weight = max(700, hf_weight_num) if hf_weight_num >= 650 else hf_weight_num
+            weight_css = f";--lead-weight:{eff_hf_weight};--lead-size:100%"
+        else:
+            weight_css = ""
+        w_starts = _caption_word_starts(cap, cap_text)
+        ws_attr = ""
+        if w_starts:
+            # Normalize to absolute timeline seconds whether caller supplied absolute Scribe times or relative offsets
+            norm_ws = [round(s if s >= ct0 - 0.25 else ct0 + max(0.0, s), 4) for s in w_starts]
+            ws_attr = f" data-word-starts='{json.dumps(norm_ws)}'"
+        role_name = str(cap.get("role") or "").strip().upper()
+        role_style = cap.get("role_style") if isinstance(cap.get("role_style"), dict) else {}
+        role_css_parts: list[str] = []
+        if role_style.get("accent"):
+            r_acc = html.escape(str(role_style["accent"]))
+            r_on = html.escape(_auto_on_accent(str(role_style["accent"])))
+            r_hi = html.escape(_vivid_dark_highlight(str(role_style["accent"]), bg_hex=dark_bg_ref))
+            role_css_parts.append(f";--accent:{r_acc};--on-accent:{r_on};--hi-dark:{r_hi}")
+        if role_style.get("ink"):
+            role_css_parts.append(f";--lead:{html.escape(str(role_style['ink']))};color:{html.escape(str(role_style['ink']))}")
+        if role_style.get("align") in ("left", "center", "right"):
+            role_css_parts.append(f";text-align:{role_style['align']}")
+        role_css = "".join(role_css_parts)
+        role_cls = f" cap-role-{html.escape(role_name.lower())}" if role_name else ""
+        role_attr = f' data-role="{html.escape(role_name)}"' if role_name else ""
+        jb_cls = " cap-joined-box" if cap_stress == "joined-box" else ""
+        stress_attr = f' data-stress="{html.escape(cap_stress)}"'
+        cap_inner = (
+            f'<span class="jb-bg" aria-hidden="true"></span><span class="jb-fg">{rendered_text}</span>'
+            if cap_stress == "joined-box"
+            else f'<span>{rendered_text}</span>'
+        )
+        caps_html.append(
+            f'    <div id="cap-{idx}" class="cap{ground_cls}{" upper" if is_upper else ""}{role_cls}{jb_cls}" '
+            f'style="font-size:{size}px{pos_css}{weight_css}{role_css}" data-t0="{ct0:.4f}" data-t1="{ct1:.4f}"'
+            f'{role_attr}{stress_attr} data-motion="{_caption_motion(cap, cap_ground)}"{ws_attr}>{cap_inner}</div>'
+        )
+    cap_region_track = ((timeline.get("tracks") or {}).get("caption_region_track")
+                        if isinstance(timeline.get("tracks"), dict) else None)
+    cap_region_json = json.dumps(cap_region_track, ensure_ascii=False).replace("</", "<\\/") if cap_region_track else "null"
+    widget_css = ("\n" + "\n".join(widget_css_map.values())) if widget_css_map else ""
+
+    # Lightweight zero-grain tonal grade via CSS filter + translucent overlays (strictly ZERO noise/grain!)
+    grade = _resolve_grade(timeline)
+    vis_filter_parts: list[str] = []
+    grade_html_parts: list[str] = []
+    grade_css_parts: list[str] = []
+    if grade is not None:
+        if abs(grade["contrast"] - 1.0) > 1e-4:
+            vis_filter_parts.append(f"contrast({grade['contrast']:.3f})")
+        if abs(grade["saturation"] - 1.0) > 1e-4:
+            vis_filter_parts.append(f"saturate({grade['saturation']:.3f})")
+        if abs(grade["warmth"]) > 1e-4:
+            if grade["warmth"] > 0:
+                vis_filter_parts.append(f"sepia({min(0.45, grade['warmth'] * 0.25):.3f})")
+                warm_rgba = f"rgba(255, 180, 95, {min(0.35, grade['warmth'] * 0.25):.3f})"
+            else:
+                vis_filter_parts.append(f"hue-rotate({max(-24.0, grade['warmth'] * 16.0):.2f}deg)")
+                warm_rgba = f"rgba(90, 160, 255, {min(0.35, abs(grade['warmth']) * 0.25):.3f})"
+            grade_html_parts.append('    <div class="grade-warmth"></div>')
+            grade_css_parts.append(
+                f"      .grade-warmth {{ position: absolute; inset: 0; z-index: 2; pointer-events: none; "
+                f"background: {warm_rgba}; mix-blend-mode: soft-light; }}"
+            )
+        if grade["vignette"] > 1e-4:
+            vig_alpha = min(0.85, (grade["vignette"] / 100.0) * 0.72)
+            grade_html_parts.append('    <div class="grade-vignette"></div>')
+            grade_css_parts.append(
+                f"      .grade-vignette {{ position: absolute; inset: 0; z-index: 2; pointer-events: none; "
+                f"background: radial-gradient(ellipse at center, transparent 48%, rgba(0, 0, 0, {vig_alpha:.3f}) 100%); }}"
+            )
+    vis_filter_css = f" filter: {' '.join(vis_filter_parts)};" if vis_filter_parts else ""
+    # Polarity-aware scrim / shade override CSS & compact upper_band / logo_px CSS
+    sc_hf = min(w, h) / 1080.0
+    safe_l_hf, _, safe_r_hf, _ = _resolve_safe_box(timeline, w, h)
+    ub_top_hf = round(h * 280 / 1920)
+    ub_h_hf = round(h * 440 / 1920) - ub_top_hf
+    shade_override_css_parts: list[str] = []
+
+    first_bare_cap = next((c for c in _timeline_captions(timeline) if str(c.get("ground") or "box").strip().lower() == "none"), None)
+    cap_scrim_col, cap_scrim_op = _timeline_caption_scrim(timeline, first_bare_cap)
+    if cap_scrim_col is not None or cap_scrim_op is not None:
+        if cap_scrim_op is not None and cap_scrim_op <= 0.0:
+            shade_override_css_parts.append("      .cap.bare::before, .cap.bare.upper::before { display: none; }")
+        else:
+            sc_hex = cap_scrim_col or (raw_paper if light_surface else "#000000")
+            sc_alpha = (cap_scrim_op / 100.0) if cap_scrim_op is not None else (0.34 if light_surface else 0.45)
+            rgba_cap = _hex_to_rgba(sc_hex, sc_alpha)
+            rgba_zero = _hex_to_rgba(sc_hex, 0.0)
+            shade_override_css_parts.append(
+                f"      .cap.bare::before, .surface-light .cap.bare::before {{ background: linear-gradient(0deg, {rgba_cap}, {rgba_zero}); }}"
+            )
+            shade_override_css_parts.append(
+                f"      .cap.bare.upper::before, .surface-light .cap.bare.upper::before {{ background: linear-gradient(180deg, {rgba_cap}, {rgba_zero}); }}"
+            )
+
+    ef_sh_col, ef_sh_op = _timeline_end_shade(timeline, end_frame)
+    if ef_sh_col is not None or ef_sh_op is not None:
+        if ef_sh_op is not None and ef_sh_op <= 0.0:
+            shade_override_css_parts.append("      .end-frame .frame-shade, .surface-light .end-frame .frame-shade { display: none; }")
+        else:
+            ef_hex = ef_sh_col or (raw_paper if light_surface else "#000000")
+            ef_alpha = (ef_sh_op / 100.0) if ef_sh_op is not None else (0.38 if light_surface else 0.62)
+            rgba_ef = _hex_to_rgba(ef_hex, ef_alpha)
+            rgba_ef0 = _hex_to_rgba(ef_hex, 0.0)
+            shade_override_css_parts.append(
+                f"      .frame-shade, .surface-light .frame-shade {{ background: linear-gradient(180deg, {rgba_ef}, {rgba_ef0}); }}"
+            )
+            shade_override_css_parts.append(
+                f"      .end-frame.anchor-bottom .frame-shade, .surface-light .end-frame.anchor-bottom .frame-shade {{ background: linear-gradient(0deg, {rgba_ef}, {rgba_ef0}); }}"
+            )
+            shade_override_css_parts.append(
+                f"      .end-frame.anchor-split_top_bottom .frame-shade, .surface-light .end-frame.anchor-split_top_bottom .frame-shade {{ background: linear-gradient(180deg, {rgba_ef} 0%, transparent 32%, transparent 66%, {rgba_ef} 100%); }}"
+            )
+
+    if end_frame_logo_px is not None:
+        shade_override_css_parts.append(
+            f"      .frame-stack .end-logo {{ height: {max(24, end_frame_logo_px)}px; }}"
+        )
+
+    shade_override_css_parts.append(
+        f"      .end-frame.placement-upper_band .frame-shade {{ height: 28%; }}\n"
+        f"      .end-frame.placement-upper_band .frame-stack {{ top: {ub_top_hf}px; height: {ub_h_hf}px; left: {safe_l_hf}px; right: {max(0, w - safe_r_hf)}px; "
+        f"flex-direction: row; align-items: center; justify-content: center; gap: {round(24 * sc_hf)}px; text-align: left; overflow: hidden; }}\n"
+        f"      .end-frame.placement-upper_band .end-logo {{ height: {min(end_frame_logo_px or round(84 * sc_hf), round(104 * sc_hf))}px; width: auto; max-width: 28%; flex: none; }}\n"
+        f"      .end-frame.placement-upper_band .upper-band-copy {{ display: flex; flex-direction: column; gap: {round(6 * sc_hf)}px; min-width: 0; }}\n"
+        f"      .end-frame.placement-upper_band .frame-head {{ font-size: {max(30, round(40 * sc_hf))}px; line-height: 1.12; }}\n"
+        f"      .end-frame.placement-upper_band .frame-url {{ font-size: {max(30, round(30 * sc_hf))}px; letter-spacing: 0.16em; }}"
+    )
+    grade_css = ("\n" + "\n".join(grade_css_parts + shade_override_css_parts)) if (grade_css_parts or shade_override_css_parts) else ""
+    grade_html = ("\n" + "\n".join(grade_html_parts)) if grade_html_parts else ""
+
+    all_text = " ".join(
+        [str(c.get("text") or "") for c in _timeline_captions(timeline)]
+        + [str((b.get("vars") or b).get("text") or (b.get("vars") or b).get("headline") or "") for b in _timeline_beats(timeline)]
+        + [str(active_end.get("headline") or "")]
+    )
+    has_cyr = _has_cyrillic(all_text)
+    display = (timeline.get("fonts") or {}).get("display")
+    bare_font = f'"{display["family"]}", serif' if isinstance(display, dict) and display.get("family") else '"Inter", sans-serif'
+    bare_style = "italic" if isinstance(display, dict) and display.get("style") == "italic" else "normal"
+    default_serif = '"Cormorant Garamond", "Baskervville", serif' if has_cyr else '"Baskervville", "Cormorant Garamond", serif'
+    key_face = bare_font if bare_style == "italic" else default_serif   # a keyword's face
+    short = min(w, h)
+    min_px = max(30, int((timeline.get("canvas") or {}).get("min_cap") or 0))   # no word smaller, on a phone
+    head_px = round(short * (0.056 if use_avatar_right else 0.066))
+    body_px = round(short * 0.028)
+    tile_label_px = round(short * 0.026)
+    comp_classes = [
+        "layout-avatar-right" if use_avatar_right else (
+            f"layout-{html.escape(pres_layout)}" if use_full_presenter else "layout-full"
+        )
+    ]
+    if light_surface:
+        comp_classes.append("surface-light")
+    comp_class = " ".join(comp_classes)
+    needed_fonts = _needed_kit_fonts(timeline, all_text=all_text)
+    font_faces_css = _kit_font_faces_css(needed_fonts)
+    upper_top_px = max(round(h * 0.07), int(round(float(safe_box[1]) + min(w, h) * 0.015))) if (isinstance(safe_box, (list, tuple)) and len(safe_box) >= 4 and h > w) else round(h * 0.07)
+    lower_bot_px = max(round(h * 0.14), int(round((h - float(safe_box[3])) + min(w, h) * 0.02))) if (isinstance(safe_box, (list, tuple)) and len(safe_box) >= 4 and h > w) else round(h * 0.10)
+
+    return f"""<!doctype html>
+<html lang="{lang}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="{w}, {h}" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data:;" />
+    <script src="vendor/timeline.js"></script>
+    <style>
+{font_faces_css}
+      :root {{
+        --accent: {accent};
+        --ink: {ink};
+        --paper: {paper};
+        --base: {base};
+        --display: {bare_font};
+        --carry: "Inter", sans-serif;
+        --on-accent: {on_accent};
+        --hi-dark: {hi_dark};
+        --lead: {raw_ink if light_surface else (raw_paper if _light(raw_paper) else "#ffffff")};
+        --surface-top: #262932;
+        --surface-bot: #17191f;
+        --hairline: rgba(255, 255, 255, 0.11);
+      }}
+      * {{ margin: 0; padding: 0; box-sizing: border-box; }}
+      html, body {{ width: {w}px; height: {h}px; overflow: hidden; background: {paper if light_surface else "#0c0d10"}; color: {ink if light_surface else "var(--paper)"}; font-family: "Inter", sans-serif; -webkit-font-smoothing: antialiased; }}
+      #composition {{
+        position: relative; width: 100%; height: 100%; overflow: hidden;
+        background:
+          radial-gradient(58% 68% at 24% 48%, rgba(44, 49, 60, 0.52) 0%, rgba(18, 20, 26, 0.25) 55%, transparent 100%),
+          radial-gradient(45% 50% at 80% 50%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 72%),
+          #0d0e12;
+      }}
+      #composition.surface-light {{
+        background:
+          radial-gradient(62% 72% at 25% 42%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 74%),
+          var(--paper);
+        color: var(--ink);
+      }}
+      .vis {{ position: absolute; inset: 0; overflow: hidden; opacity: 0; }}
+      .vis-media {{ width: 100%; height: 100%; object-fit: cover; display: block;{vis_filter_css} }}
+      .layout-avatar-right .vis {{
+        left: 6.5%; right: 40%; top: 9.5%; bottom: 9.5%; border-radius: {round(short * 0.026)}px;
+        border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 28px 72px rgba(0, 0, 0, 0.55);
+      }}
+      .scene-host {{ position: absolute; inset: 0; z-index: 3; }}
+      .scene-host.over-presenter {{ z-index: 5; }}
+      .veil {{ position: absolute; inset: 0; background: linear-gradient(120deg, rgba(11, 12, 16, 0.88) 0%, rgba(11, 12, 16, 0.56) 58%, rgba(11, 12, 16, 0.78) 100%); }}
+      .surface-light .veil {{ background: linear-gradient(120deg, color-mix(in srgb, var(--paper) 82%, transparent) 0%, color-mix(in srgb, var(--paper) 42%, transparent) 58%, color-mix(in srgb, var(--paper) 68%, transparent) 100%); }}
+      .layout-avatar-right .veil, .layout-full-overlay .veil, .layout-behind-head .veil, .layout-full .veil:empty {{ display: none; }}
+
+      /* Full-bleed presenter (`full-overlay` / `behind-head`) + optional foreground subject matte canvas */
+      .presenter-full {{ position: absolute; inset: 0; z-index: 1; overflow: hidden; }}
+      .matte-source {{ position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }}
+      .fg-matte-canvas {{ position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }}
+
+      /* 16:9 Avatar-Right portrait card */
+      .avatar-card {{
+        position: absolute;
+        right: 5.5%;
+        top: 9.5%;
+        bottom: 9.5%;
+        width: 31%;
+        border-radius: {round(short * 0.026)}px;
+        overflow: hidden;
+        border: 2px solid rgba(255, 255, 255, 0.22);
+        background: #14161c;
+        box-shadow: 0 28px 72px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06);
+        z-index: 4;
+      }}
+      .avatar-media {{ width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; display: block; }}
+      .avatar-placeholder {{ width: 100%; height: 100%; background: linear-gradient(180deg, #252832 0%, #15171e 100%); }}
+
+      /* Motion-graphics stage (left 54% in avatar-right mode, full width in full-overlay / over-presenter) */
+      .beat {{
+        position: absolute;
+        top: 9%;
+        bottom: 9%;
+        left: 6.5%;
+        right: 6.5%;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        opacity: 0;
+        z-index: 3;
+      }}
+      .layout-avatar-right .beat {{ right: 40%; }}
+      .beat.over-presenter {{ z-index: 5; left: 6.5%; right: 6.5%; }}
+      .beat.pos-upper {{ top: {upper_top_px}px; bottom: auto; align-items: flex-start; justify-content: center; text-align: center; }}
+      .beat.pos-upper .mg-stage {{ align-items: center; }}
+      .beat.pos-upper .mg-rule {{ display: none; }}
+      .beat.pos-lower {{ top: auto; bottom: {lower_bot_px}px; align-items: flex-end; justify-content: center; text-align: center; }}
+      .beat.pos-lower .mg-stage {{ align-items: center; }}
+      .beat.pos-center {{ top: 9%; bottom: 9%; align-items: center; justify-content: center; text-align: center; }}
+      .beat.pos-center .mg-stage {{ align-items: center; }}
+      .beat.pos-behind-subject {{ inset: 0; z-index: 3; align-items: center; justify-content: center; text-align: center; pointer-events: none; }}
+      .behind-word {{
+        font-weight: 800; line-height: 0.96; letter-spacing: -0.02em; text-transform: uppercase;
+        color: var(--accent); opacity: 0.94; text-shadow: 0 12px 42px rgba(0, 0, 0, 0.42);
+      }}
+      .beat.d-floating {{
+        top: 12%; bottom: auto; left: auto; right: 6.5%; width: auto;
+        justify-content: flex-end; align-items: flex-start;
+      }}
+      .floating-pill {{
+        display: inline-flex; flex-direction: column; gap: 4px;
+        padding: {round(short * 0.018)}px {round(short * 0.028)}px;
+        border-radius: {round(short * 0.020)}px;
+        background: rgba(16, 19, 27, 0.86);
+        border: 1.5px solid color-mix(in srgb, var(--accent) 55%, rgba(255, 255, 255, 0.18));
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48);
+        color: #f8fafc;
+      }}
+      .surface-light .floating-pill {{
+        background: color-mix(in srgb, var(--paper) 92%, #ffffff);
+        color: var(--ink);
+        border-color: color-mix(in srgb, var(--accent) 45%, rgba(17, 24, 39, 0.14));
+        box-shadow: 0 14px 36px rgba(17, 24, 39, 0.16);
+      }}
+      .floating-kicker {{ font-size: {max(18, round(short * 0.017))}px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }}
+      .floating-val {{ font-size: {max(30, round(short * 0.042))}px; font-weight: 800; line-height: 1.04; letter-spacing: -0.02em; }}
+      .floating-text {{ font-size: {max(22, round(short * 0.024))}px; font-weight: 600; line-height: 1.25; }}
+      .mg-stage {{ width: 100%; display: flex; flex-direction: column; gap: {round(short * 0.036)}px; }}
+      .mg-kicker {{ font-size: {round(short * 0.020)}px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }}
+      .mg-rule {{ width: {round(short * 0.065)}px; height: 4px; border-radius: 99px; background: var(--accent); }}
+      .mg-headline {{
+        font-size: {head_px}px;
+        font-weight: 800;
+        line-height: 1.08;
+        letter-spacing: -0.028em;
+        color: {ink if light_surface else "#f8fafc"};
+      }}
+      .serif-em {{
+        font-family: {default_serif};
+        font-style: italic;
+        font-weight: 600;
+        letter-spacing: -0.005em;
+        color: var(--hi-dark);
+        padding-right: 0.06em;
+      }}
+      .surface-light .serif-em {{ color: var(--accent); }}
+      .mg-body {{
+        font-size: {body_px}px;
+        line-height: 1.42;
+        color: {"rgba(17, 24, 39, 0.78)" if light_surface else "rgba(248, 250, 252, 0.78)"};
+        max-width: 92%;
+      }}
+
+      /* Tactile elevated dark icon cards grid */
+      .icon-grid {{
+        display: grid;
+        grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+        gap: {round(short * 0.024)}px;
+        width: 100%;
+        margin-top: {round(short * 0.012)}px;
+      }}
+      .icon-tile {{
+        aspect-ratio: 1 / 1.02;
+        padding: {round(short * 0.032)}px {round(short * 0.020)}px;
+        border-radius: {round(short * 0.022)}px;
+        background: linear-gradient(180deg, var(--surface-top) 0%, var(--surface-bot) 100%);
+        border: 1px solid var(--hairline);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 22px 46px rgba(0, 0, 0, 0.50);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: {round(short * 0.026)}px;
+        text-align: center;
+      }}
+      .card-icon {{ width: {round(short * 0.072)}px; height: {round(short * 0.072)}px; flex: none; }}
+      .icon-tile-label {{ font-size: {tile_label_px}px; font-weight: 600; color: rgba(248, 250, 252, 0.90); letter-spacing: -0.01em; }}
+      .icon-tile-sub {{ font-size: {round(short * 0.020)}px; font-weight: 500; color: rgba(248, 250, 252, 0.55); margin-top: -{round(short * 0.014)}px; }}
+
+      /* Interactive dark UI screen panel */
+      .ui-window {{
+        width: 100%;
+        border-radius: {round(short * 0.022)}px;
+        background: linear-gradient(180deg, #21242d 0%, #15171d 100%);
+        border: 1px solid var(--hairline);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 26px 54px rgba(0, 0, 0, 0.52);
+        overflow: hidden;
+      }}
+      .ui-bar {{
+        display: flex; align-items: center; gap: 10px;
+        padding: 18px 24px;
+        background: rgba(255, 255, 255, 0.03);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      }}
+      .ui-bar .dot {{ width: 12px; height: 12px; border-radius: 50%; }}
+      .ui-bar .dot.r {{ background: #ef6347; }}
+      .ui-bar .dot.y {{ background: #f59e0b; }}
+      .ui-bar .dot.g {{ background: #29c76f; }}
+      .ui-bar-title {{ margin-left: 10px; font-size: 18px; font-weight: 600; color: rgba(248, 250, 252, 0.45); letter-spacing: 0.04em; text-transform: uppercase; }}
+      .ui-sub {{ padding: 22px 28px 6px; font-size: {round(short * 0.024)}px; color: rgba(248, 250, 252, 0.72); line-height: 1.4; }}
+      .ui-rows {{ padding: 18px 28px 28px; display: flex; flex-direction: column; gap: 14px; }}
+      .ui-row {{
+        display: flex; align-items: center; gap: 16px;
+        padding: 16px 20px; border-radius: 14px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        font-size: {round(short * 0.025)}px; font-weight: 600;
+      }}
+      .ui-check {{ color: #29c76f; font-weight: 800; }}
+      .ui-row-label {{ flex: 1; color: #f8fafc; }}
+      .ui-row-val {{ color: var(--accent); font-weight: 700; }}
+
+      /* Clean list & end card */
+      .mg-list {{ list-style: none; display: flex; flex-direction: column; gap: 16px; margin-top: 6px; }}
+      .mg-list li {{
+        display: flex; align-items: center; gap: 16px;
+        font-size: {round(short * 0.028)}px; font-weight: 600; color: rgba(248, 250, 252, 0.90);
+      }}
+      .li-check {{
+        width: 34px; height: 34px; border-radius: 50%; flex: none;
+        display: inline-flex; align-items: center; justify-content: center;
+        background: color-mix(in srgb, var(--hi-dark) 20%, transparent); color: var(--hi-dark); font-size: 20px; font-weight: 800;
+      }}
+      .surface-light .li-check {{ background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }}
+      /* The end card: the final sheet, rising from below, read top-down and left to right (inherits Board ink) */
+      .end-sheet {{
+        position: absolute; inset: 0; z-index: 7; opacity: 0;
+        background:
+          radial-gradient(60% 70% at 18% 30%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+          linear-gradient(180deg, color-mix(in srgb, var(--ink) 92%, #000000) 0%, color-mix(in srgb, var(--ink) 74%, #000000) 100%);
+        display: flex; align-items: center;
+      }}
+      .surface-light .end-sheet {{
+        background:
+          radial-gradient(60% 70% at 18% 30%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
+          linear-gradient(180deg, var(--paper) 0%, color-mix(in srgb, var(--paper) 92%, var(--ink)) 100%);
+      }}
+      .surface-light .end-head, .surface-light .end-sheet .mg-list li, .surface-light .end-url {{ color: var(--ink); }}
+      .end-inner {{ margin-left: 8%; max-width: 84%; display: flex; flex-direction: column; gap: {round(short * 0.034)}px; }}
+      .end-logo {{ height: {round(short * 0.07)}px; width: auto; max-width: {logo_max_w_pct:.1f}%; object-fit: contain; align-self: flex-start; }}
+      .end-head {{ font-size: {round(short * 0.092)}px; font-weight: 800; line-height: 1.04; letter-spacing: -0.03em; color: #f8fafc; }}
+      .end-sheet .mg-list li {{ font-size: {max(min_px, round(short * 0.036))}px; }}
+      .end-logo, .end-head, .end-sheet .mg-list li, .end-row {{ opacity: 0; }}   /* each comes in once the sheet rises */
+      .end-row {{ display: flex; flex-wrap: wrap; align-items: center; gap: {round(short * 0.026)}px; margin-top: 6px; }}
+      .end-row.end-row-stack {{ flex-direction: column; align-items: flex-start; gap: {round(short * 0.020)}px; }}
+      .end-cta {{
+        padding: 18px 38px; border-radius: 999px; background: var(--accent); color: var(--on-accent);
+        font-weight: 800; font-size: {round(short * 0.032)}px; white-space: nowrap; flex: none;
+      }}
+      .end-url {{ font-weight: 700; font-size: {round(short * 0.032)}px; color: rgba(248, 250, 252, 0.88); white-space: nowrap; overflow-wrap: normal; }}
+      .cap {{ position: absolute; left: 6.5%; right: 6.5%; bottom: {cap_bottom_pct}%; --cap-bot: {default_cap_bot_px}px; --cap-top: {round(h * 0.14)}px; text-align: center; font-weight: 800; opacity: 0; z-index: 6; }}
+      .layout-avatar-right .cap {{ right: 40%; text-align: left; }}
+      #oc-captions .cap > span {{ display: inline-block; padding: 12px 26px; border-radius: 18px; background: rgba(12, 14, 19, 0.90); border: 1px solid rgba(255, 255, 255, 0.12); }}
+      .surface-light #oc-captions .cap > span {{ background: color-mix(in srgb, var(--paper) 92%, #ffffff); color: var(--ink); border-color: rgba(17, 24, 39, 0.12); }}
+      /* Words with no box (`ground: none`): the display face on a soft shade, with polarity-aware scrim */
+      .cap.bare {{ font-family: {bare_font}; font-style: {bare_style}; font-weight: var(--lead-weight, 600); }}
+      .layout-full .cap.bare, .layout-full-overlay .cap.bare, .layout-behind-head .cap.bare {{ left: 0; right: 0; padding: 0 8%; }}
+      .cap.bare::before {{
+        content: ""; position: absolute; left: 0; right: 0; bottom: calc(-1 * var(--cap-bot)); height: calc(var(--cap-bot) + {round(h * 0.22)}px); z-index: -1;
+        background: linear-gradient(0deg, rgba(0, 0, 0, 0.64) 0%, rgba(0, 0, 0, 0.34) 55%, rgba(0, 0, 0, 0) 100%);
+      }}
+      .surface-light .cap.bare::before {{
+        background: linear-gradient(0deg, color-mix(in srgb, var(--paper) 48%, transparent) 0%, color-mix(in srgb, var(--paper) 24%, transparent) 55%, transparent 100%);
+      }}
+      .cap.bare.upper::before {{ top: calc(-1 * var(--cap-top)); bottom: auto; height: calc(var(--cap-top) + {round(h * 0.22)}px); background: linear-gradient(180deg, rgba(0, 0, 0, 0.64) 0%, rgba(0, 0, 0, 0.34) 55%, rgba(0, 0, 0, 0) 100%); }}
+      .surface-light .cap.bare.upper::before {{
+        background: linear-gradient(180deg, color-mix(in srgb, var(--paper) 48%, transparent) 0%, color-mix(in srgb, var(--paper) 24%, transparent) 55%, transparent 100%);
+      }}
+      .cap.bare > span, .frame-head, .frame-url {{ text-shadow: 0 2px 6px rgba(0, 0, 0, 0.88), 0 4px {round(short * 0.028)}px rgba(0, 0, 0, 0.72), 0 0 2px rgba(0, 0, 0, 0.65); }}
+      .surface-light .cap.bare > span, .surface-light .frame-head, .surface-light .frame-url {{
+        color: var(--ink); text-shadow: 0 2px {round(short * 0.018)}px color-mix(in srgb, var(--paper) 75%, transparent);
+      }}
+      #oc-captions .cap.bare > span, .surface-light #oc-captions .cap.bare > span {{ padding: 0; border-radius: 0; background: none; border: 0; }}
+      /* Outlined captions (`ground: outline`): crisp thick dark outer stroke around pure bright fill, no box */
+      #oc-captions .cap.outline > span, .surface-light #oc-captions .cap.outline > span {{
+        padding: 0; border-radius: 0; background: none; border: 0; color: #ffffff;
+        -webkit-text-stroke: {max(4, round(short * 0.0085))}px #06070a;
+        paint-order: stroke fill;
+        text-shadow: 0 {max(3, round(short * 0.004))}px {round(short * 0.016)}px rgba(0, 0, 0, 0.92), 0 0 3px #06070a;
+      }}
+      /* Stressed word modes (`stress: chip | accent | none`) — wider chip padding & margins prevent neighbour crowding */
+      .cap-stress-chip {{
+        display: inline-block; background: var(--accent); color: var(--on-accent);
+        padding: 0.06em 0.32em; margin: 0 0.24em; border-radius: 0.22em;
+        -webkit-text-stroke: 0; text-shadow: none;
+      }}
+      .cap-stress-accent {{ color: var(--hi-dark); }}
+      .surface-light .cap-stress-accent {{ color: var(--accent); }}
+      .cap .cap-stress-accent, .w {{ display: inline-block; }}   /* a word moves alone */
+      /* Multi-line Joined-Box caption stress (`stress: joined-box`) */
+      .cap-joined-box {{
+        background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important;
+      }}
+      .cap-joined-box .jb-bg {{ position: absolute; inset: 0; pointer-events: none; z-index: 0; }}
+      .cap-joined-box .jb-fg {{ position: relative; z-index: 1; display: inline; line-height: 1.32; color: var(--on-accent); padding: 0.14em 0.34em; }}
+      .cap-joined-box .jb-rect {{ position: absolute; background: var(--accent); border-radius: 0.28em; }}
+      .cap-joined-box .jb-bridge {{ position: absolute; background: var(--accent); }}
+      .beat.d-widget {{ display: flex; align-items: center; justify-content: center; }}{widget_css}
+      .cap.bare::before {{ opacity: var(--shade, 1); }}
+      /* Mixed type: lead words honor look.captions.weight (Bold >= 650) and full caption size, each keyword {KEY_SCALE}x larger in italic serif */
+      .cap.bare[data-motion="editorial"]:has(.cap-stress-accent) > span, .frame-head:has(.serif-em), .fade-head:has(.serif-em) {{
+        font-family: "Inter", sans-serif; font-style: normal; font-weight: var(--lead-weight, 700); font-size: var(--lead-size, calc(100% / {KEY_SCALE})); letter-spacing: 0.016em; color: var(--lead);
+      }}
+      .frame-head:has(.serif-em), .fade-head:has(.serif-em) {{ font-size: {round(max(min_px, round(short * 0.059)) / KEY_SCALE)}px; }}
+      .cap.bare[data-motion="editorial"] .cap-stress-accent, .frame-head .serif-em, .fade-head .serif-em {{
+        font-family: {key_face}; font-style: italic; font-weight: 600; font-size: {KEY_SCALE}em; letter-spacing: 0; white-space: nowrap;
+        color: var(--hi-dark); text-shadow: 0 2px 6px rgba(0, 0, 0, 0.90), 0 0 0.32em color-mix(in srgb, var(--hi-dark) 42%, transparent), 0 4px {round(short * 0.028)}px rgba(0, 0, 0, 0.76);
+      }}
+      .surface-light .cap.bare[data-motion="editorial"] .cap-stress-accent, .surface-light .frame-head .serif-em, .surface-light .fade-head .serif-em {{
+        color: var(--accent); text-shadow: 0 2px {round(short * 0.016)}px color-mix(in srgb, var(--paper) 75%, transparent);
+      }}
+      .cap .ruled {{ position: relative; }}
+      .cap .ruled::after {{
+        content: ""; position: absolute; left: 5%; right: 5%; bottom: -0.12em; height: {max(2, round(2 * short / 1080))}px;
+        background: var(--hi-dark); opacity: 0.85; transform: scaleX(var(--rule, 0));
+      }}
+      .surface-light .cap .ruled::after, .surface-light .end-rule {{ background: var(--accent); }}
+      .end-rule {{ display: block; width: {round(150 * short / 1080)}px; height: {max(2, round(2 * short / 1080))}px; background: var(--hi-dark); opacity: 0.85; transform: scaleX(0); }}
+      .frame-stack .end-rule {{ margin: -{round(short * 0.025)}px 0; }}
+      .fade-stack .end-rule {{ margin: -{round(short * 0.023)}px 0; }}
+      /* Minimal overlay & subject-aware end frame (`minimal_overlay | minimal_subject_aware`) */
+      .end-frame {{ position: absolute; inset: 0; z-index: 7; }}
+      .frame-shade {{ position: absolute; left: 0; right: 0; top: 0; height: 55%; opacity: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0)); }}
+      .surface-light .frame-shade {{ background: linear-gradient(180deg, color-mix(in srgb, var(--paper) 52%, transparent), transparent); }}
+      .end-frame.anchor-bottom .frame-shade {{ top: auto; bottom: 0; height: {max(52, round((end_safe_bot_px / max(1, h)) * 100 + 34))}%; background: linear-gradient(0deg, rgba(0, 0, 0, 0.68), rgba(0, 0, 0, 0)); }}
+      .surface-light .end-frame.anchor-bottom .frame-shade {{ background: linear-gradient(0deg, color-mix(in srgb, var(--paper) 54%, transparent), transparent); }}
+      .end-frame.anchor-split_top_bottom .frame-shade {{ height: 100%; background: linear-gradient(180deg, rgba(0,0,0,0.52) 0%, transparent 32%, transparent 60%, rgba(0,0,0,0.62) 100%); }}
+      .surface-light .end-frame.anchor-split_top_bottom .frame-shade {{ background: linear-gradient(180deg, color-mix(in srgb, var(--paper) 78%, transparent) 0%, transparent 32%, transparent 60%, color-mix(in srgb, var(--paper) 82%, transparent) 100%); }}
+      .frame-stack {{ position: absolute; left: 8%; right: 8%; top: {end_safe_top_px}px; display: flex; flex-direction: column; align-items: center; gap: {round(short * 0.05)}px; text-align: center; }}
+      .end-frame.anchor-bottom .frame-stack {{ top: auto; bottom: {end_safe_bot_px}px; }}
+      .end-frame.anchor-center .frame-stack {{ top: 50%; transform: translateY(-50%); }}
+      .frame-stack.split-top {{ top: {end_safe_top_px}px; bottom: auto; }}
+      .frame-stack.split-bottom {{ top: auto; bottom: {end_safe_bot_px}px; gap: {round(short * 0.028)}px; }}
+      .frame-stack .end-logo {{ height: {round(short * 0.14)}px; max-width: {logo_max_w_pct:.1f}%; align-self: center; filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.45)); }}
+      .surface-light .frame-stack .end-logo, .surface-light .fade-stack .end-logo, .surface-light .depth-stack .end-logo {{ filter: none; }}
+      .frame-head {{ font-family: {bare_font}; font-style: {bare_style}; font-weight: 600; font-size: {max(min_px, round(short * 0.059))}px; line-height: 1.2; text-wrap: balance; color: {ink if light_surface else "#fff"}; }}
+      .frame-url {{ font-weight: 500; letter-spacing: 0.26em; font-size: {max(min_px, round(short * 0.028))}px; color: {ink if light_surface else "#fff"}; }}
+      .frame-head, .frame-url {{ opacity: 0; }}
+      /* Fade / Kinetic Poster Close (`fade_black | kinetic_poster_close`): rich tinted slate or warm paper + accent glow */
+      .end-fade {{ position: absolute; inset: 0; z-index: 7; display: flex; align-items: center; justify-content: center; }}
+      .fade-backdrop {{
+        position: absolute; inset: 0; opacity: 0;
+        background:
+          radial-gradient(64% 64% at 50% 42%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 72%),
+          {fade_bg};
+      }}
+      .fade-stack {{ position: relative; z-index: 1; max-width: 84%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: {round(short * 0.046)}px; text-align: center; }}
+      .fade-stack .end-logo {{ height: {round(short * 0.135)}px; max-width: {logo_max_w_pct:.1f}%; align-self: center; filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.45)); }}
+      .fade-head {{ font-family: {bare_font}; font-style: {bare_style}; font-weight: 600; font-size: {max(min_px, round(short * 0.059))}px; line-height: 1.2; text-wrap: balance; color: {ink if light_surface else "#fff"}; opacity: 0; }}
+      .end-fade.kinetic-poster .fade-head {{
+        font-family: "Oswald", "Plus Jakarta Sans", "Inter", sans-serif; font-style: normal; font-weight: 700;
+        font-size: {max(min_px, round(short * 0.084))}px; line-height: 1.06; letter-spacing: -0.012em; text-transform: uppercase;
+        text-wrap: balance; max-width: 18ch;
+      }}
+      .fade-url {{ font-weight: 500; letter-spacing: 0.26em; font-size: {max(min_px, round(short * 0.028))}px; color: {"rgba(17, 24, 39, 0.84)" if light_surface else "rgba(255, 255, 255, 0.88)"}; opacity: 0; }}
+      /* Depth Reveal Close (`depth_reveal_close`): soft backdrop dim + giant subtle watermark + centered word-by-word reveal */
+      .end-depth {{ position: absolute; inset: 0; z-index: 7; display: flex; align-items: center; justify-content: center; overflow: hidden; }}
+      .depth-shade {{
+        position: absolute; inset: 0; opacity: 0;
+        background: {"color-mix(in srgb, var(--paper) 68%, transparent)" if light_surface else "rgba(12, 15, 22, 0.62)"};
+        backdrop-filter: blur(8px);
+      }}
+      .depth-wm {{
+        position: absolute; z-index: 0; font-family: "Oswald", "Inter", sans-serif; font-weight: 800;
+        font-size: {round(short * 0.28)}px; letter-spacing: 0.06em; color: var(--accent); opacity: 0; white-space: nowrap;
+      }}
+      .depth-stack {{ position: relative; z-index: 1; max-width: 82%; display: flex; flex-direction: column; align-items: center; gap: {round(short * 0.042)}px; text-align: center; }}
+      .depth-stack .end-logo {{ height: {round(short * 0.13)}px; max-width: {logo_max_w_pct:.1f}%; align-self: center; filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.45)); }}
+      /* Clean Action Pill (`clean_action_pill`): presenter stays alive; sleek frosted CTA pill rises in lower third */
+      .end-pill {{ position: absolute; left: 6.5%; right: 6.5%; bottom: {end_safe_bot_px}px; z-index: 7; display: flex; justify-content: center; pointer-events: none; }}
+      .action-pill {{
+        display: inline-flex; align-items: center; gap: {round(short * 0.028)}px; max-width: 92%;
+        padding: {round(short * 0.022)}px {round(short * 0.040)}px; border-radius: 999px; opacity: 0;
+        background: {"color-mix(in srgb, var(--paper) 92%, #ffffff)" if light_surface else "rgba(15, 18, 26, 0.88)"};
+        border: 1.5px solid color-mix(in srgb, var(--accent) 55%, rgba(255, 255, 255, 0.18));
+        box-shadow: 0 20px 52px rgba(0, 0, 0, 0.45);
+      }}
+      .action-pill .end-logo {{ height: {round(short * 0.056)}px; max-width: 34%; opacity: 1; align-self: center; }}
+      .pill-copy {{ display: flex; flex-direction: column; gap: 2px; text-align: left; }}
+      .pill-cta {{ font-size: {max(min_px, round(short * 0.032))}px; font-weight: 800; color: {ink if light_surface else "#f8fafc"}; line-height: 1.15; }}
+      .pill-url {{ font-size: {max(20, round(short * 0.022))}px; font-weight: 700; color: var(--accent); letter-spacing: 0.06em; }}{grade_css}
+    </style>
+  </head>
+  <body>
+    <div id="composition" class="{comp_class}" data-composition-id="film" data-start="0" data-duration="{duration:.4f}" data-fps="{fps}" data-width="{w}" data-height="{h}">
+{chr(10).join(visuals_html)}
+    <div class="veil"></div>{grade_html}
+{avatar_html if use_full_presenter else ""}
+{chr(10).join(beats_html)}
+{matte_html}
+{avatar_html if use_avatar_right else ""}
+    <div id="oc-captions" class="oc-captions">
+{chr(10).join(caps_html)}
+    </div>
+{end_html}
+    </div>
+    <script id="timeline-data" type="application/json">{data_json}</script>
+    <script>
+      function build() {{
+        const tl = OpenClipsTimeline.timeline({{ paused: true }});
+        tl.to({{}}, {{ duration: {duration:.4f} }}, 0);
+        document.querySelectorAll(".vis").forEach((el) => {{
+          const t0 = parseFloat(el.dataset.t0 || "0");
+          const t1 = parseFloat(el.dataset.t1 || "{duration:.4f}");
+          const d = Math.max(0.1, t1 - t0);
+          const visOp = parseFloat(el.dataset.opacity || "1");
+          const visKind = el.dataset.kind || "video";
+          const visCam = el.dataset.camera || "";
+          if (el.classList.contains("vis-card")) {{
+            tl.set(el, {{ opacity: visOp }}, t0);
+          }} else {{
+            tl.set(el, {{ opacity: visOp, scale: 1.0 }}, t0);
+            const wantsDrift = (visKind === "still" && visCam !== "static") || visCam === "push" || visCam === "ken_burns";
+            if (wantsDrift) {{
+              tl.fromTo(el, {{ scale: 1.0 }}, {{ scale: {1.02 if use_avatar_right else 1.04}, duration: d, ease: "none", immediateRender: false }}, t0);
+            }}
+          }}
+          if (t1 < {duration:.4f} - 0.05) tl.set(el, {{ opacity: 0 }}, t1);
+        }});
+        // Optional foreground subject matte compositor for `behind-head` text depth sandwich
+        const fgCanvas = document.getElementById("fg-matte-canvas");
+        const presVid = document.getElementById("presenter-video");
+        const matteVid = document.getElementById("presenter-matte");
+        if (fgCanvas && presVid && matteVid) {{
+          const ctx = fgCanvas.getContext("2d");
+          const buf = document.createElement("canvas");
+          buf.width = fgCanvas.width; buf.height = fgCanvas.height;
+          const bctx = buf.getContext("2d");
+          const drawCover = (c, vid, cw, ch) => {{
+            const vw = vid.videoWidth || cw, vh = vid.videoHeight || ch;
+            const scale = Math.max(cw / vw, ch / vh);
+            const dw = vw * scale, dh = vh * scale;
+            const dx = (cw - dw) * 0.5, dy = (ch - dh) * 0.22;   // matches CSS object-position: 50% 22%
+            c.drawImage(vid, dx, dy, dw, dh);
+          }};
+          const renderMatte = () => {{
+            if (presVid.readyState < 2 || matteVid.readyState < 2) return;
+            const cw = fgCanvas.width, ch = fgCanvas.height;
+            ctx.clearRect(0, 0, cw, ch);
+            drawCover(ctx, presVid, cw, ch);
+            bctx.clearRect(0, 0, cw, ch);
+            drawCover(bctx, matteVid, cw, ch);
+            const fg = ctx.getImageData(0, 0, cw, ch);
+            const mk = bctx.getImageData(0, 0, cw, ch);
+            for (let i = 0; i < fg.data.length; i += 4) fg.data[i + 3] = mk.data[i];
+            ctx.putImageData(fg, 0, 0);
+          }};
+          tl.eventCallback("onUpdate", renderMatte);
+          presVid.addEventListener("seeked", renderMatte);
+          matteVid.addEventListener("seeked", renderMatte);
+        }}
+        // The presenter leaves the card where the plan says: `full` fills the frame, `off` hides the card.
+        const card = document.getElementById("avatar-card");
+        const caps = document.querySelectorAll("#oc-captions .cap");
+        if (card) {{
+          const inCard = {{ top: "9.5%", bottom: "9.5%", right: "5.5%", width: "31%", borderRadius: {round(short * 0.026)}, borderWidth: 2, opacity: 1, scale: 1 }};
+          const looks = {{
+            card: inCard,
+            full: {{ top: "0%", bottom: "0%", right: "0%", width: "100%", borderRadius: 0, borderWidth: 0, opacity: 1, scale: 1 }},
+            off: {{ ...inCard, opacity: 0, scale: 0.96 }},
+          }};
+          if ("{start_look}" !== "card") OpenClipsTimeline.set(card, looks["{start_look}"]);   // moves come only with the card on the page
+          {json.dumps(card_moves)}.forEach((m) => {{
+            tl.fromTo(card, looks[m.from], {{ ...looks[m.to], duration: m.s, ease: "power3.inOut", immediateRender: false }}, m.at);
+          }});
+          {json.dumps(framing)}.forEach((span) => {{
+            if (caps.length) {{
+              tl.set(caps, {{ right: "6.5%", textAlign: "center" }}, span.start);
+              tl.set(caps, {{ right: "40%", textAlign: "left" }}, span.end);
+            }}
+          }});
+        }}
+        const sheet = document.getElementById("end-card");
+        if (sheet) {{
+          const at = parseFloat(sheet.dataset.t0);
+          OpenClipsTimeline.set(sheet, {{ yPercent: 100, opacity: 0 }});
+          tl.set(sheet, {{ opacity: 1 }}, at);
+          tl.fromTo(sheet, {{ yPercent: 100 }}, {{ yPercent: 0, duration: parseFloat(sheet.dataset.push), ease: "power3.out", immediateRender: false }}, at);
+          tl.fromTo(sheet.querySelectorAll(".end-logo, .end-head, .mg-list li, .end-row"), {{ opacity: 0, y: 26 }},
+            {{ opacity: 1, y: 0, duration: 0.45, stagger: 0.09, ease: "expo.out", immediateRender: false }}, at + 0.25);
+        }}
+        const k = {short / 1080:.4f};
+        const blur = (px) => `blur(${{(px * k).toFixed(1)}}px)`;
+        function words(root) {{   // each word in its own span, so it can move alone
+          const out = [];
+          const walk = (node) => Array.from(node.childNodes).forEach((n) => {{
+            if (n.nodeType === 1) return walk(n);
+            if (n.nodeType !== 3) return;
+            const parts = document.createDocumentFragment();
+            n.textContent.split(/(\\s+)/).forEach((part) => {{
+              if (!part.trim()) return part && parts.append(part);
+              const w = document.createElement("span");
+              w.className = "w";
+              w.textContent = part;
+              parts.append(w);
+              out.push(w);
+            }});
+            n.replaceWith(parts);
+          }});
+          walk(root);
+          return out;
+        }}
+        function rise(ws, at, stagger, dur, lift, soft, wordStarts) {{   // words rise into place (and focus) one by one or on exact Scribe timestamps
+          OpenClipsTimeline.set(ws, {{ opacity: 0, y: lift * k, filter: blur(soft) }});
+          if (Array.isArray(wordStarts) && wordStarts.length === ws.length) {{
+            ws.forEach((wEl, i) => {{
+              const wt = Math.max(at, parseFloat(wordStarts[i]));
+              tl.fromTo(wEl, {{ opacity: 0, y: lift * k, filter: blur(soft) }},
+                {{ opacity: 1, y: 0, filter: blur(0), duration: dur, ease: "power3.out", immediateRender: false }}, wt);
+            }});
+            return;
+          }}
+          tl.fromTo(ws, {{ opacity: 0, y: lift * k, filter: blur(soft) }},
+            {{ opacity: 1, y: 0, filter: blur(0), duration: dur, stagger: stagger, ease: "power3.out", immediateRender: false }}, at);
+        }}
+        function track(el, at) {{   // the line closes in as from 0.028 em wider tracking: each word (or chip) moves in x
+          const mid = (r) => r.left + r.width / 2, c = mid(el.getBoundingClientRect());   // (a tween of letter-spacing reflows
+          Array.from(el.children).map((u) => [u, (mid(u.getBoundingClientRect()) - c) * 0.05])   // the text: lint refuses it)
+            .forEach(([u, dx]) => tl.fromTo(u, {{ x: dx }}, {{ x: 0, duration: 1.0, ease: "power3.out" }}, at));
+        }}
+        function endWords(root, at, t1, kinetic, opts) {{   // the end frame's word-by-word choreography (scales to duration)
+          const cfg = opts || {{}};
+          const avail = Math.max(0.8, (t1 || (at + 3.6)) - at);
+          const ts = Math.min(1.0, Math.max(0.42, avail / 3.6));
+          const logoDur = cfg.logoDur != null ? cfg.logoDur : 1.0;
+          const ruleDelay = cfg.ruleDelay != null ? cfg.ruleDelay : 0.45;
+          const headDelay = cfg.headDelay != null ? cfg.headDelay : (kinetic ? 0.36 : 0.72);
+          const urlDelay = cfg.urlDelay != null ? cfg.urlDelay : (kinetic ? 1.35 : 1.55);
+          const eTl = OpenClipsTimeline.timeline();
+          const logo = root.querySelector(".end-logo"), rule = root.querySelector(".end-rule");
+          const head = root.querySelector(".frame-head, .fade-head"), url = root.querySelector(".frame-url, .fade-url");
+          if (logo) eTl.fromTo(logo, {{ opacity: 0, y: 22 * k, scale: 0.96, filter: blur(10) }},
+            {{ opacity: 1, y: 0, scale: 1, filter: blur(0), duration: logoDur, ease: "power3.out" }}, 0);
+          if (rule) eTl.fromTo(rule, {{ scaleX: 0 }}, {{ scaleX: 1, duration: 0.72, ease: "power3.out" }}, ruleDelay);
+          if (head) {{
+            const hAt = headDelay;
+            eTl.set(head, {{ opacity: 1 }}, hAt);
+            if (kinetic) {{
+              eTl.fromTo(words(head), {{ opacity: 0, y: 22 * k, scale: 0.97, filter: blur(8) }},
+                {{ opacity: 1, y: 0, scale: 1, filter: blur(0), duration: 0.72, stagger: 0.13, ease: "power3.out" }}, hAt);
+            }} else {{
+              eTl.fromTo(words(head), {{ opacity: 0, y: 24 * k, filter: blur(14) }},
+                {{ opacity: 1, y: 0, filter: blur(0), duration: 0.78, stagger: 0.12, ease: "power3.out" }}, hAt);
+              track(head, at + hAt * ts);
+            }}
+            tl.fromTo(head, {{ scale: 1 }}, {{ scale: 1.015, duration: Math.max(0.1, t1 - (at + hAt * ts)), ease: "sine.inOut" }}, at + hAt * ts);
+          }}
+          if (url) eTl.fromTo(url, {{ opacity: 0, y: 10 * k, filter: blur(6) }},
+            {{ opacity: 1, y: 0, filter: blur(0), duration: 1.0, ease: "power3.out" }}, urlDelay);
+          if (ts < 1.0) eTl.timeScale(1.0 / ts);
+          tl.add(eTl, at);
+        }}
+        const frame = document.getElementById("end-frame");
+        if (frame) {{
+          const at = parseFloat(frame.dataset.t0);
+          tl.fromTo(frame.querySelector(".frame-shade"), {{ opacity: 0 }}, {{ opacity: 1, duration: {2 * FADE_S}, ease: "power2.inOut", immediateRender: false }}, at);
+          endWords(frame, at + 0.25, {duration:.4f}, false);
+        }}
+        const fadeEnd = document.getElementById("end-fade");
+        if (fadeEnd) {{
+          const at = parseFloat(fadeEnd.dataset.t0);
+          const fs = parseFloat(fadeEnd.dataset.fade || "{FADE_S}");
+          const hasLogo = !!fadeEnd.querySelector(".end-logo");
+          const logoDur = Math.max(0.45, Math.min(0.85, fs));
+          tl.fromTo(fadeEnd.querySelector(".fade-backdrop"), {{ opacity: 0 }}, {{ opacity: 1, duration: fs, ease: "power2.inOut", immediateRender: false }}, at);
+          endWords(fadeEnd, at, parseFloat(fadeEnd.dataset.t1), fadeEnd.dataset.mode === "kinetic_poster_close", {{
+            logoDur: logoDur,
+            ruleDelay: 0.35,
+            headDelay: hasLogo ? 0.45 : 0.0,
+            urlDelay: hasLogo ? 1.15 : 0.85,
+          }});
+        }}
+        const depthEnd = document.getElementById("end-depth");
+        if (depthEnd) {{
+          const at = parseFloat(depthEnd.dataset.t0);
+          const t1 = parseFloat(depthEnd.dataset.t1);
+          tl.fromTo(depthEnd.querySelector(".depth-shade"), {{ opacity: 0 }}, {{ opacity: 1, duration: 0.55, ease: "power2.inOut", immediateRender: false }}, at);
+          const wm = depthEnd.querySelector(".depth-wm");
+          if (wm) tl.fromTo(wm, {{ opacity: 0, scale: 1.08 }}, {{ opacity: 0.10, scale: 1.0, duration: 1.1, ease: "power3.out", immediateRender: false }}, at + 0.15);
+          endWords(depthEnd, at + 0.25, t1, false);
+        }}
+        const pillEnd = document.getElementById("end-pill");
+        if (pillEnd) {{
+          const at = parseFloat(pillEnd.dataset.t0);
+          const pill = pillEnd.querySelector(".action-pill");
+          if (pill) tl.fromTo(pill, {{ opacity: 0, y: 32 * k, scale: 0.94 }},
+            {{ opacity: 1, y: 0, scale: 1, duration: 0.52, ease: "back.out(1.6)", immediateRender: false }}, at);
+        }}
+        document.querySelectorAll(".beat").forEach((el) => {{
+          const t0 = parseFloat(el.dataset.t0 || "0");
+          const t1 = parseFloat(el.dataset.t1 || "{duration:.4f}");
+          const durIn = Math.min(0.45, Math.max(0.14, (t1 - t0) * 0.22));
+          if (el.dataset.widget === "stacked-hook-box") {{
+            if (t0 <= 0.01) {{
+              OpenClipsTimeline.set(el, {{ opacity: 1, y: 0 }});
+            }} else {{
+              OpenClipsTimeline.set(el, {{ opacity: 0, y: 0 }});
+              tl.set(el, {{ opacity: 1 }}, t0);
+            }}
+            if (t1 < {duration:.4f} - 0.05) {{
+              tl.set(el, {{ opacity: 0 }}, t1);
+            }}
+            return;
+          }}
+          if (el.classList.contains("d-floating")) {{
+            tl.fromTo(el, {{ opacity: 0, y: 18 * k, scale: 0.88 }}, {{ opacity: 1, y: 0, scale: 1, duration: 0.36, ease: "back.out(2.0)", immediateRender: false }}, t0);
+          }} else if (el.classList.contains("pos-behind-subject")) {{
+            tl.fromTo(el, {{ opacity: 0, scale: 0.90 }}, {{ opacity: 1, scale: 1.0, duration: 0.42, ease: "expo.out", immediateRender: false }}, t0);
+          }} else {{
+            tl.fromTo(el, {{ opacity: 0, y: 24 }}, {{ opacity: 1, y: 0, duration: durIn, ease: "expo.out", immediateRender: false }}, t0);
+          }}
+          const tiles = el.querySelectorAll(".icon-tile, .ui-row");
+          if (tiles.length) {{
+            OpenClipsTimeline.set(tiles, {{ opacity: 0, y: 28, scale: 0.94 }});
+            tl.fromTo(
+              tiles,
+              {{ opacity: 0, y: 28, scale: 0.94 }},
+              {{ opacity: 1, y: 0, scale: 1.0, duration: 0.45, stagger: 0.11, ease: "expo.out", immediateRender: false }},
+              t0 + 0.08
+            );
+          }}
+          // Video widget choreography (`kit/video/widgets/`): always `OpenClipsTimeline.set` before `tl.fromTo`
+          const rbRows = el.querySelectorAll(".w-rb-row");
+          if (rbRows.length) {{
+            rbRows.forEach((row) => {{
+              const at = parseFloat(row.dataset.revealAt || String(t0 + 0.08));
+              OpenClipsTimeline.set(row, {{ opacity: 0, y: 22 * k, scale: 0.96 }});
+              tl.fromTo(row, {{ opacity: 0, y: 22 * k, scale: 0.96 }},
+                {{ opacity: 1, y: 0, scale: 1.0, duration: 0.34, ease: "power3.out", immediateRender: false }}, at);
+            }});
+          }}
+          const dcsCards = Array.from(el.querySelectorAll(".w-dcs-card"));
+          if (dcsCards.length) {{
+            dcsCards.forEach((card, cIdx) => {{
+              const at = parseFloat(card.dataset.revealAt || String(t0 + 0.08 + cIdx * 0.22));
+              OpenClipsTimeline.set(card, {{ opacity: 0, y: 34 * k, scale: 0.94 }});
+              tl.fromTo(card, {{ opacity: 0, y: 34 * k, scale: 0.94 }},
+                {{ opacity: 1, y: 0, scale: 1.0, duration: 0.38, ease: "power3.out", immediateRender: false }}, at);
+              if (cIdx > 0) {{
+                const prev = dcsCards[cIdx - 1];
+                tl.to(prev, {{ scale: 0.96, opacity: 0.84, duration: 0.3, ease: "power2.out", immediateRender: false }}, at);
+              }}
+            }});
+          }}
+          const erTiles = el.querySelectorAll(".w-er-tile");
+          if (erTiles.length) {{
+            erTiles.forEach((tile) => {{
+              const at = parseFloat(tile.dataset.revealAt || String(t0 + 0.1));
+              const ph = tile.querySelector(".w-er-placeholder");
+              const sym = tile.querySelector(".w-er-symbol");
+              if (sym) {{
+                OpenClipsTimeline.set(sym, {{ opacity: 0, scale: 0.55 }});
+                tl.fromTo(sym, {{ opacity: 0, scale: 0.55 }},
+                  {{ opacity: 1, scale: 1.0, duration: 0.32, ease: "back.out(2.0)", immediateRender: false }}, at);
+              }}
+              if (ph) {{
+                OpenClipsTimeline.set(ph, {{ opacity: 0.35, scale: 1 }});
+                tl.fromTo(ph, {{ opacity: 0.35, scale: 1 }},
+                  {{ opacity: 0, scale: 0.7, duration: 0.2, ease: "power2.in", immediateRender: false }}, at);
+              }}
+            }});
+          }}
+          if (t1 < {duration:.4f} - 0.05) {{
+            tl.fromTo(el, {{ opacity: 1, y: 0 }}, {{ opacity: 0, y: -14, duration: 0.22, ease: "power2.in", immediateRender: false }}, Math.max(t0 + durIn, t1 - 0.22));
+          }}
+        }});
+        function layoutJoinedBox(capEl) {{
+          const bg = capEl.querySelector(".jb-bg"), fg = capEl.querySelector(".jb-fg");
+          if (!bg || !fg) return;
+          bg.innerHTML = "";
+          const range = document.createRange();
+          range.selectNodeContents(fg);
+          const rects = Array.from(range.getClientRects()).filter((r) => r.width > 1 && r.height > 1);
+          if (!rects.length) return;
+          const host = capEl.getBoundingClientRect();
+          const padX = Math.max(10, Math.round(parseFloat(getComputedStyle(capEl).fontSize || "48") * 0.28));
+          const padY = Math.max(4, Math.round(parseFloat(getComputedStyle(capEl).fontSize || "48") * 0.10));
+          // Merge rects sharing the same visual line
+          const lines = [];
+          rects.forEach((r) => {{
+            const prev = lines[lines.length - 1];
+            if (prev && Math.abs(prev.top - r.top) < r.height * 0.45) {{
+              prev.left = Math.min(prev.left, r.left);
+              prev.right = Math.max(prev.right, r.right);
+              prev.top = Math.min(prev.top, r.top);
+              prev.bottom = Math.max(prev.bottom, r.bottom);
+            }} else {{
+              lines.push({{ left: r.left, right: r.right, top: r.top, bottom: r.bottom }});
+            }}
+          }});
+          lines.forEach((ln, i) => {{
+            const box = document.createElement("span");
+            box.className = "jb-rect";
+            box.style.left = (ln.left - host.left - padX) + "px";
+            box.style.top = (ln.top - host.top - padY) + "px";
+            box.style.width = (ln.right - ln.left + padX * 2) + "px";
+            box.style.height = (ln.bottom - ln.top + padY * 2) + "px";
+            bg.appendChild(box);
+            if (i > 0) {{
+              const prev = lines[i - 1];
+              const overlapL = Math.max(prev.left, ln.left) - host.left;
+              const overlapR = Math.min(prev.right, ln.right) - host.left;
+              if (overlapR > overlapL) {{
+                const bridge = document.createElement("span");
+                bridge.className = "jb-bridge";
+                bridge.style.left = overlapL + "px";
+                bridge.style.top = (prev.bottom - host.top - padY) + "px";
+                bridge.style.width = (overlapR - overlapL) + "px";
+                bridge.style.height = Math.max(4, (ln.top - prev.bottom) + padY * 2) + "px";
+                bg.appendChild(bridge);
+              }}
+            }}
+          }});
+        }}
+        const CAP_REGION_TRACK = {cap_region_json};
+        document.querySelectorAll(".cap").forEach((el) => {{
+          if (el.dataset.stress === "joined-box") {{
+            layoutJoinedBox(el);
+          }}
+          const t0 = parseFloat(el.dataset.t0 || "0");
+          const t1 = parseFloat(el.dataset.t1 || "{duration:.4f}");
+          const f = Math.min({FADE_S}, (t1 - t0) / 3);
+          const bare = el.classList.contains("bare");
+          const line = el.querySelector(".jb-fg") || el.firstElementChild;
+          const wStarts = el.dataset.wordStarts ? JSON.parse(el.dataset.wordStarts) : null;
+          const wordAt = (ws, idx, stagger) => (Array.isArray(wStarts) && wStarts.length === ws.length && idx >= 0 && idx < wStarts.length)
+            ? Math.max(t0, parseFloat(wStarts[idx])) : (t0 + Math.max(0, idx) * stagger);
+          if (el.dataset.motion === "editorial") {{   // rise into focus word by word (Scribe-synced when timestamps present)
+            const ws = words(line), out = Math.min(0.42, (t1 - t0) / 4), [stagger, dur] = {list(WORD_TIMES["editorial"])};
+            OpenClipsTimeline.set(el, {{ opacity: 0, y: 0, filter: blur(0) }});
+            tl.set(el, {{ opacity: 1, y: 0, filter: blur(0) }}, t0);
+            if (bare) {{   // the soft shade fades in and out on its own
+              OpenClipsTimeline.set(el, {{ "--shade": 0 }});
+              tl.fromTo(el, {{ "--shade": 0 }}, {{ "--shade": 1, duration: f, ease: "power2.inOut", immediateRender: false }}, t0);
+              tl.fromTo(el, {{ "--shade": 1 }}, {{ "--shade": 0, duration: f, ease: "power2.inOut", immediateRender: false }}, t1 - f);
+            }}
+            rise(ws, t0, stagger, dur, 26, 16, wStarts);
+            line.querySelectorAll(".cap-stress-chip").forEach((s) => {{   // a chip comes in with its word
+              const idx = ws.indexOf(s.querySelector(".w"));
+              OpenClipsTimeline.set(s, {{ opacity: 0, scale: 0.85 }});
+              tl.fromTo(s, {{ opacity: 0, scale: 0.85 }}, {{ opacity: 1, scale: 1, duration: dur, ease: "power3.out", immediateRender: false }}, wordAt(ws, idx, stagger));
+            }});
+            track(line, t0);
+            tl.fromTo(line, {{ scale: 1, y: 0 }}, {{ scale: 1.015, y: -4 * k, duration: t1 - t0, ease: "sine.inOut", immediateRender: false }}, t0);
+            const keys = bare ? line.querySelectorAll(".cap-stress-accent") : [];
+            if (keys.length) {{   // the hairline draws out under the last keyword as it lands
+              const key = keys[keys.length - 1], kw = key.querySelectorAll(".w");
+              key.classList.add("ruled");
+              const lastIdx = ws.indexOf(kw[kw.length - 1]);
+              OpenClipsTimeline.set(key, {{ "--rule": 0 }});
+              tl.fromTo(key, {{ "--rule": 0 }}, {{ "--rule": 1, duration: 0.75, ease: "power3.out", immediateRender: false }}, wordAt(ws, lastIdx, stagger) + dur - 0.15);
+            }}
+            tl.fromTo(el, {{ opacity: 1, y: 0, filter: blur(0) }}, {{ opacity: 0, y: -12 * k, filter: blur(6), duration: out, ease: "power2.in", immediateRender: false }}, t1 - out);
+            return;
+          }}
+          if (el.dataset.motion === "kinetic") {{   // snap up word by word on Scribe voice cadence; stressed words pop crisply
+            const ws = words(line), [stagger, dur] = {list(WORD_TIMES["kinetic"])};
+            const snapDur = Math.min(dur, 0.14);
+            const boxed = !/bare|outline/.test(el.className);
+            OpenClipsTimeline.set(el, {{ opacity: 0 }});
+            tl.set(el, {{ opacity: 1 }}, t0);
+            if (boxed) {{
+              // show full phrase in boxed captions immediately so the box never opens half-empty;
+              // highlight each spoken word cleanly on its Scribe timestamp and pop stressed spans.
+              tl.fromTo(line, {{ scale: 0.94 }}, {{ scale: 1, duration: 0.14, ease: "power3.out", immediateRender: false }}, t0);
+              OpenClipsTimeline.set(ws, {{ opacity: 0.56 }});
+              ws.forEach((wEl, i) => {{
+                tl.fromTo(wEl, {{ opacity: 0.56 }}, {{ opacity: 1, duration: snapDur, ease: "power2.out", immediateRender: false }}, wordAt(ws, i, stagger));
+              }});
+            }} else {{
+              rise(ws, t0, stagger, snapDur, 16, 0, wStarts);
+            }}
+            line.querySelectorAll(".cap-stress-chip").forEach((s) => {{
+              const idx = ws.indexOf(s.querySelector(".w"));
+              OpenClipsTimeline.set(s, {{ opacity: boxed ? 0.72 : 0, scale: 0.84 }});
+              tl.fromTo(s, {{ opacity: boxed ? 0.72 : 0, scale: 0.84 }}, {{ opacity: 1, scale: 1, duration: 0.16, ease: "back.out(2.2)", immediateRender: false }}, wordAt(ws, idx, stagger));
+            }});
+            line.querySelectorAll(".cap-stress-accent").forEach((s) => {{
+              const idx = ws.indexOf(s.querySelector(".w"));
+              OpenClipsTimeline.set(s, {{ scale: 0.84 }});
+              tl.fromTo(s, {{ scale: 0.84 }}, {{ scale: 1, duration: 0.16, ease: "back.out(2.2)", immediateRender: false }}, wordAt(ws, idx, stagger));
+            }});
+            tl.set(el, {{ opacity: 0 }}, t1);
+            return;
+          }}
+          if (bare) {{   // calm: words with no box fade in and out
+            OpenClipsTimeline.set(el, {{ opacity: 0 }});
+            tl.fromTo(el, {{ opacity: 0 }}, {{ opacity: 1, duration: f, ease: "power2.inOut", immediateRender: false }}, t0);
+            tl.fromTo(el, {{ opacity: 1 }}, {{ opacity: 0, duration: f, ease: "power2.inOut", immediateRender: false }}, t1 - f);
+            return;
+          }}
+          tl.set(el, {{ opacity: 1 }}, t0);
+          tl.set(el, {{ opacity: 0 }}, t1);
+        }});
+        if (CAP_REGION_TRACK && Array.isArray(CAP_REGION_TRACK.regions) && CAP_REGION_TRACK.regions.length) {{
+          const rFps = Math.max(1, parseFloat(CAP_REGION_TRACK.fps || "{fps}"));
+          const rAnchor = CAP_REGION_TRACK.anchor || "below";
+          const allCaps = Array.from(document.querySelectorAll(".cap"));
+          let prevKey = null;
+          CAP_REGION_TRACK.regions.forEach((box, fIdx) => {{
+            const t = fIdx / rFps;
+            const key = box ? box.join(",") : "null";
+            if (key === prevKey) return;
+            prevKey = key;
+            if (!box) {{
+              tl.set(allCaps, {{ visibility: "hidden" }}, t);
+            }} else {{
+              const cx = Math.max(0.18, Math.min(0.82, box[0] + box[2] / 2)) * {w};
+              const yNorm = rAnchor === "above" ? Math.max(0.14, box[1] - 0.08) : Math.min(0.78, box[1] + box[3] + 0.04);
+              const cy = Math.round(yNorm * {h});
+              tl.set(allCaps, {{ visibility: "visible", left: Math.round(cx) + "px", right: "auto", top: cy + "px", bottom: "auto", xPercent: -50 }}, t);
+            }}
+          }});
+        }}
+        window.__timelines = window.__timelines || {{}};
+        window.__timelines["film"] = tl;
+      }}
+      const pics = Array.from(document.images).map((i) => i.decode().catch(() => {{}}));
+      Promise.all([...pics, document.fonts.ready]).then(build);
+    </script>
+  </body>
+</html>
+"""
+
+
+def _stage_hyperframes_comp(timeline: dict, work_dir: Path) -> Path:
+    """Write a self-contained offline HyperFrames composition folder (HTML + kit fonts + vendor JS)."""
+    work = Path(work_dir).resolve()
+    comp_dir = work / "comp"
+    comp_dir.mkdir(parents=True, exist_ok=True)
+    stale_scenes = comp_dir / "scenes"
+    if stale_scenes.is_dir():
+        shutil.rmtree(stale_scenes, ignore_errors=True)
+
+    active_fonts = kit_fonts_dir()
+    if active_fonts.is_dir():
+        fonts_out = comp_dir / "fonts"
+        if fonts_out.is_dir():
+            shutil.rmtree(fonts_out, ignore_errors=True)
+        fonts_out.mkdir(parents=True, exist_ok=True)
+        needed_files = {r["file"] for r in _needed_kit_fonts(timeline)}
+        for font_file in sorted(active_fonts.iterdir()):
+            if font_file.suffix.lower() in (".ttf", ".otf") and (not needed_files or font_file.name in needed_files):
+                shutil.copy2(font_file, fonts_out / font_file.name)
+    active_vendor = kit_vendor_dir()
+    if active_vendor.is_dir():
+        vendor_out = comp_dir / "vendor"
+        vendor_out.mkdir(parents=True, exist_ok=True)
+        for js_file in sorted(active_vendor.iterdir()):
+            if js_file.is_file():
+                shutil.copy2(js_file, vendor_out / js_file.name)
+
+    page_html = str(timeline["html"]) if timeline.get("html") else _build_hyperframes_html(timeline, comp_dir=comp_dir)
+    (comp_dir / "index.html").write_text(page_html, encoding="utf-8")
+    return comp_dir
+
+
+def snapshot_timeline(
+    timeline: dict,
+    work_dir: Path,
+    out_dir: Path,
+    *,
+    at: list[float] | None = None,
+    range_s: tuple[float, float] | None = None,
+    frames: int | None = None,
+    zoom: str | None = None,
+    zoom_scale: float | None = None,
+    against: Path | None = None,
+    review: bool = False,
+) -> dict:
+    """Build an offline HyperFrames composition and capture fast inspection stills / review sheets."""
+    comp_dir = _stage_hyperframes_comp(timeline, work_dir)
+    try:
+        res = renderer.video_snapshots(
+            comp_dir,
+            Path(out_dir).resolve(),
+            at=at,
+            range_s=range_s,
+            frames=frames,
+            zoom=zoom,
+            zoom_scale=zoom_scale,
+            against=against,
+            review=review,
+        )
+    except renderer.Failed as exc:
+        raise EngineError(str(exc), exc.fix) from None
+    return {
+        "engine": res["engine"],
+        "version": res["version"],
+        "comp_dir": str(comp_dir),
+        "files": [str(p) for p in res["files"]],
+    }
+
+
+snapshot_hyperframes = snapshot_timeline
+
+
+def render_hyperframes(
+    timeline: dict,
+    work_dir: Path,
+    out_mp4: Path,
+    *,
+    range_s: tuple[float, float] | None = None,
+    quality: str | None = None,
+) -> dict:
+    """Render an HTML composition through `adapters/renderer.py` (clean env, kit fonts) and mux audio."""
+    work = Path(work_dir).resolve()
+    out = Path(out_mp4).resolve()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    comp_dir = _stage_hyperframes_comp(timeline, work)
+
+    _, _, fps = _canvas_dims(timeline)
+    silent_mp4 = work / "picture.mp4"
+
+    lint_proc = renderer.run(["lint"], cwd=comp_dir, timeout=RENDER_S)
+    if lint_proc.returncode != 0:
+        lint_log = comp_dir / "lint.txt"
+        lint_log.write_text(lint_proc.stdout + lint_proc.stderr, encoding="utf-8")
+        raise EngineError(
+            f"{HYPERFRAMES_ENGINE} lint failed: {renderer.report(lint_proc)}",
+            f"Fix the HyperFrames HTML composition and retry; the whole lint log is in {lint_log}.",
+        )
+
+    extra_flags: list[str] = []
+    if range_s is not None:
+        extra_flags += ["--start", f"{float(range_s[0]):g}", "--end", f"{float(range_s[1]):g}"]
+    if quality in ("draft", "looks", "delivery"):
+        extra_flags += ["--quality", str(quality)]
+
+    render_proc = renderer.run(
+        ["render", ".", "-o", str(silent_mp4), "--fps", str(fps), "--no-browser-gpu", *extra_flags],
+        cwd=comp_dir,
+        timeout=RENDER_S,
+    )
+    if render_proc.returncode != 0:
+        # Detached background workers and constrained sandboxes can fail parallel GPU/fast-capture
+        # rendering; retry once in single-worker software-safe mode before giving up.
+        retry_proc = renderer.run(
+            [
+                "render", ".", "-o", str(silent_mp4), "--fps", str(fps),
+                "--no-browser-gpu", "--low-memory-mode", "--experimental-fast-capture=false",
+                *extra_flags,
+            ],
+            cwd=comp_dir,
+            timeout=RENDER_S,
+        )
+        if retry_proc.returncode == 0:
+            render_proc = retry_proc
+        else:
+            render_log = comp_dir / "render.log"
+            render_log.write_text(
+                f"=== attempt 1 (rc={render_proc.returncode}) ===\n"
+                f"{render_proc.stdout}\n{render_proc.stderr}\n\n"
+                f"=== attempt 2 software-safe (rc={retry_proc.returncode}) ===\n"
+                f"{retry_proc.stdout}\n{retry_proc.stderr}\n",
+                encoding="utf-8",
+            )
+            detail = renderer.report(retry_proc) or renderer.report(render_proc)
+            raise EngineError(
+                f"{HYPERFRAMES_ENGINE} render failed: {detail}",
+                f"Verify `{renderer.INSTALL}` and retry; full render output is saved in {render_log}.",
+            )
+
+    _encode_final(silent_mp4, _resolve_audio_path(timeline), out, timeline, range_s=range_s)
+    return {
+        "engine": "hyperframes",
+        "version": HYPERFRAMES_VERSION,
+        "file": str(out),
+        "comp_dir": str(comp_dir),
+        "bytes": out.stat().st_size if out.is_file() else 0,
+    }
+
+
+def _scenes_as_clips(timeline: dict, work_dir: Path) -> dict:
+    """The timeline that EffectCraft composes: each scene beat drawn by HyperFrames to a silent
+    clip of the beat's length (`scene_clips`), and the scene beats taken out. A scene still on as
+    the end sheet rises is drawn on until the sheet covers the frame, so the sheet never rises over
+    an empty frame."""
+    scenes = _scene_beats(timeline)
+    if not scenes:
+        return timeline
+    w, h, fps = _canvas_dims(timeline)
+    ec = _timeline_end_card(timeline) or {}
+    ec_mode = _resolve_end_frame_mode(ec)
+    rises = float(ec.get("t0", ec.get("start", 0.0))) if ec_mode in ("sheet", "fade_black", "kinetic_poster_close") else None
+    hold_s = float(ec.get("push", ec.get("push_s", 0.55))) if ec_mode == "sheet" else float(ec.get("fade_s", FADE_S))
+    clips = []
+    for beat in scenes:
+        t0 = float(beat.get("t0", beat.get("start", 0.0)))
+        t1 = float(beat.get("t1", beat.get("end", t0 + 2.0)))
+        if rises is not None and t1 >= rises - 0.05:
+            t1 = rises + hold_s
+        length = round(t1 - t0, 4)
+        one = {"canvas": {**(timeline.get("canvas") or {}), "width": w, "height": h, "fps": fps},
+               "colours": timeline.get("palette") or timeline.get("colours") or timeline.get("colors") or {},
+               "language": timeline.get("language"), "_media_root": timeline.get("_media_root"), "duration_s": length,
+               "tracks": {"beats": [{**{k: v for k, v in beat.items() if k not in ("t0", "t1")}, "start": 0.0, "end": length}],
+                          "visuals": [], "captions": [], "audio": {}, "end_card": {"enabled": False}}}
+        clip = Path(work_dir).resolve() / "scenes" / f"scene-{beat['id']}.mp4"
+        render_hyperframes(one, clip.parent / str(beat["id"]), clip)
+        clips.append({"id": f"scene-{beat['id']}", "source": str(clip), "start": t0, "end": round(t0 + length, 4)})
+    return {**_without_scenes(timeline), "scene_clips": clips}
+
+
+def render_timeline(
+    timeline: dict,
+    work_dir: Path,
+    out_mp4: Path,
+    *,
+    requested_engine: str = "auto",
+    range_s: tuple[float, float] | None = None,
+    quality: str | None = None,
+) -> dict:
+    """Orchestrate engine selection, video rendering, and audio muxing for a v2 timeline.
+    Supports native partial range previews (`range_s=(s0, s1)`) and quality presets (`draft|looks|delivery`)."""
+    effective_engine = requested_engine
+    if (range_s is not None or quality is not None) and requested_engine == "auto":
+        effective_engine = "hyperframes"
+    choice = choose_engine(timeline, requested=effective_engine)
+    out = Path(out_mp4).resolve()
+    if choice["engine"] == "effectcraft":
+        if range_s is not None:
+            full_tmp = Path(work_dir).resolve() / "full-before-slice.mp4"
+            rendered = render_effectcraft(_scenes_as_clips(timeline, Path(work_dir)), work_dir, full_tmp)
+            span_s = max(0.05, float(range_s[1]) - float(range_s[0]))
+            out.parent.mkdir(parents=True, exist_ok=True)
+            _run_ffmpeg([
+                "-y", "-v", "error", "-ss", f"{max(0.0, float(range_s[0])):.4f}",
+                "-t", f"{span_s:.4f}", "-i", str(full_tmp),
+                "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-pix_fmt", "yuv420p",
+                "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out),
+            ])
+            rendered = {**rendered, "file": str(out), "bytes": out.stat().st_size if out.is_file() else 0}
+        else:
+            rendered = render_effectcraft(_scenes_as_clips(timeline, Path(work_dir)), work_dir, out)
+    else:
+        rendered = render_hyperframes(timeline, work_dir, out, range_s=range_s, quality=quality)
+
+    width, height, fps_int = _canvas_dims(timeline)
+    fps = float(fps_int)
+    duration_s = (float(range_s[1]) - float(range_s[0])) if range_s is not None else _timeline_duration(timeline)
+    size_bytes = rendered["bytes"]
+
+    if out.is_file() and size_bytes > 0:
+        try:
+            probed = probe_video(out)
+            if probed["width"] > 0:
+                width = probed["width"]
+            if probed["height"] > 0:
+                height = probed["height"]
+            if probed["fps"] > 0:
+                fps = probed["fps"]
+            if probed["duration_s"] > 0:
+                duration_s = probed["duration_s"]
+            size_bytes = probed["bytes"]
+        except (RuntimeError, OSError, ValueError):
+            pass
+
+    return {
+        "engine": choice["engine"],
+        "version": rendered["version"],
+        "reason": choice["reason"],
+        "fallback": choice["fallback"],
+        "file": str(out),
+        "bytes": size_bytes,
+        "duration_s": round(duration_s, 3),
+        "width": width,
+        "height": height,
+        "fps": round(fps, 3),
+    }
+
+
+def concat_videos(
+    part_paths: list[Path],
+    out_mp4: Path,
+    *,
+    work_dir: Path | None = None,
+    target_lufs: float | None = None,
+) -> dict:
+    """Join ordered rendered chapter MP4 parts seamlessly via FFmpeg concat demuxer.
+
+    Uses lossless video stream copy (`-c copy`) by default; when `target_lufs` is specified,
+    keeps video stream copy while applying an episode-wide audio loudness pass so chapter joins
+    keep uniform volume (`-14 LUFS` standard).
+    """
+    parts = [Path(p).resolve() for p in (part_paths or ())]
+    if not parts:
+        raise EngineError("No video parts provided to concatenate.", "Render at least one chapter part first.")
+    missing = [str(p) for p in parts if not p.is_file()]
+    if missing:
+        raise EngineError(f"Missing video part(s) for concatenation: {', '.join(missing)}", "Rebuild missing chapter parts.")
+
+    out = Path(out_mp4).resolve()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    scratch = Path(work_dir).resolve() if work_dir is not None else out.parent
+    scratch.mkdir(parents=True, exist_ok=True)
+
+    list_file = scratch / "concat_parts.txt"
+    lines = []
+    for p in parts:
+        escaped = str(p).replace("'", "'\\''")
+        lines.append(f"file '{escaped}'")
+    list_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    cmd = ["-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(list_file)]
+    if target_lufs is not None:
+        raw_concat_wav = scratch / "concat-audio-raw.wav"
+        norm_concat_wav = scratch / "concat-audio-norm.wav"
+        _run_ffmpeg(
+            ["-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(list_file),
+             "-vn", "-ac", "2", "-ar", str(audio_adapter.SR), "-c:a", "pcm_s16le", str(raw_concat_wav)],
+            timeout=RENDER_S,
+        )
+        audio_adapter.loudnorm(raw_concat_wav, norm_concat_wav, target=float(target_lufs))
+        audio_adapter._converge_loudness(norm_concat_wav, target_lufs=float(target_lufs))
+        cmd = [
+            "-y", "-v", "error",
+            "-f", "concat", "-safe", "0", "-i", str(list_file),
+            "-i", str(norm_concat_wav),
+            "-map", "0:v:0", "-map", "1:a:0",
+            "-c:v", "copy",
+            "-c:a", "aac", "-b:a", "256k", "-ar", str(audio_adapter.SR),
+            "-shortest",
+        ]
+    else:
+        cmd += ["-c", "copy"]
+    cmd += ["-movflags", "+faststart", str(out)]
+
+    try:
+        _run_ffmpeg(cmd)
+    except RuntimeError as exc:
+        raise EngineError(f"FFmpeg concat failed: {exc}", "Check chapter MP4 codecs/parameters and retry.") from None
+
+    width, height, fps, duration_s = 0, 0, 0.0, 0.0
+    size_bytes = out.stat().st_size if out.is_file() else 0
+    if out.is_file() and size_bytes > 0:
+        try:
+            probed = probe_video(out)
+            width = probed["width"]
+            height = probed["height"]
+            fps = probed["fps"]
+            duration_s = probed["duration_s"]
+            size_bytes = probed["bytes"]
+        except (RuntimeError, OSError, ValueError):
+            pass
+
+    return {
+        "file": str(out),
+        "parts": len(parts),
+        "bytes": size_bytes,
+        "width": width,
+        "height": height,
+        "fps": round(fps, 3),
+        "duration_s": round(duration_s, 3),
+    }
+
+
+def join_takes(takes: list[tuple[Path, float, float]], out_mp4: Path, out_wav: Path) -> dict:
+    """Cut each take to its `[start, end]` seconds, widened to whole frames of the first take's rate,
+    and join the cuts in order: one silent picture (H.264, the first take's size and frame rate) and
+    one 48 kHz mono voice track. Each cut gives the picture and the voice the same whole number of
+    frames, so the two stay together however many takes are joined. `cuts` are the seconds cut."""
+    if not takes:
+        raise EngineError("No takes to join.", "Name the presenter's parts in `edit.presenter.parts`.")
+    first = probe_video(Path(takes[0][0]))
+    w, h, fps = first["width"], first["height"], first["fps"] or 30.0
+    args: list[str] = ["-y", "-v", "error"]
+    chain, cuts = [], []
+    for i, (path, start, end) in enumerate(takes):
+        a, b = math.floor(start * fps + 1e-6), math.ceil(end * fps - 1e-6)
+        cuts.append((a / fps, b / fps))
+        args += ["-i", str(path)]
+        chain.append(f"[{i}:v:0]fps={fps},scale={w}:{h},setsar=1,trim=start_frame={a}:end_frame={b},setpts=PTS-STARTPTS[v{i}];"
+                     f"[{i}:a:0]atrim=start={a / fps:.6f}:end={b / fps:.6f},asetpts=PTS-STARTPTS,apad=whole_dur={(b - a) / fps:.6f},"
+                     f"atrim=end={(b - a) / fps:.6f},aresample={audio_adapter.SR},aformat=channel_layouts=mono[a{i}]")
+    joined = "".join(f"[v{i}][a{i}]" for i in range(len(takes))) + f"concat=n={len(takes)}:v=1:a=1[v][a]"
+    Path(out_mp4).parent.mkdir(parents=True, exist_ok=True)
+    try:
+        _run_ffmpeg([*args, "-filter_complex", ";".join([*chain, joined]),
+                     "-map", "[v]", "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "15", "-pix_fmt", "yuv420p",
+                     "-movflags", "+faststart", str(out_mp4),
+                     "-map", "[a]", "-vn", "-c:a", "pcm_s16le", str(out_wav)])
+    except RuntimeError as exc:
+        raise EngineError(f"Joining the presenter's takes failed: {exc}", "Check that every take is a clip with sound.") from None
+    return {"file": str(out_mp4), "voice": str(out_wav), "cuts": cuts, "duration_s": round(sum(b - a for a, b in cuts), 3)}
+
+
+def mux_audio(video_mp4: Path, audio_path: Path, out_mp4: Path) -> dict:
+    """Mux a mastered audio track onto a rendered MP4 via lossless video stream copy + AAC 256k."""
+    src_video = Path(video_mp4).resolve()
+    src_audio = Path(audio_path).resolve()
+    out = Path(out_mp4).resolve()
+    if not src_video.is_file():
+        raise EngineError(f"Missing video file for audio mux: {src_video}", "Render the video track first.")
+    if not src_audio.is_file():
+        raise EngineError(f"Missing audio file for mux: {src_audio}", "Build the audio mixdown first.")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        _run_ffmpeg([
+            "-y", "-v", "error", "-i", str(src_video), "-i", str(src_audio),
+            "-map", "0:v:0", "-map", "1:a:0",
+            "-c:v", "copy",
+            "-c:a", "aac", "-b:a", "256k", "-ar", str(audio_adapter.SR),
+            "-shortest", "-movflags", "+faststart", str(out),
+        ])
+    except RuntimeError as exc:
+        raise EngineError(f"FFmpeg audio mux failed: {exc}", "Check the video and WAV streams and retry.") from None
+
+    width, height, fps, duration_s = 0, 0, 0.0, 0.0
+    size_bytes = out.stat().st_size if out.is_file() else 0
+    if out.is_file() and size_bytes > 0:
+        try:
+            probed = probe_video(out)
+            width = probed["width"]
+            height = probed["height"]
+            fps = probed["fps"]
+            duration_s = probed["duration_s"]
+            size_bytes = probed["bytes"]
+        except (RuntimeError, OSError, ValueError):
+            pass
+
+    return {
+        "file": str(out),
+        "bytes": size_bytes,
+        "width": width,
+        "height": height,
+        "fps": round(fps, 3),
+        "duration_s": round(duration_s, 3),
+    }
+
+
+def probe_video(path: Path) -> dict:
+    """Probe a video file via `ffprobe` -> `{width, height, fps, duration_s, has_audio, codec, bytes}`."""
+    target = Path(path)
+    proc = _run_ffprobe([
+        "-v", "error", "-print_format", "json", "-show_format", "-show_streams", str(target),
+    ])
+    info = json.loads(proc.stdout or "{}")
+    streams = info.get("streams") or []
+    fmt = info.get("format") or {}
+    video = next((s for s in streams if s.get("codec_type") == "video"), {})
+    audio = next((s for s in streams if s.get("codec_type") == "audio"), {})
+
+    num_s, _, den_s = str(video.get("avg_frame_rate") or "0/1").partition("/")
+    den = float(den_s or 1.0)
+    fps = round(float(num_s or 0.0) / den, 3) if den else 0.0
+    size_bytes = target.stat().st_size if target.is_file() else int(fmt.get("size") or 0)
+
+    return {
+        "width": int(video.get("width") or 0),
+        "height": int(video.get("height") or 0),
+        "fps": fps,
+        "duration_s": round(float(fmt.get("duration") or 0.0), 3),
+        "has_audio": bool(audio),
+        "codec": str(video.get("codec_name") or ""),
+        "bytes": size_bytes,
+    }
+
+
+SCENE_CUT_MIN = 20.0        # the least mean grey change (of 255) from one frame to the next that can be a cut
+SCENE_CUT_RATIO = 3.0       # how many times the median change of the frames around it a cut's change is
+SCENE_CUT_AROUND_S = 0.5    # how far on each side of a frame those frames reach
+CUT_MERGE_S = 0.35          # cuts closer than this are one cut
+DIM_LUMA = 45.0             # the mean grey (of 255) under which a frame is near-dark
+DIM_MIN_S = 0.5             # the shortest near-dark span that a person is asked to look at
+_SCAN_PX = (72, 128)        # the small copy of each frame that the scan compares
+
+
+def scan_frames(
+    frames,
+    fps: float,
+    *,
+    black_spans: list[dict] | None = None,
+    dim_luma: float = DIM_LUMA,
+) -> dict:
+    """The cuts and near-dark spans of a film, read from its frames in order (colour or grey arrays).
+
+    A cut is a frame whose mean grey change from the frame before is at least `SCENE_CUT_MIN` and
+    `SCENE_CUT_RATIO` times the median change of the frames within `SCENE_CUT_AROUND_S` of it: a
+    hard cut is a lone spike, while a pan, a fade or words that rise change the frames around them
+    too. Cuts closer than `CUT_MERGE_S` are one cut, at the first. A near-dark span is a run of at
+    least `DIM_MIN_S` of frames whose mean grey is under `dim_luma` (default `DIM_LUMA`); a frame
+    inside `black_spans` (the black frames that `measure_video` finds) ends a span, since the black
+    row speaks for it.
+    Returns `{"cuts": [s, ...], "dim_spans": [{start_s, end_s, duration_s, mean_luma}, ...]}`."""
+    rate = float(fps) if fps and fps > 0 else 30.0
+    luma_floor = float(dim_luma)
+    black = [(float(b["start"]), float(b["start"]) + float(b["duration_s"])) for b in black_spans or ()]
+    lumas: list[float] = []
+    changes: list[float] = []
+    prev = None
+    for frame in frames:
+        small = cv2.resize(frame, _SCAN_PX, interpolation=cv2.INTER_LINEAR)
+        grey = (small if small.ndim == 2 else cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)).astype(np.float32)
+        lumas.append(float(grey.mean()))
+        changes.append(float(np.abs(grey - prev).mean()) if prev is not None else 0.0)
+        prev = grey
+
+    half = max(2, round(rate * SCENE_CUT_AROUND_S))
+    cuts: list[float] = []
+    for i in range(1, len(changes)):
+        around = changes[max(1, i - half):i] + changes[i + 1:i + 1 + half]
+        spike = changes[i] >= SCENE_CUT_MIN and changes[i] >= SCENE_CUT_RATIO * float(np.median(around or [0.0]))
+        if spike and (not cuts or i / rate - cuts[-1] >= CUT_MERGE_S):
+            cuts.append(round(i / rate, 3))
+
+    dim: list[dict] = []
+    start = None
+    for i, luma in enumerate([*lumas, 255.0]):   # a bright frame after the last one ends an open span
+        t = i / rate
+        dark = luma < luma_floor and not any(a <= t < b for a, b in black)
+        if dark and start is None:
+            start = i
+        elif not dark and start is not None:
+            if (i - start) / rate >= DIM_MIN_S:
+                dim.append({"start_s": round(start / rate, 3), "end_s": round(t, 3), "duration_s": round((i - start) / rate, 3),
+                            "mean_luma": round(float(np.mean(lumas[start:i])), 1)})
+            start = None
+    return {"cuts": cuts, "dim_spans": dim}
+
+
+def scan_video(path: Path, *, black_spans: list[dict] | None = None, dim_luma: float = DIM_LUMA) -> dict:
+    """`scan_frames` over every frame of a video file, decoded in this process by OpenCV. A file
+    that OpenCV cannot open has no cuts and no near-dark spans."""
+    cap = cv2.VideoCapture(str(path))
+    try:
+        if not cap.isOpened():
+            return {"cuts": [], "dim_spans": []}
+
+        def frames():
+            ok, frame = cap.read()
+            while ok and frame is not None:
+                yield frame
+                ok, frame = cap.read()
+
+        return scan_frames(frames(), cap.get(cv2.CAP_PROP_FPS), black_spans=black_spans, dim_luma=dim_luma)
+    finally:
+        cap.release()
+
+
+def _parse_black_spans(stderr: str, total_s: float) -> list[dict]:
+    starts = [float(s) for s in re.findall(r"black_start:\s*([0-9.]+)", stderr)]
+    lengths = [float(d) for d in re.findall(r"black_duration:\s*([0-9.]+)", stderr)]
+    lengths += [max(0.0, total_s - s) for s in starts[len(lengths):]]
+    return [{"start": round(s, 3), "duration_s": round(d, 3)} for s, d in zip(starts, lengths)]
+
+
+def measure_video(path: Path, *, black_threshold: float = 0.98, dim_luma: float = DIM_LUMA) -> dict:
+    """Measure a rendered video's geometry, bytes, black frames, cuts, near-dark spans
+    (`scan_video`), and integrated loudness."""
+    target = Path(path)
+    info = probe_video(target)
+    black_proc = _run_ffmpeg([
+        "-hide_banner", "-nostats", "-i", str(target), "-an",
+        "-vf", f"blackdetect=d=0.1:pic_th={black_threshold}", "-f", "null", "-",
+    ])
+    black_spans = _parse_black_spans(black_proc.stderr or "", info["duration_s"])
+    loud = audio_adapter.measure_loudness(target) if info["has_audio"] else None
+    scanned = scan_video(target, black_spans=black_spans, dim_luma=dim_luma)
+
+    return {
+        **info,
+        "black_spans": black_spans,
+        "has_black_frames": bool(black_spans),
+        "scene_cuts": scanned["cuts"],
+        "dim_spans": scanned["dim_spans"],
+        "integrated_lufs": loud["integrated_lufs"] if loud else None,
+        "true_peak_db": loud["true_peak_db"] if loud else None,
+        "lra": loud["lra"] if loud else None,
+        "ok": info["width"] > 0 and info["height"] > 0 and info["duration_s"] > 0 and not black_spans,
+    }
+
+
+def cut_review_strips(
+    video_path: Path,
+    cut_times: list[float],
+    out_dir: Path,
+    *,
+    offsets: tuple[float, ...] = (-0.15, -0.04, 0.0, 0.04, 0.15),
+) -> list[Path]:
+    """Extract frames around every cut timestamp and tile them into horizontal PNG contact strips.
+
+    Single stills miss 1–2 frame defects across cuts, whereas horizontal frame strips expose them immediately.
+    """
+    if not cut_times or not offsets:
+        return []
+    src = Path(video_path)
+    dst_dir = Path(out_dir)
+    dst_dir.mkdir(parents=True, exist_ok=True)
+    # clear stale strips from earlier builds so a person never reviews mixed frames
+    for stale in dst_dir.glob("strip-*.png"):
+        stale.unlink(missing_ok=True)
+
+    cap = cv2.VideoCapture(str(src))
+    if not cap.isOpened():
+        cap.release()
+        raise RuntimeError(f"Cannot open video for cut review strips: {src}")
+
+    strips: list[Path] = []
+    try:
+        fps = float(cap.get(cv2.CAP_PROP_FPS) or 30.0)
+        total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+        w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH) or 0)
+        h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT) or 0)
+        if w <= 0 or h <= 0:
+            raise RuntimeError(f"Video has invalid dimensions ({w}x{h}): {src}")
+
+        tile_w = min(w, 270)
+        tile_h = max(1, round(h * tile_w / w))
+        gap = 2
+        divider = np.full((tile_h, gap, 3), 240, dtype=np.uint8)
+
+        for idx, cut_t in enumerate(cut_times):
+            tiles: list[np.ndarray] = []
+            for off in offsets:
+                sample_t = max(0.0, float(cut_t) + float(off))
+                frame_idx = int(round(sample_t * fps))
+                if total_frames > 0:
+                    frame_idx = max(0, min(total_frames - 1, frame_idx))
+                cap.set(cv2.CAP_PROP_POS_FRAMES, frame_idx)
+                ok, frame = cap.read()
+                if not ok or frame is None:
+                    frame = np.zeros((h, w, 3), dtype=np.uint8)
+                tile = cv2.resize(frame, (tile_w, tile_h), interpolation=cv2.INTER_AREA)
+                if abs(off) < 1e-6:
+                    cv2.rectangle(tile, (0, 0), (tile_w - 1, tile_h - 1), (0, 210, 255), 3)
+                label = f"{off:+.2f}s"
+                cv2.rectangle(tile, (4, 4), (min(tile_w - 4, 108), 28), (12, 12, 16), -1)
+                cv2.putText(tile, label, (8, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1, cv2.LINE_AA)
+                tiles.append(tile)
+
+            spaced: list[np.ndarray] = []
+            for pos, tile in enumerate(tiles):
+                if pos > 0:
+                    spaced.append(divider)
+                spaced.append(tile)
+            strip_img = np.hstack(spaced)
+            out_path = dst_dir / f"strip-{idx:02d}-at-{float(cut_t):.2f}s.png"
+            if not cv2.imwrite(str(out_path), strip_img):
+                raise RuntimeError(f"Failed to write review strip: {out_path}")
+            strips.append(out_path)
+    finally:
+        cap.release()
+    return strips
+
+
+_ASCII_TRANS = str.maketrans({
+    "č": "c", "ć": "c", "š": "s", "ž": "z", "đ": "dj",
+    "Č": "C", "Ć": "C", "Š": "S", "Ž": "Z", "Đ": "Dj",
+    "€": "EUR", "—": "-", "–": "-", "…": "...", "„": '"', "“": '"', "”": '"', "’": "'",
+})
+
+
+def _ascii_label(text: str, max_chars: int = 44) -> str:
+    """Fold Unicode text cleanly to printable ASCII for OpenCV footer strips."""
+    raw = str(text or "").translate(_ASCII_TRANS)
+    # Transliterate common Serbian/Russian Cyrillic letters when present
+    cyr = {
+        "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "ђ": "dj", "е": "e", "ж": "z", "з": "z",
+        "и": "i", "ј": "j", "к": "k", "л": "l", "љ": "lj", "м": "m", "н": "n", "њ": "nj", "о": "o",
+        "п": "p", "р": "r", "с": "s", "т": "t", "ћ": "c", "у": "u", "ф": "f", "х": "h", "ц": "c",
+        "ч": "c", "џ": "dz", "ш": "s", "ы": "y", "э": "e", "ю": "yu", "я": "ya", "й": "j",
+    }
+    out_chars: list[str] = []
+    for ch in raw:
+        lo = ch.lower()
+        if lo in cyr:
+            rep = cyr[lo]
+            out_chars.append(rep.capitalize() if ch.isupper() else rep)
+        elif 32 <= ord(ch) < 127:
+            out_chars.append(ch)
+        else:
+            out_chars.append(" ")
+    cleaned = re.sub(r"\s+", " ", "".join(out_chars)).strip()
+    if len(cleaned) > max_chars:
+        return cleaned[: max(1, max_chars - 3)].rstrip() + "..."
+    return cleaned
+
+
+def _snippet_at(words: list[dict] | None, t: float, *, window_s: float = 0.6) -> str:
+    """Return spoken words around timestamp `t` for a grid cell footer."""
+    if not words:
+        return ""
+    picked: list[str] = []
+    for w in words:
+        if not isinstance(w, dict):
+            continue
+        tok = str(w.get("word") or w.get("text") or "").strip()
+        if not tok:
+            continue
+        s = float(w.get("start", w.get("t0", 0.0)))
+        e = float(w.get("end", w.get("t1", s)))
+        if e >= t - window_s and s <= t + window_s:
+            picked.append(tok)
+    return " ".join(picked)
+
+
+def _find_phrase_window(words: list[dict], phrase: str) -> tuple[float, float] | None:
+    """Locate the first contiguous match of `phrase` in a word list (case/diacritic-insensitive)."""
+    needle = [_ascii_label(tok, 64).lower().strip(".,!?;:\"'()") for tok in phrase.split() if tok.strip()]
+    needle = [n for n in needle if n]
+    if not needle or not words:
+        return None
+    norm_words: list[tuple[str, float, float]] = []
+    for w in words:
+        if not isinstance(w, dict):
+            continue
+        tok = _ascii_label(str(w.get("word") or w.get("text") or ""), 64).lower().strip(".,!?;:\"'()")
+        s = float(w.get("start", w.get("t0", 0.0)))
+        e = float(w.get("end", w.get("t1", s)))
+        if tok:
+            norm_words.append((tok, s, e))
+    n = len(needle)
+    for idx in range(len(norm_words) - n + 1):
+        if all(norm_words[idx + j][0] == needle[j] for j in range(n)):
+            return (norm_words[idx][1], norm_words[idx + n - 1][2])
+    return None
+
+
+def build_transcript_grid(
+    video_path: Path,
+    out_dir: Path,
+    *,
+    words: list[dict] | None = None,
+    start_s: float = 0.0,
+    end_s: float | None = None,
+    every_s: float | None = None,
+    every_frame: bool = False,
+    around_phrase: str | None = None,
+    padding_s: float = 1.0,
+    cols: int = 4,
+    rows: int = 3,
+    cell_w: int = 480,
+) -> dict:
+    """Extract evenly spaced or per-frame contact-sheet grids with timestamp + spoken transcript
+    in a dark footer strip strictly BELOW each frame cell (never drawn over the picture)."""
+    src = Path(video_path)
+    dst_dir = Path(out_dir)
+    dst_dir.mkdir(parents=True, exist_ok=True)
+    for stale in dst_dir.glob("grid-*.png"):
+        stale.unlink(missing_ok=True)
+
+    cap = cv2.VideoCapture(str(src))
+    if not cap.isOpened():
+        cap.release()
+        raise RuntimeError(f"Cannot open video for transcript grid: {src}")
+
+    try:
+        fps = float(cap.get(cv2.CAP_PROP_FPS) or 30.0)
+        if fps <= 0:
+            fps = 30.0
+        total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+        w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH) or 0)
+        h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT) or 0)
+        if w <= 0 or h <= 0:
+            raise RuntimeError(f"Video has invalid dimensions ({w}x{h}): {src}")
+        dur_s = (total_frames / fps) if total_frames > 0 else 0.0
+
+        s0 = max(0.0, float(start_s))
+        s1 = float(end_s) if end_s is not None else dur_s
+        if around_phrase and words:
+            found = _find_phrase_window(words, around_phrase)
+            if found is not None:
+                s0 = max(0.0, found[0] - float(padding_s))
+                s1 = min(dur_s if dur_s > 0 else found[1] + float(padding_s), found[1] + float(padding_s))
+        if dur_s > 0:
+            s1 = min(dur_s, max(s0, s1))
+        cols = max(1, int(cols))
+        rows = max(1, int(rows))
+        per_sheet = cols * rows
+        tile_w = max(120, int(cell_w))
+        tile_h = max(80, round(h * tile_w / w))
+        footer_h = 44
+
+        timestamps: list[float] = []
+        if every_frame:
+            f0 = max(0, int(round(s0 * fps)))
+            f1 = max(f0, int(round(s1 * fps)))
+            if total_frames > 0:
+                f1 = min(total_frames - 1, f1)
+            max_samples = 240
+            span_frames = max(1, f1 - f0 + 1)
+            step_f = max(1, (span_frames + max_samples - 1) // max_samples)
+            timestamps = [round(fi / fps, 4) for fi in range(f0, f1 + 1, step_f)]
+        elif every_s is not None and float(every_s) > 0:
+            step = float(every_s)
+            t = s0
+            while t <= s1 + 1e-6 and len(timestamps) < 240:
+                timestamps.append(round(t, 4))
+                t += step
+        else:
+            count = per_sheet
+            if count == 1 or s1 <= s0:
+                timestamps = [round(s0, 4)]
+            else:
+                timestamps = [round(s0 + (s1 - s0) * i / (count - 1), 4) for i in range(count)]
+
+        if not timestamps:
+            timestamps = [round(s0, 4)]
+
+        cells: list[np.ndarray] = []
+        for t in timestamps:
+            frame_idx = int(round(t * fps))
+            if total_frames > 0:
+                frame_idx = max(0, min(total_frames - 1, frame_idx))
+            cap.set(cv2.CAP_PROP_POS_FRAMES, frame_idx)
+            ok, frame = cap.read()
+            if not ok or frame is None:
+                frame = np.zeros((h, w, 3), dtype=np.uint8)
+            resized = cv2.resize(frame, (tile_w, tile_h), interpolation=cv2.INTER_AREA)
+            # Footer bar strictly BELOW the frame (frame pixels stay 100% untouched)
+            footer = np.full((footer_h, tile_w, 3), (24, 18, 16), dtype=np.uint8)
+            ts_text = f"{t:05.2f}s"
+            snippet = _ascii_label(_snippet_at(words, t), max_chars=max(16, (tile_w - 92) // 8))
+            cv2.putText(footer, ts_text, (8, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.52, (90, 215, 255), 1, cv2.LINE_AA)
+            if snippet:
+                cv2.putText(footer, snippet, (78, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.46, (240, 242, 245), 1, cv2.LINE_AA)
+            cell = np.vstack([resized, footer])
+            cells.append(cell)
+
+        gap = 4
+        cell_h_total = tile_h + footer_h
+        blank_cell = np.full((cell_h_total, tile_w, 3), (12, 12, 16), dtype=np.uint8)
+        sheet_paths: list[Path] = []
+        for sheet_idx in range(0, len(cells), per_sheet):
+            chunk = cells[sheet_idx : sheet_idx + per_sheet]
+            while len(chunk) < per_sheet:
+                chunk.append(blank_cell)
+            grid_rows: list[np.ndarray] = []
+            for r in range(rows):
+                row_cells = chunk[r * cols : (r + 1) * cols]
+                row_parts: list[np.ndarray] = []
+                for c_idx, cell in enumerate(row_cells):
+                    if c_idx > 0:
+                        row_parts.append(np.full((cell_h_total, gap, 3), (38, 38, 44), dtype=np.uint8))
+                    row_parts.append(cell)
+                row_img = np.hstack(row_parts)
+                if r > 0:
+                    grid_rows.append(np.full((gap, row_img.shape[1], 3), (38, 38, 44), dtype=np.uint8))
+                grid_rows.append(row_img)
+            sheet_img = np.vstack(grid_rows)
+            out_path = dst_dir / f"grid-{sheet_idx // per_sheet:02d}.png"
+            if not cv2.imwrite(str(out_path), sheet_img):
+                raise RuntimeError(f"Failed to write transcript grid: {out_path}")
+            sheet_paths.append(out_path)
+    finally:
+        cap.release()
+
+    return {
+        "files": [str(p) for p in sheet_paths],
+        "timestamps": timestamps,
+        "start_s": round(s0, 3),
+        "end_s": round(s1, 3),
+        "frame_size": [tile_w, tile_h],
+        "cell_size": [tile_w, tile_h + footer_h],
+        "footer_h": footer_h,
+    }
+
+
+def _atempo_chain(speed: float) -> str:
+    """Build a valid FFmpeg `atempo` filter chain for any positive playback speed (0.25..4.0)."""
+    sp = max(0.25, min(4.0, float(speed)))
+    parts: list[str] = []
+    while sp > 2.0:
+        parts.append("atempo=2.0")
+        sp /= 2.0
+    while sp < 0.5:
+        parts.append("atempo=0.5")
+        sp /= 0.5
+    parts.append(f"atempo={sp:.4f}")
+    return ",".join(parts)
+
+
+def prepare_visual_clip(
+    src_path: str | Path,
+    dst_path: str | Path,
+    *,
+    width: int,
+    height: int,
+    fps: int = 30,
+    in_s: float = 0.0,
+    out_s: float | None = None,
+    speed: float = 1.0,
+    hold_s: float = 0.0,
+    drop_last_frame: bool = False,
+    sharpen: bool | float = False,
+    mute_audio: bool = False,
+) -> dict:
+    """Preprocess one visual clip via FFmpeg: trim (`in_s`/`out_s`), optional boundary-frame dedup
+    (`drop_last_frame`), playback speed retiming (`speed`), Lanczos upscale + optional `unsharp`
+    sharpening, target fps normalization, and optional final-frame clone hold (`hold_s`)."""
+    src = Path(src_path)
+    dst = Path(dst_path)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+
+    info = probe_video(src)
+    src_dur = float(info.get("duration_s") or 0.0)
+    src_fps = float(info.get("fps") or fps or 30.0)
+    has_audio = bool(info.get("has_audio")) and not mute_audio
+
+    trim_start = max(0.0, float(in_s or 0.0))
+    trim_end = float(out_s) if out_s is not None else src_dur
+    if src_dur > 0.0:
+        trim_end = min(src_dur, trim_end)
+    if drop_last_frame and src_fps > 0.0:
+        trim_end = max(trim_start + 0.05, trim_end - (1.0 / src_fps))
+
+    sp = max(0.25, min(4.0, float(speed or 1.0)))
+    hold = max(0.0, min(10.0, float(hold_s or 0.0)))
+    tgt_fps = max(1, int(round(float(fps or 30))))
+
+    vf_parts: list[str] = []
+    if trim_end > trim_start + 1e-4:
+        vf_parts.append(f"trim=start={trim_start:.4f}:end={trim_end:.4f}")
+    elif trim_start > 0.0:
+        vf_parts.append(f"trim=start={trim_start:.4f}")
+    vf_parts.append(f"setpts=(PTS-STARTPTS)/{sp:.4f}")
+    vf_parts.append(
+        f"scale={int(width)}:{int(height)}:force_original_aspect_ratio=increase:flags=lanczos,"
+        f"crop={int(width)}:{int(height)}"
+    )
+    if sharpen is True:
+        vf_parts.append("unsharp=5:5:0.55:5:5:0")
+    elif isinstance(sharpen, (int, float)) and not isinstance(sharpen, bool) and float(sharpen) > 0.0:
+        amt = max(0.1, min(1.5, float(sharpen)))
+        vf_parts.append(f"unsharp=5:5:{amt:.2f}:5:5:0")
+    vf_parts.append(f"fps={tgt_fps}")
+    if hold > 0.01:
+        vf_parts.append(f"tpad=stop_mode=clone:stop_duration={hold:.4f}")
+    vf_parts.append("setsar=1,format=yuv420p")
+
+    cmd: list[str] = [
+        "ffmpeg", "-y", "-v", "error",
+        "-i", str(src),
+        "-vf", ",".join(vf_parts),
+    ]
+    if has_audio:
+        af_parts: list[str] = []
+        if trim_end > trim_start + 1e-4:
+            af_parts.append(f"atrim=start={trim_start:.4f}:end={trim_end:.4f}")
+        elif trim_start > 0.0:
+            af_parts.append(f"atrim=start={trim_start:.4f}")
+        af_parts.append("asetpts=PTS-STARTPTS")
+        if abs(sp - 1.0) > 1e-3:
+            af_parts.append(_atempo_chain(sp))
+        if hold > 0.01:
+            af_parts.append(f"apad=pad_dur={hold:.4f}")
+        cmd += ["-af", ",".join(af_parts), "-c:a", "aac", "-b:a", "192k"]
+    else:
+        cmd += ["-an"]
+
+    cmd += [
+        "-c:v", "libx264", "-preset", "fast", "-crf", "17",
+        "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+        str(dst),
+    ]
+    try:
+        _run_ffmpeg(cmd)
+    except RuntimeError as exc:
+        raise EngineError(
+            f"FFmpeg visual preparation failed for {src.name}: {str(exc)[:300]}",
+            fix="Check source clip integrity and visual trim/speed parameters.",
+        ) from None
+    if not dst.is_file():
+        raise EngineError(
+            f"FFmpeg visual preparation produced no output for {src.name}",
+            fix="Check source clip integrity and visual trim/speed parameters.",
+        )
+    out_info = probe_video(dst)
+    return {
+        "file": str(dst),
+        "duration_s": round(float(out_info.get("duration_s") or 0.0), 3),
+        "width": int(out_info.get("width") or width),
+        "height": int(out_info.get("height") or height),
+        "fps": float(out_info.get("fps") or tgt_fps),
+    }
+
+
+def measure_flf_clip(
+    video_path: str | Path,
+    *,
+    start_frame_path: str | Path | None = None,
+    end_frame_path: str | Path | None = None,
+) -> dict:
+    """Zero-cost local OpenCV QA for First+Last Frame transition clips: measures opening/closing
+    frame lock (`start_match`, `end_match`), largest single-frame jump (`max_jump`, `max_jump_at`),
+    and dead-still share (`still_share`) so sudden teleports or drift are caught before render."""
+    import cv2
+    import numpy as np
+
+    src = Path(video_path)
+    cap = cv2.VideoCapture(str(src))
+    if not cap.isOpened():
+        return {"ok": False, "warnings": [f"Cannot open FLF clip {src.name} for QA."]}
+    try:
+        fps = float(cap.get(cv2.CAP_PROP_FPS) or 24.0)
+        if fps <= 0.0:
+            fps = 24.0
+        frames_small: list[np.ndarray] = []
+        while True:
+            ok, frame = cap.read()
+            if not ok or frame is None:
+                break
+            h, w = frame.shape[:2]
+            tw = 160
+            th = max(2, int(round(h * (tw / max(1, w)))))
+            frames_small.append(cv2.resize(frame, (tw, th), interpolation=cv2.INTER_AREA))
+    finally:
+        cap.release()
+
+    if len(frames_small) < 2:
+        return {"ok": False, "frame_count": len(frames_small), "warnings": ["FLF clip has fewer than 2 readable frames."]}
+
+    tw, th = frames_small[0].shape[1], frames_small[0].shape[0]
+    diffs: list[float] = []
+    local_diffs: list[float] = []
+    grid_rows, grid_cols = 8, 8
+    bh = max(1, th // grid_rows)
+    bw = max(1, tw // grid_cols)
+    crop_h = bh * grid_rows
+    crop_w = bw * grid_cols
+    for i in range(1, len(frames_small)):
+        delta = np.abs(frames_small[i].astype(np.float32) - frames_small[i - 1].astype(np.float32))
+        diffs.append(float(delta.mean()))
+        blocks = delta[:crop_h, :crop_w].reshape(grid_rows, bh, grid_cols, bw, -1).mean(axis=(1, 3, 4))
+        local_diffs.append(float(blocks.max()))
+    max_idx = int(np.argmax(diffs))
+    max_jump = round(float(diffs[max_idx]), 2)
+    max_jump_at = round((max_idx + 1) / fps, 2)
+    local_max_idx = int(np.argmax(local_diffs))
+    local_max_jump = round(float(local_diffs[local_max_idx]), 2)
+    local_max_jump_at = round((local_max_idx + 1) / fps, 2)
+    # Count a frame as dead-still only when both the whole frame AND every spatial block are calm,
+    # so locked-tripod outdoor shots with static sky + localized build action are not over-flagged.
+    still_share = round(
+        sum(1 for d, ld in zip(diffs, local_diffs) if d < 0.5 and ld < 2.5) / max(1, len(diffs)),
+        3,
+    )
+
+    def _frame_diff(target_path: str | Path | None, sample: np.ndarray) -> float | None:
+        if not target_path:
+            return None
+        p = Path(target_path)
+        if not p.is_file():
+            return None
+        ref = cv2.imread(str(p), cv2.IMREAD_COLOR)
+        if ref is None:
+            return None
+        ref_small = cv2.resize(ref, (tw, th), interpolation=cv2.INTER_AREA)
+        return round(float(np.abs(ref_small.astype(np.float32) - sample.astype(np.float32)).mean()), 2)
+
+    start_match = _frame_diff(start_frame_path, frames_small[0])
+    end_match = _frame_diff(end_frame_path, frames_small[-1])
+
+    qa_warnings: list[str] = []
+    if start_match is not None and start_match > 28.0:
+        qa_warnings.append(f"opening frame drifted from target start frame (MAD {start_match:.1f} > 28)")
+    if end_match is not None and end_match > 28.0:
+        qa_warnings.append(f"closing frame drifted from target end frame (MAD {end_match:.1f} > 28)")
+    if max_jump > 18.0:
+        qa_warnings.append(f"sudden visual jump/pop-in detected at {max_jump_at:.2f} s (MAD {max_jump:.1f} > 18)")
+    elif local_max_jump > 35.0:
+        qa_warnings.append(
+            f"localized snap/pop-in detected at {local_max_jump_at:.2f} s "
+            f"(block MAD {local_max_jump:.1f} > 35; trim `out_s` or redo take)"
+        )
+    if still_share > 0.35:
+        qa_warnings.append(
+            f"{int(round(still_share * 100))}% of frames are nearly still; trim `in_s`/`out_s` or raise `speed` in `edit.visuals`"
+        )
+
+    return {
+        "ok": len(qa_warnings) == 0,
+        "frame_count": len(frames_small),
+        "fps": round(fps, 2),
+        "duration_s": round(len(frames_small) / fps, 3),
+        **({"start_match": start_match} if start_match is not None else {}),
+        **({"end_match": end_match} if end_match is not None else {}),
+        "max_jump": max_jump,
+        "max_jump_at": max_jump_at,
+        "local_max_jump": local_max_jump,
+        "local_max_jump_at": local_max_jump_at,
+        "still_share": still_share,
+        "warnings": qa_warnings,
+    }

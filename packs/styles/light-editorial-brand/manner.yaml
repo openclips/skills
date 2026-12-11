@@ -1,0 +1,30 @@
+version: 1
+production_grammar: editorial_brand
+pacing:
+  cuts_per_minute: 12
+  shot_seconds_min: 1.6
+  shot_seconds_max: 7.0
+  pause_max_s: 0.30
+captions:
+  enabled: true
+  words_per_block: 4
+  style: bare-accent
+  position: seam-or-lower-safe
+transitions:
+  default: hard-cut
+  cover_rush_s: 0.6
+  cover_settle_s: 1.5
+sound:
+  music_energy: low
+  duck_db: -18
+  master_lufs: -14
+  sfx_policy: minimal
+  native_audio: preserve
+hooks:
+  max_words: 7
+  preferred_kinds:
+    - process-to-result
+    - name-and-price
+    - client-result
+    - routine-promise
+    - expert-explains

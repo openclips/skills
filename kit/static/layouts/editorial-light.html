@@ -1,0 +1,189 @@
+<!--layout
+{"layout": "editorial-light",
+ "what": "A clean editorial frame pairing a framed photograph with a top masthead bar and a bottom typography band on the surface ground, with zero dark gradient veil over the image.",
+ "when": "Light-editorial skincare, hospitality, real estate, wellness, or design posts where clean photography and refined typography share the frame without heavy scrims.",
+ "slots": {"picture": {"type": "picture", "required": true},
+           "kicker": {"type": "text", "max": 28, "rows": 1, "face": "display"},
+           "headline": {"type": "text", "required": true, "max": 42, "rows": 3, "face": "display"},
+           "subline": {"type": "text", "max": 72, "rows": 2, "face": "display"},
+           "logo": {"type": "logo"}},
+ "room": {"tall": ["The main subject sits cleanly centered in the photo with natural breathing room around all four edges.",
+                   "Keep the edges uncluttered so the crisp framed crop stays balanced in portrait view."],
+          "square": ["The main subject sits cleanly centered in the middle band of the frame with balanced margins.",
+                     "Keep the top and bottom edges calm so the horizontal window crop keeps the focal point intact."],
+          "wide": ["The main subject sits comfortably centered in the photograph with breathing room on all sides.",
+                   "Keep background clutter low so the framed image pairs calmly beside the editorial typography column."]},
+ "evidence": "Designed on 2026-12-08 for ADR-0015 HTML Design System v2 across tall, square and wide frames. Uses semantic surface, border and radius tokens (`--surface`, `--surface-alt`, `--on-surface`, `--muted`, `--border`, `--radius`) with dark fallbacks so light-editorial and dark-editorial boards both render cleanly at zero generation cost without dark gradient overlays across photography. Nobody has judged an output of this layout yet."}
+-->
+<!-- A layout holds no pixel, no colour and no typeface: every length is a share of `--u`, every colour reads semantic
+     or board tokens, and every face is a type token of `kit/static/page.html`. -->
+<style>
+  .el-ground {
+    position: absolute;
+    inset: 0;
+    background: var(--surface, var(--ink));
+  }
+  .el {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: calc(var(--u) * 2.4);
+  }
+  .el-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--u) * 2.4);
+    padding-bottom: calc(var(--u) * 1.6);
+    border-bottom: calc(var(--u) * 0.16) solid var(--border, color-mix(in srgb, var(--on-surface, var(--paper)) 14%, transparent));
+    width: 100%;
+  }
+  .el-kicker-wrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+  }
+  .el-kicker {
+    font-family: var(--display);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    width: 100%;
+    --most: 3.2;
+    --tall: 5.5;
+  }
+  .el-logo {
+    flex: none;
+    width: auto;
+    height: calc(var(--u) * 5.2);
+  }
+  .el-frame {
+    position: relative;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--radius, calc(var(--u) * 2));
+    border: calc(var(--u) * 0.16) solid var(--border, color-mix(in srgb, var(--on-surface, var(--paper)) 14%, transparent));
+    background: var(--surface-alt, color-mix(in srgb, var(--surface, var(--ink)) 92%, var(--on-surface, var(--paper))));
+  }
+  .el-picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .el-band {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(var(--u) * 1.6);
+    padding-top: calc(var(--u) * 1.8);
+    border-top: calc(var(--u) * 0.16) solid var(--border, color-mix(in srgb, var(--on-surface, var(--paper)) 14%, transparent));
+    width: 100%;
+  }
+  .el-headline {
+    font-family: var(--display);
+    font-weight: 750;
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    color: var(--on-surface, var(--paper));
+    width: 100%;
+    --most: 8.4;
+    --tall: 26;
+  }
+  .el-headline em {
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--accent);
+  }
+  .el-subline {
+    font-family: var(--display);
+    font-weight: 450;
+    line-height: 1.32;
+    color: var(--muted, color-mix(in srgb, var(--on-surface, var(--paper)) 72%, transparent));
+    width: 100%;
+    --most: 3.8;
+    --tall: 11;
+  }
+  .el-subline em {
+    color: var(--on-surface, var(--paper));
+    font-weight: 600;
+  }
+  #root[data-frame="square"] .el {
+    gap: calc(var(--u) * 2);
+  }
+  #root[data-frame="square"] .el-bar {
+    padding-bottom: calc(var(--u) * 1.2);
+  }
+  #root[data-frame="square"] .el-logo {
+    height: calc(var(--u) * 4.6);
+  }
+  #root[data-frame="square"] .el-band {
+    gap: calc(var(--u) * 1.2);
+    padding-top: calc(var(--u) * 1.4);
+  }
+  #root[data-frame="square"] .el-headline {
+    --most: 7.2;
+    --tall: 21;
+  }
+  #root[data-frame="square"] .el-subline {
+    --most: 3.4;
+    --tall: 9.5;
+  }
+  #root[data-frame="wide"] .el {
+    grid-template-columns: 46% 1fr;
+    grid-template-rows: auto 1fr;
+    column-gap: calc(var(--u) * 4.5);
+    row-gap: calc(var(--u) * 2.4);
+  }
+  #root[data-frame="wide"] .el-bar {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  #root[data-frame="wide"] .el-band {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: end;
+    border-top: none;
+    padding-top: 0;
+    gap: calc(var(--u) * 2);
+  }
+  #root[data-frame="wide"] .el-frame {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  #root[data-frame="wide"] .el-kicker {
+    --most: 3.8;
+    --tall: 6.5;
+  }
+  #root[data-frame="wide"] .el-headline {
+    --most: 10.5;
+    --tall: 36;
+  }
+  #root[data-frame="wide"] .el-subline {
+    --most: 4.4;
+    --tall: 14;
+  }
+  #root[data-frame="wide"] .el-logo {
+    height: calc(var(--u) * 6.4);
+  }
+</style>
+<div class="el-ground"></div>
+<div id="safe" class="el">
+  <div class="el-bar">
+    <div class="el-kicker-wrap">
+      <div data-slot="kicker" class="el-kicker"></div>
+    </div>
+    <img data-slot="logo" class="el-logo" alt="" />
+  </div>
+  <div class="el-frame">
+    <img data-slot="picture" class="el-picture" alt="" />
+  </div>
+  <div class="el-band">
+    <div data-slot="headline" class="el-headline"></div>
+    <div data-slot="subline" class="el-subline"></div>
+  </div>
+</div>

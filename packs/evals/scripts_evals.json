@@ -1,0 +1,457 @@
+{
+  "version": 1,
+  "suite": "scripts",
+  "description": "Deterministic offline regression suite for multi-style, multi-language script linting across all declarative packs/scripts/*.yaml profiles.",
+  "cases": [
+    {
+      "id": "script_faceless_story_en_valid",
+      "evaluator": "script_lint",
+      "description": "Valid English faceless-story script with 4 beats, 129 words, concrete hook year, and 3 distinct staged openers passes.",
+      "input": {
+        "profile": "faceless-story",
+        "language": "en",
+        "script_obj": {
+          "title": "The 30-Second Prisoner",
+          "staged_openers": [
+            {
+              "visual": "3D cutaway plunges into a 1953 Hartford operating theater clock frozen at 00:30.",
+              "action": "Camera dives through the roof tile straight onto the stopped brass dial.",
+              "on_screen_text": "HARTFORD 1953",
+              "spoken": "In 1953, a 27-year-old bicycle mechanic walked into surgery and lost every tomorrow forever.",
+              "hook_mechanism": "curiosity_gap"
+            },
+            {
+              "visual": "Top-down cutaway of a hospital nightstand stacking forty identical unread magazines.",
+              "action": "Pages flip backward as a fresh calendar sheet tears away every thirty seconds.",
+              "on_screen_text": "30-SECOND MEMORY",
+              "spoken": "Every thirty seconds since 1953, Henry Molaison woke up inside a brand-new life.",
+              "hook_mechanism": "stakes_cost"
+            },
+            {
+              "visual": "Macro diorama push onto a pencil tracing a five-pointed star inside a mirror frame.",
+              "action": "Graphite tip completes the clean outline while the face above stays baffled.",
+              "on_screen_text": "MIRROR STAR TEST",
+              "spoken": "In 1957, one mirror drawing proved a man with zero memory could still learn.",
+              "hook_mechanism": "specificity_numbers"
+            }
+          ],
+          "script": "In 1953, a 27-year-old bicycle mechanic walked into surgery and lost every tomorrow forever. Henry Molaison suffered brutal seizures, so a Hartford surgeon removed two thumb-sized chambers deep inside his brain. The seizures stopped. His memory vanished. Every thirty seconds, Henry's world wiped completely blank. He read the same magazine a hundred times, greeting his own doctor like a stranger every single morning. Then in 1957, psychologist Brenda Milner placed a mirror and a five-pointed star on his desk. She asked him to trace it watching only the reflection. Day one was chaos. Day two got sharper. By day three, Henry traced a flawless star. Yet he swore he had never seen that test before. His conscious vault was gone. His hidden hands remembered everything.",
+          "beats": [
+            {"beat": 1, "name": "hook_and_trap", "scroll_label": "HARTFORD 1953"},
+            {"beat": 2, "name": "cutaway_mechanism", "scroll_label": "30 SECONDS"},
+            {"beat": 3, "name": "impossible_test_turn", "scroll_label": "MIRROR STAR"},
+            {"beat": 4, "name": "payoff_mirror_echo", "scroll_label": "HIDDEN VAULT"}
+          ]
+        }
+      },
+      "expect": {
+        "ok": true,
+        "min_lint_score": 9.0
+      }
+    },
+    {
+      "id": "script_creator_talking_reel_bhs_ijekavian_valid",
+      "evaluator": "script_lint",
+      "description": "Valid BHS ijekavian creator-talking-reel script with 3 staged openers and zero ekavian leaks passes.",
+      "input": {
+        "profile": "creator-talking-reel",
+        "language": "sr",
+        "dialect": "ijekavian",
+        "script_obj": {
+          "title": "Tri sekunde koje spašavaju video",
+          "staged_openers": [
+            {
+              "visual": "Creator stands in soft side-window light snapping a wooden clapperboard shut.",
+              "action": "Clapperboard drops out of frame revealing direct eye contact.",
+              "on_screen_text": "PRVE TRI SEKUNDE",
+              "spoken": "Tri sekunde odlučuju da li vaš video prolazi ili umire.",
+              "hook_mechanism": "contrarian"
+            },
+            {
+              "visual": "Tight macro shot of a phone analytics screen showing a cliff drop at second two.",
+              "action": "Finger taps the steep drop marker as the camera punches into the presenter.",
+              "on_screen_text": "PAD NA 2. SEKUNDI",
+              "spoken": "Većina videa izgubi pola publike prije treće sekunde snimka.",
+              "hook_mechanism": "mistake_negativity"
+            },
+            {
+              "visual": "Creator slashes a thick marker line across a welcome greeting on a glass board.",
+              "action": "Red ink strikes through the greeting in one brisk wrist motion.",
+              "on_screen_text": "BEZ UVODA",
+              "spoken": "Jedan pozdrav na početku ubija gledanost brže od loše kamere.",
+              "hook_mechanism": "authority_proof"
+            }
+          ],
+          "script": "Tri sekunde odlučuju da li vaš video prolazi ili umire. Većina timova gubi gledaoce jer otvara snimak pozdravom i sporim uvodom. Ljudi skroluju brzo. Pažnja nestaje odmah. Umjesto uvoda, pokažite konkretan problem i jasan rezultat već u prvom kadru. Kratak tekst na vrhu ekrana treba da pojača napetost, a ne da ponavlja svaku izgovorenu riječ. Naše rješenje uvijek štedi vrijeme jer svaka scena donosi novi vizuelni dokaz svake tri sekunde. Prvi kadar nosi sve. Tako publika ostaje do kraja i čuva snimak za kasnije. Provjerite prva tri kadra prije objave. Razlika se vidi na prvom mjerenju.",
+          "beats": [
+            {"beat": 1, "name": "pattern_interrupt_hook"},
+            {"beat": 2, "name": "friction_agitation"},
+            {"beat": 3, "name": "mechanism_and_proof"},
+            {"beat": 4, "name": "reframe_and_pill_close"}
+          ]
+        }
+      },
+      "expect": {
+        "ok": true,
+        "min_lint_score": 9.0
+      }
+    },
+    {
+      "id": "script_bhs_ijekavian_leak_caught",
+      "evaluator": "script_lint",
+      "description": "Ekavian leaks ('rešenje', 'uvek', 'vreme') inside a BHS ijekavian script are caught.",
+      "input": {
+        "profile": "creator-talking-reel",
+        "language": "sr",
+        "dialect": "ijekavian",
+        "script_obj": {
+          "title": "Ekavian leak test",
+          "staged_openers": [
+            {
+              "visual": "Creator snaps a desk slate shut beside a window.",
+              "action": "Quick cut to straight-to-lens delivery.",
+              "on_screen_text": "BRZ TEST",
+              "spoken": "Tri sekunde odlučuju da li snimak prolazi.",
+              "hook_mechanism": "contrarian"
+            },
+            {
+              "visual": "Close-up of a falling retention line on a studio monitor.",
+              "action": "Presenter circles the drop with a pen.",
+              "on_screen_text": "PAD PAŽNJE",
+              "spoken": "Loš uvod gasi pažnju odmah.",
+              "hook_mechanism": "mistake_negativity"
+            },
+            {
+              "visual": "Whiteboard cross-out over a generic greeting phrase.",
+              "action": "Marker wipes across the board in one fast gesture.",
+              "on_screen_text": "PRVI KADAR",
+              "spoken": "Prvi kadar nosi cijelu priču.",
+              "hook_mechanism": "authority_proof"
+            }
+          ],
+          "script": "Tri sekunde odlučuju da li vaš video prolazi ili umire. Većina timova gubi gledaoce jer otvara snimak pozdravom i sporim uvodom. Ljudi skroluju brzo. Pažnja nestaje odmah. Umesto uvoda, pokažite konkretan problem i jasan rezultat već u prvom kadru. Kratak tekst na vrhu ekrana treba da pojača napetost, a ne da ponavlja svaku reč. Naše rešenje uvek štedi vreme jer svaka scena donosi novi vizuelni dokaz svake tri sekunde. Prvi kadar nosi sve. Tako publika ostaje do kraja i čuva snimak za kasnije. Proverite prva tri kadra pre objave.",
+          "beats": [
+            {"beat": 1, "name": "pattern_interrupt_hook"},
+            {"beat": 2, "name": "friction_agitation"},
+            {"beat": 3, "name": "mechanism_and_proof"},
+            {"beat": 4, "name": "reframe_and_pill_close"}
+          ]
+        }
+      },
+      "expect": {
+        "ok": false,
+        "must_contain_issue_patterns": ["ijekavian|ekavian|dialect"]
+      }
+    },
+    {
+      "id": "script_missing_staged_openers_caught",
+      "evaluator": "script_lint",
+      "description": "Flags a faceless-story script that supplies fewer than 3 staged openers.",
+      "input": {
+        "profile": "faceless-story",
+        "language": "en",
+        "script_obj": {
+          "title": "Too Few Openers",
+          "staged_openers": [
+            {
+              "visual": "3D cutaway of a 1953 Hartford operating room clock.",
+              "action": "Camera plunges straight onto the frozen dial.",
+              "on_screen_text": "HARTFORD 1953",
+              "spoken": "In 1953, a 27-year-old bicycle mechanic walked into surgery and lost every tomorrow forever.",
+              "hook_mechanism": "curiosity_gap"
+            }
+          ],
+          "script": "In 1953, a 27-year-old bicycle mechanic walked into surgery and lost every tomorrow forever. Henry Molaison suffered brutal seizures, so a Hartford surgeon removed two thumb-sized chambers deep inside his brain. The seizures stopped. His memory vanished. Every thirty seconds, Henry's world wiped completely blank. He read the same magazine a hundred times, greeting his own doctor like a stranger every single morning. Then in 1957, psychologist Brenda Milner placed a mirror and a five-pointed star on his desk. She asked him to trace it watching only the reflection. Day one was chaos. Day two got sharper. By day three, Henry traced a flawless star. Yet he swore he had never seen that test before. His conscious vault was gone. His hidden hands remembered everything.",
+          "beats": [
+            {"beat": 1, "name": "hook_and_trap"},
+            {"beat": 2, "name": "cutaway_mechanism"},
+            {"beat": 3, "name": "impossible_test_turn"},
+            {"beat": 4, "name": "payoff_mirror_echo"}
+          ]
+        }
+      },
+      "expect": {
+        "ok": false,
+        "must_contain_issue_patterns": ["staged_openers"]
+      }
+    },
+    {
+      "id": "script_copy_overlap_four_words_caught",
+      "evaluator": "script_lint",
+      "description": "Flags a 4-word consecutive phrase copied verbatim from a Reference transcript.",
+      "input": {
+        "profile": "faceless-story",
+        "language": "en",
+        "reference_transcript": "Back in 1953 a mechanic walked into surgery and lost every tomorrow after an experimental procedure.",
+        "script_obj": {
+          "title": "Overlap Guard",
+          "staged_openers": [
+            {
+              "visual": "Operating room clock frozen at 00:30.",
+              "action": "Camera pushes through tiled ceiling.",
+              "on_screen_text": "1953 SURGERY",
+              "spoken": "In 1953, one surgery erased every future morning.",
+              "hook_mechanism": "curiosity_gap"
+            },
+            {
+              "visual": "Stack of forty identical paper magazines on a bedside table.",
+              "action": "Top issue flips open while clock resets.",
+              "on_screen_text": "30 SECONDS",
+              "spoken": "Thirty seconds was all the memory Henry kept.",
+              "hook_mechanism": "stakes_cost"
+            },
+            {
+              "visual": "Wooden desk with angled mirror and star stencil.",
+              "action": "Pencil draws a flawless line in reflection.",
+              "on_screen_text": "MIRROR TEST",
+              "spoken": "A mirror test exposed a second memory vault.",
+              "hook_mechanism": "specificity_numbers"
+            }
+          ],
+          "script": "In 1953, a 27-year-old bicycle mechanic walked into surgery and lost every tomorrow forever. Henry Molaison suffered brutal seizures, so a Hartford surgeon removed two thumb-sized chambers deep inside his brain. The seizures stopped. His memory vanished. Every thirty seconds, Henry's world wiped completely blank. He read the same magazine a hundred times, greeting his own doctor like a stranger every single morning. Then in 1957, psychologist Brenda Milner placed a mirror and a five-pointed star on his desk. She asked him to trace it watching only the reflection. Day one was chaos. Day two got sharper. By day three, Henry traced a flawless star. Yet he swore he had never seen that test before. His conscious vault was gone. His hidden hands remembered everything.",
+          "beats": [
+            {"beat": 1, "name": "hook_and_trap"},
+            {"beat": 2, "name": "cutaway_mechanism"},
+            {"beat": 3, "name": "impossible_test_turn"},
+            {"beat": 4, "name": "payoff_mirror_echo"}
+          ]
+        }
+      },
+      "expect": {
+        "ok": false,
+        "must_contain_issue_patterns": ["copy|overlap"]
+      }
+    },
+    {
+      "id": "script_word_count_out_of_range_caught",
+      "evaluator": "script_lint",
+      "description": "Flags a faceless-story script whose word count falls far below the profile's [115, 145] budget.",
+      "input": {
+        "profile": "faceless-story",
+        "language": "en",
+        "script_obj": {
+          "title": "Too Short",
+          "staged_openers": [
+            {
+              "visual": "Brass hospital clock in 1953.",
+              "action": "Clock hands halt abruptly.",
+              "on_screen_text": "1953 ROOM",
+              "spoken": "In 1953, one room changed memory science.",
+              "hook_mechanism": "curiosity_gap"
+            },
+            {
+              "visual": "Mirror resting on an oak desk.",
+              "action": "Pencil glides along the reflected outline.",
+              "on_screen_text": "MIRROR DRAW",
+              "spoken": "A single mirror test solved the puzzle.",
+              "hook_mechanism": "specificity_numbers"
+            },
+            {
+              "visual": "Locked iron vault door swinging ajar.",
+              "action": "Shaft of light crosses the stone floor.",
+              "on_screen_text": "HIDDEN VAULT",
+              "spoken": "The hidden vault never forgot a line.",
+              "hook_mechanism": "stakes_cost"
+            }
+          ],
+          "script": "In 1953, one hospital surgery erased Henry's memory. The seizures stopped. His memory vanished. His hands remembered everything.",
+          "beats": [
+            {"beat": 1, "name": "hook_and_trap"},
+            {"beat": 2, "name": "cutaway_mechanism"},
+            {"beat": 3, "name": "impossible_test_turn"},
+            {"beat": 4, "name": "payoff_mirror_echo"}
+          ]
+        }
+      },
+      "expect": {
+        "ok": false,
+        "must_contain_issue_patterns": ["word_count"]
+      }
+    },
+    {
+      "id": "script_ugc_handheld_phone_valid",
+      "evaluator": "script_lint",
+      "description": "Valid English ugc-handheld-phone script passes all profile rules cleanly.",
+      "input": {
+        "profile": "ugc-handheld-phone",
+        "language": "en",
+        "script_obj": {
+          "title": "Gooseneck Morning Switch",
+          "staged_openers": [
+            {
+              "visual": "Handheld kitchen counter POV mid-pour over a white ceramic dripper.",
+              "action": "Water arcs cleanly in slow circles over blooming coffee grounds.",
+              "on_screen_text": "DAY TWO VERDICT",
+              "spoken": "I almost returned this pour-over kettle after morning two.",
+              "hook_mechanism": "in_media_res"
+            },
+            {
+              "visual": "Arm's-length selfie holding a soggy paper filter beside an old wide kettle.",
+              "action": "Creator sets the old kettle aside with a wry grimace.",
+              "on_screen_text": "SOUR COFFEE FIX",
+              "spoken": "My old wide spout ruined three bags of light roast.",
+              "hook_mechanism": "mistake_negativity"
+            },
+            {
+              "visual": "High-angle daylight shot zooming onto a razor-thin glossy water stream.",
+              "action": "Steam rises off the carafe as the spout tilts smoothly.",
+              "on_screen_text": "STEADY FLOW",
+              "spoken": "Watch what one narrow spout changes in thirty seconds.",
+              "hook_mechanism": "transformation"
+            }
+          ],
+          "script": "I almost returned this pour-over kettle after morning two. My old spout dumped water straight through the coffee bed and left every cup bitter. I hate sour mornings. Then I tilted the gooseneck slowly over twenty grams of freshly ground beans. The stream held steady like a thin dark thread. No splash. No uneven bloom. Thirty seconds later, the kitchen smelled like toasted hazelnut instead of burnt paper. It costs more than a basic boiler, sure. Still, I have not touched my old kettle in six weeks.",
+          "beats": [
+            {"beat": 1, "name": "in_media_res_hook"},
+            {"beat": 2, "name": "honest_before_skepticism"},
+            {"beat": 3, "name": "hands_on_proof_demo"},
+            {"beat": 4, "name": "casual_verdict_overlay"}
+          ]
+        }
+      },
+      "expect": {
+        "ok": true,
+        "min_lint_score": 9.0
+      }
+    },
+    {
+      "id": "script_data_news_breakdown_valid",
+      "evaluator": "script_lint",
+      "description": "Valid English data-news-breakdown script with concrete 2025 hook figure and 4 beats passes.",
+      "input": {
+        "profile": "data-news-breakdown",
+        "language": "en",
+        "script_obj": {
+          "title": "Why Midday Power Turned Negative",
+          "staged_openers": [
+            {
+              "visual": "Animated European power ticker plunging below 0 EUR/MWh on dark editorial grid.",
+              "action": "Curve slices beneath the zero axis with red pulse ring.",
+              "on_screen_text": "BELOW ZERO EUR",
+              "spoken": "In 2025, European battery storage doubled while midday wholesale power prices turned negative.",
+              "hook_mechanism": "specificity_numbers"
+            },
+            {
+              "visual": "Split bar chart contrasting noon solar surplus against 7 PM peak load.",
+              "action": "Left bar shoots upward while evening bar flashes amber.",
+              "on_screen_text": "NOON VS 7 PM",
+              "spoken": "Why did European power drop below zero while evening bills climbed?",
+              "hook_mechanism": "contrarian"
+            },
+            {
+              "visual": "2.5D rolling map diving onto utility battery sites across Germany, Spain, and Poland.",
+              "action": "Pin clusters light up along major regional transmission corridors.",
+              "on_screen_text": "12 GW BATTERIES",
+              "spoken": "Twelve gigawatts of new grid batteries just flipped Europe's power math.",
+              "hook_mechanism": "timeliness_fomo"
+            }
+          ],
+          "script": "In 2025, European battery storage doubled while midday wholesale power prices turned negative. Utility analysts expected steady price floors as data centers expanded across four countries. Look at the gap. Solar rooftops flooded local lines every sunny afternoon between noon and three. Batteries were still too sparse to absorb that spike. Then Q4 arrived. Grid operators approved twelve gigawatts of utility-scale battery parks across Germany, Spain, and Poland. Each site buys negative-priced noon electricity and sells it back at seven in the evening. Prices flattened fast. Power bills dropped nine percent in pilot regions. The real bottleneck was never generation. It was storage timing.",
+          "beats": [
+            {"beat": 1, "name": "data_contradiction_hook"},
+            {"beat": 2, "name": "scale_and_baseline"},
+            {"beat": 3, "name": "inflection_mechanism"},
+            {"beat": 4, "name": "analytical_payoff_close"}
+          ]
+        }
+      },
+      "expect": {
+        "ok": true,
+        "min_lint_score": 9.0
+      }
+    },
+    {
+      "id": "script_saas_product_demo_valid",
+      "evaluator": "script_lint",
+      "description": "Valid English saas-product-demo script showing workflow input and immediate finished output proof passes.",
+      "input": {
+        "profile": "saas-product-demo",
+        "language": "en",
+        "script_obj": {
+          "title": "Two-Second Payout Reconciliation",
+          "staged_openers": [
+            {
+              "visual": "Completed green audit PDF opens full frame before snapping back to a broken CSV.",
+              "action": "UI rewinds cleanly from exported report to mismatched rows.",
+              "on_screen_text": "4 HOURS TO 2 SEC",
+              "spoken": "Every Friday, billing teams spend four hours matching vendor invoices by hand.",
+              "hook_mechanism": "stakes_cost"
+            },
+            {
+              "visual": "Interactive LedgerSync canvas showing a payout file dragged over the drop target.",
+              "action": "Cursor releases the CSV and three red mismatch pills illuminate immediately.",
+              "on_screen_text": "3 BROKEN RENEWALS",
+              "spoken": "Drop one payout export and catch every broken renewal in two seconds.",
+              "hook_mechanism": "transformation"
+            },
+            {
+              "visual": "Side-by-side split UI comparing formula errors left with clean ledger bars right.",
+              "action": "Divider wipes right to reveal zero-error reconciliation.",
+              "on_screen_text": "NO VLOOKUP MESS",
+              "spoken": "Stop debugging broken Friday spreadsheets after mid-cycle upgrades.",
+              "hook_mechanism": "mistake_negativity"
+            }
+          ],
+          "script": "Every Friday, billing teams spend four hours matching vendor invoices by hand. Spreadsheets drift out of sync whenever a customer upgrades mid-cycle. One missed credit breaks trust. Watch what happens with one click inside LedgerSync. Drop your raw payout export onto the reconciliation canvas. LedgerSync flags three mismatched renewals in two seconds and highlights the exact invoice line. Click apply fix. Instantly, the corrected ledger updates and exports a clean audit PDF ready for finance sign-off. Zero manual VLOOKUP formulas. Zero Friday overtime. Open LedgerSync to test your last payout file.",
+          "beats": [
+            {"beat": 1, "name": "workflow_pain_or_result_hook"},
+            {"beat": 2, "name": "single_action_input"},
+            {"beat": 3, "name": "live_output_proof"},
+            {"beat": 4, "name": "concrete_outcome_and_sheet"}
+          ]
+        }
+      },
+      "expect": {
+        "ok": true,
+        "min_lint_score": 9.0
+      }
+    },
+    {
+      "id": "script_youtube_editorial_valid",
+      "evaluator": "script_lint",
+      "description": "Valid English youtube-editorial documentary segment (164 words, 5 beats, 3 staged openers) passes.",
+      "input": {
+        "profile": "youtube-editorial",
+        "language": "en",
+        "script_obj": {
+          "title": "The Steel Box That Rebuilt Global Trade",
+          "staged_openers": [
+            {
+              "visual": "Widescreen behind-head numeral '1971' behind presenter gliding into archival dock crane footage.",
+              "action": "Camera sweeps through the numeral into moving port containers.",
+              "on_screen_text": "40 FEET OF STEEL",
+              "spoken": "In 1971, one steel shipping crate quietly broke the economics of port cities.",
+              "hook_mechanism": "curiosity_gap"
+            },
+            {
+              "visual": "Macro 2.5D dive onto a 1956 freight ledger highlighting $5.00/ton falling to $0.16.",
+              "action": "Red ink ring circles sixteen cents as camera banks across the ledger.",
+              "on_screen_text": "$5 TO 16 CENTS",
+              "spoken": "Port handling costs collapsed ninety-six percent because of one dull steel rectangle.",
+              "hook_mechanism": "authority_proof"
+            },
+            {
+              "visual": "Archival London dockside map dissolving smoothly into modern empty riverfront glass.",
+              "action": "Logarithmic zoom pulls from historic wharves downriver to deepwater berths.",
+              "on_screen_text": "WHY DOCKS EMPTIED",
+              "spoken": "Why did historic waterfront docks in London and New York empty within ten years?",
+              "hook_mechanism": "question"
+            }
+          ],
+          "script": "In 1971, one steel shipping crate quietly broke the economics of port cities. Before standardized steel boxes arrived, dockworkers unloaded cargo sack by sack for up to nine days per ship. Ports stayed crowded. Freight stayed slow. Then trucker Malcolm McLean welded uniform forty-foot containers that lifted straight from ship decks onto waiting railcars and highway chassis. Within a decade, port handling costs dropped from five dollars per ton to sixteen cents. Older waterfront neighborhoods in London, Rotterdam, and New York emptied out as deepwater terminals moved miles downriver. Whole supply chains flipped overnight. Factories no longer needed to sit beside customers or steel mills. A component milled in Osaka could reach a Stuttgart assembly floor on a predictable Tuesday morning. That single steel geometry rewrote global wages, urban real estate, and retail inventory. The modern economy was not built by faster ships alone. One dull metal box changed everything.",
+          "beats": [
+            {"beat": 1, "name": "click_promise_hook"},
+            {"beat": 2, "name": "investigative_context"},
+            {"beat": 3, "name": "evidence_escalation"},
+            {"beat": 4, "name": "structural_turn"},
+            {"beat": 5, "name": "thesis_payoff_close"}
+          ]
+        }
+      },
+      "expect": {
+        "ok": true,
+        "min_lint_score": 9.0
+      }
+    }
+  ]
+}

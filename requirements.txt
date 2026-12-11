@@ -1,0 +1,11 @@
+# Python 3.12+. Create with: make setup
+# Also needed on PATH: ffmpeg and ffprobe; Node.js (npx) for HyperFrames HTML rendering;
+# effectcraft-cli 0.25.1 for motion-graphics video rendering (falls back to HyperFrames when absent).
+
+pyyaml                  # config/models.yaml, Catalog pack frontmatter, and tool table
+pytest
+numpy                   # face framing and visual verification measurements
+opencv-python-headless  # YuNet face detection and frame measurements
+packaging               # Python version compatibility checks in the validation gate
+mcp==2.3.0              # core.mcp: 9-tool MCP server over stdio and test client
+fonttools==4.60.1       # font shelf validation and glyph coverage checks

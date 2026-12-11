@@ -1,0 +1,333 @@
+{
+  "version": 1,
+  "suite": "social_copy",
+  "description": "Deterministic offline regression suite for multi-platform social copy linting: char/grapheme/URL-cost limits, thread & first_comment capabilities, fold hooks, split-URL recommendations, hashtag caps, hex-token exclusion, alt-text caps, EN clichés, and BHS ijekavian dialect guards.",
+  "cases": [
+    {
+      "id": "social_copy_linkedin_clean_valid",
+      "evaluator": "social_copy_lint",
+      "description": "Clean LinkedIn variant with concise above-the-fold opener, split URL in first_comment, 2 niche hashtags, valid panel media_refs, and descriptive alt_text passes cleanly.",
+      "input": {
+        "variant": {
+          "channel": "linkedin",
+          "text": "Dropping first-crack airflow by 12% cut bitterness in 9 of 10 blind tastings.\n\nMost roasters chase drum temperature when airflow timing drives sweetness across the whole curve.\n\n#specialtycoffee #roasting",
+          "first_comment": "Full 40-batch benchmark notes: https://example.com/roast-airflow-study",
+          "media_refs": ["p1"],
+          "alt_text": {
+            "p1": "Studio photograph of a ceramic espresso cup beside roasted beans with headline 'Still warm'."
+          }
+        },
+        "language": "en",
+        "valid_panel_ids": ["p1"]
+      },
+      "expect": {
+        "ok": true,
+        "exact_codes": []
+      }
+    },
+    {
+      "id": "social_copy_x_alias_url_cost_pass",
+      "evaluator": "social_copy_lint",
+      "description": "Channel alias 'x' resolves to x-twitter and counts a 72-char URL as fixed 23 chars under url_char_cost=23 so the 280-char ceiling passes.",
+      "input": {
+        "variant": {
+          "channel": "x",
+          "text": "Benchmarking local CSS-only layouts versus paid image renders across forty production posts cut our spend per campaign by half while keeping crisp typography and exact brand alignment on every card. Read the full breakdown here: https://example.com/engineering/benchmarks/2026/zero-cost-static-layouts-report",
+          "first_comment": "Notes and methodology in thread."
+        },
+        "language": "en"
+      },
+      "expect": {
+        "ok": true,
+        "must_not_contain_codes": ["social_copy_max_chars_exceeded"]
+      }
+    },
+    {
+      "id": "social_copy_x_max_chars_exceeded",
+      "evaluator": "social_copy_lint",
+      "description": "X / Twitter post exceeding 280 effective chars fails with hard error social_copy_max_chars_exceeded.",
+      "input": {
+        "variant": {
+          "channel": "x-twitter",
+          "text": "Every single production campaign benefits when teams measure actual frame clarity, safe-zone clearance, caption hook retention, and consistent brand typography before publishing across nine distinct social networks, because small formatting errors compound quickly across mobile feeds and silently reduce reader completion rates over time."
+        },
+        "language": "en"
+      },
+      "expect": {
+        "ok": false,
+        "must_contain_codes": ["social_copy_max_chars_exceeded"]
+      }
+    },
+    {
+      "id": "social_copy_bluesky_graphemes_pass",
+      "evaluator": "social_copy_lint",
+      "description": "Bluesky post exceeding 300 Python codepoints via ZWJ emoji sequences and combining marks still passes because grapheme cluster count is <= 300.",
+      "input": {
+        "variant": {
+          "channel": "bluesky",
+          "text": "Release notes for our accessibility build: 👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻 cafe\u0301 cafe\u0301 cafe\u0301 cafe\u0301 cafe\u0301 cafe\u0301 cafe\u0301 cafe\u0301 cafe\u0301 cafe\u0301 — all forty icons render as compact clusters so every single reader sees clean copy without clipping on mobile screens today!"
+        },
+        "language": "en"
+      },
+      "expect": {
+        "ok": true,
+        "must_not_contain_codes": ["social_copy_max_chars_exceeded"]
+      }
+    },
+    {
+      "id": "social_copy_bluesky_graphemes_exceeded",
+      "evaluator": "social_copy_lint",
+      "description": "Bluesky post exceeding 300 grapheme clusters fails with hard error social_copy_max_chars_exceeded.",
+      "input": {
+        "variant": {
+          "channel": "bluesky",
+          "text": "Shipping consistent multi-channel social posts requires discipline across image aspect ratios, safe-zone margins, concise hooks, descriptive alt text, and realistic character budgets. When teams skip channel adaptation and paste long paragraphs into tight microblog feeds, readers drop off before reaching the point of the entire announcement or seeing the core evidence."
+        },
+        "language": "en"
+      },
+      "expect": {
+        "ok": false,
+        "must_contain_codes": ["social_copy_max_chars_exceeded"]
+      }
+    },
+    {
+      "id": "social_copy_thread_unsupported_linkedin",
+      "evaluator": "social_copy_lint",
+      "description": "Providing a multi-post thread on LinkedIn (supports_thread=false) fails with social_copy_thread_unsupported.",
+      "input": {
+        "variant": {
+          "channel": "linkedin",
+          "text": "One clear observation from auditing 30 product launch posts.",
+          "thread": [
+            "Second part that LinkedIn cannot publish as a native thread."
+          ]
+        },
+        "language": "en"
+      },
+      "expect": {
+        "ok": false,
+        "must_contain_codes": ["social_copy_thread_unsupported"]
+      }
+    },
+    {
+      "id": "social_copy_thread_supported_x",
+      "evaluator": "social_copy_lint",
+      "description": "Valid 2-part thread on x-twitter (supports_thread=true) with concise items passes with zero issues.",
+      "input": {
+        "variant": {
+          "channel": "x-twitter",
+          "text": "We cut static campaign build time from 3 hours to 18 minutes by moving data cards onto HTML layouts.",
+          "thread": [
+            "Every card pulls colours and bundled fonts straight from the Board so typography stays crisp on phones."
+          ]
+        },
+        "language": "en"
+      },
+      "expect": {
+        "ok": true,
+        "exact_codes": []
+      }
+    },
+    {
+      "id": "social_copy_first_comment_unsupported_threads",
+      "evaluator": "social_copy_lint",
+      "description": "Using first_comment on Threads (supports_first_comment=false) fails with social_copy_first_comment_unsupported.",
+      "input": {
+        "variant": {
+          "channel": "threads",
+          "text": "Short candid note from today's test batch.",
+          "first_comment": "Full link in comment: https://example.com/notes"
+        },
+        "language": "en"
+      },
+      "expect": {
+        "ok": false,
+        "must_contain_codes": ["social_copy_first_comment_unsupported"]
+      }
+    },
+    {
+      "id": "social_copy_fold_hook_warning",
+      "evaluator": "social_copy_lint",
+      "description": "LinkedIn post whose opening line exceeds the 210-char fold cutoff emits craft warning social_copy_fold_hook.",
+      "input": {
+        "variant": {
+          "channel": "linkedin",
+          "text": "After testing twenty-four separate landing page layouts across six customer segments over the course of an entire quarter without changing pricing or onboarding copy at all, we finally noticed why almost half of mobile visitors stalled right before checkout.\n\nShort second paragraph with the concrete fix."
+        },
+        "language": "en"
+      },
+      "expect": {
+        "ok": true,
+        "must_contain_codes": ["social_copy_fold_hook"]
+      }
+    },
+    {
+      "id": "social_copy_split_url_warning",
+      "evaluator": "social_copy_lint",
+      "description": "LinkedIn post embedding an external URL in main text without first_comment emits social_copy_split_url.",
+      "input": {
+        "variant": {
+          "channel": "linkedin",
+          "text": "We published our Q4 checkout latency measurements at https://example.com/q4-latency-report."
+        },
+        "language": "en"
+      },
+      "expect": {
+        "ok": true,
+        "must_contain_codes": ["social_copy_split_url"]
+      }
+    },
+    {
+      "id": "social_copy_too_many_hashtags_pinterest",
+      "evaluator": "social_copy_lint",
+      "description": "Pinterest post containing hashtags when max_hashtags=0 emits social_copy_too_many_hashtags.",
+      "input": {
+        "variant": {
+          "channel": "pinterest",
+          "text": "Minimal cedar espresso bar setup for small studio kitchens. #coffee #interior"
+        },
+        "language": "en"
+      },
+      "expect": {
+        "ok": true,
+        "must_contain_codes": ["social_copy_too_many_hashtags"]
+      }
+    },
+    {
+      "id": "social_copy_hex_leak_ignored_as_hashtag",
+      "evaluator": "social_copy_lint",
+      "description": "CSS hex color #ffffff inside Pinterest copy flags social_copy_hex_leak without falsely tripping social_copy_too_many_hashtags.",
+      "input": {
+        "variant": {
+          "channel": "pinterest",
+          "text": "Clean matte ceramic pour-over kettle on #ffffff stone counter for bright studio kitchens."
+        },
+        "language": "en"
+      },
+      "expect": {
+        "ok": true,
+        "must_contain_codes": ["social_copy_hex_leak"],
+        "must_not_contain_codes": ["social_copy_too_many_hashtags"]
+      }
+    },
+    {
+      "id": "social_copy_alt_text_too_long",
+      "evaluator": "social_copy_lint",
+      "description": "Pinterest alt_text exceeding alt_text_max=500 fails with hard error social_copy_alt_text_too_long.",
+      "input": {
+        "variant": {
+          "channel": "pinterest",
+          "text": "Step-by-step cold brew concentrate guide for summer mornings.",
+          "media_refs": ["p1"],
+          "alt_text": {
+            "p1": "Overhead photograph of a glass carafe filled with dark cold brew coffee beside coarse ground beans, a stainless steel mesh filter, a digital kitchen scale reading eighty grams, two chilled rocks glasses filled with clear ice cubes, a wooden stirring spoon, a linen kitchen towel folded along the left edge, and printed brewing ratios in clean dark type across a sunlit limestone countertop with soft morning window shadows falling diagonally from the right side of the studio kitchen frame while steam rises gently nearby."
+          }
+        },
+        "language": "en",
+        "valid_panel_ids": ["p1"]
+      },
+      "expect": {
+        "ok": false,
+        "must_contain_codes": ["social_copy_alt_text_too_long"]
+      }
+    },
+    {
+      "id": "social_copy_missing_alt_text_warning",
+      "evaluator": "social_copy_lint",
+      "description": "Instagram post referencing panel p1 without alt_text emits social_copy_missing_alt_text.",
+      "input": {
+        "variant": {
+          "channel": "instagram",
+          "text": "Fresh roast every Tuesday morning.\n\nSmall batches logged by hand so every bag pulls clean.",
+          "media_refs": ["p1"]
+        },
+        "language": "en",
+        "valid_panel_ids": ["p1"]
+      },
+      "expect": {
+        "ok": true,
+        "must_contain_codes": ["social_copy_missing_alt_text"]
+      }
+    },
+    {
+      "id": "social_copy_en_cliche_warning",
+      "evaluator": "social_copy_lint",
+      "description": "English post using banned headline clichés and AI-slop phrases ('Elevate your', 'delve', 'game-changer') emits social_copy_cliche.",
+      "input": {
+        "variant": {
+          "channel": "linkedin",
+          "text": "Elevate your marketing team today.\n\nLet's delve into why this workflow is a true game-changer for founders."
+        },
+        "language": "en"
+      },
+      "expect": {
+        "ok": true,
+        "must_contain_codes": ["social_copy_cliche"]
+      }
+    },
+    {
+      "id": "social_copy_bhs_ijekavian_leak",
+      "evaluator": "social_copy_lint",
+      "description": "BHS ijekavian Account post containing ekavian forms ('rešenje', 'uvek', 'vreme') emits social_copy_bhs_ekavian_leak.",
+      "input": {
+        "variant": {
+          "channel": "instagram",
+          "text": "Naše rešenje uvek štedi vreme na svakoj kampanji."
+        },
+        "language": "sr",
+        "dialect": "ijekavian"
+      },
+      "expect": {
+        "ok": true,
+        "must_contain_codes": ["social_copy_bhs_ekavian_leak"]
+      }
+    },
+    {
+      "id": "social_copy_bhs_ijekavian_clean",
+      "evaluator": "social_copy_lint",
+      "description": "Clean Montenegrin/BHS ijekavian post ('rješenje', 'uvijek', 'vrijeme') with alt text passes with zero issues.",
+      "input": {
+        "variant": {
+          "channel": "instagram",
+          "text": "Naše rješenje uvijek štedi vrijeme na svakoj kampanji.",
+          "media_refs": ["p1"],
+          "alt_text": {
+            "p1": "Prikaz gotovog vizuala za kampanju sa jasnim naslovom i logotipom brenda."
+          }
+        },
+        "language": "sr",
+        "dialect": "ijekavian",
+        "valid_panel_ids": ["p1"]
+      },
+      "expect": {
+        "ok": true,
+        "exact_codes": []
+      }
+    },
+    {
+      "id": "social_copy_too_many_images_x",
+      "evaluator": "social_copy_lint",
+      "description": "X / Twitter post attaching 5 media_refs when max_images=4 fails with hard error social_copy_too_many_images.",
+      "input": {
+        "variant": {
+          "channel": "x-twitter",
+          "text": "Five charts from our Q4 benchmark run.",
+          "media_refs": ["p1", "p2", "p3", "p4", "p5"],
+          "alt_text": {
+            "p1": "Chart 1",
+            "p2": "Chart 2",
+            "p3": "Chart 3",
+            "p4": "Chart 4",
+            "p5": "Chart 5"
+          }
+        },
+        "language": "en",
+        "valid_panel_ids": ["p1", "p2", "p3", "p4", "p5"]
+      },
+      "expect": {
+        "ok": false,
+        "must_contain_codes": ["social_copy_too_many_images"]
+      }
+    }
+  ]
+}

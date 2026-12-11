@@ -1,0 +1,659 @@
+# Declarative catalog of 62 AI-native static creative presets (`packs/static/presets.yaml`).
+# Presets are data, not code: each entry maps a preset slug to one visual archetype and
+# declarative behavioral flags consumed by `core/static_compose.py` and `core/plans.py`.
+version: 1
+presets:
+  # --- PRODUCT HERO (studio) -> hero-shot ---
+  product-hero:
+    label: Product Hero
+    archetype: PRODUCT HERO (studio)
+    formats: [social-post, social-story, social-carousel, video-thumbnail]
+    note: >-
+      Clean iconic hero on a crafted set — dramatic directional light, real material surface,
+      generous breathing room; vary surface, angle, and light to match the brand world, never a
+      generic seamless void.
+  automotive:
+    label: Automotive
+    archetype: PRODUCT HERO (studio)
+    formats: [social-post, social-story, video-thumbnail]
+    note: >-
+      Cinematic vehicle hero — directional light raking bodywork, location or architectural studio
+      flattering form and stance; faithful vehicle geometry, no invented spec, badge, or plate.
+  beauty:
+    label: Beauty
+    archetype: PRODUCT HERO (studio)
+    formats: [social-post, social-story, social-carousel]
+    note: >-
+      Luxe glossy or tactile surface (stone, ceramic, travertine, water sheen), soft gradient light,
+      clean ingredient or cream-texture cue; restrained and premium, no invented claim or shade.
+  exploded-view:
+    label: Exploded View
+    archetype: PRODUCT HERO (studio)
+    look: photo
+    product_view: opened
+    stated_items: parts
+    own_framing: true
+    formats: [social-post, social-story, social-carousel]
+    note: >-
+      Studio deconstruction along one clean axis; show only fact-stated parts or ingredients listed
+      in props, otherwise separate visible layers and real product texture alone.
+  knolling:
+    label: Knolling
+    archetype: PRODUCT HERO (studio)
+    look: photo
+    stated_items: contents
+    own_framing: true
+    formats: [social-post, social-carousel]
+    note: >-
+      Directly overhead flat-lay at crisp right angles with even spacing and soft even daylight;
+      include only fact-stated contents beside the product, else product and packaging alone.
+  asmr-macro:
+    label: ASMR Macro
+    archetype: PRODUCT HERO (studio)
+    look: photo
+    product_view: macro
+    own_framing: true
+    formats: [social-post, social-story]
+    note: >-
+      Extreme tactile close-up of the product's own texture or material filling the frame under
+      raking micro-detail light; unmistakably this exact product; no invented texture or claim.
+  teaser:
+    label: Teaser
+    archetype: PRODUCT HERO (studio)
+    look: photo
+    product_view: hidden
+    own_framing: true
+    formats: [social-post, social-story, video-thumbnail]
+    note: >-
+      Product almost hidden in deep sculpted darkness with a precise sliver of rim light revealing
+      edge or silhouette plus one short anticipation line; no invented launch date or price.
+  floor-plan-3d:
+    label: Floor Plan -> 3D
+    archetype: PRODUCT HERO (studio)
+    look: photo
+    own_framing: true
+    logo_on_request: true
+    floor_plan: true
+    formats: [social-post, social-carousel]
+    note: >-
+      Photoreal 3D isometric architectural cutaway (no roof, low walls) matching an attached 2D
+      floor plan room for room, wall for wall, door and window exact; zero text inside the model.
+  ecommerce-packshot:
+    label: White Background Packshot
+    archetype: PRODUCT HERO (studio)
+    look: photo
+    own_framing: true
+    subject_photo: product
+    deliverable: photo
+    formats: [social-post, plain-picture]
+    note: >-
+      Clean marketplace packshot: real product alone centered on seamless pure white with soft
+      natural contact shadow filling most of the frame; no text, logo, or extra props.
+  ecommerce-infographic:
+    label: Feature Infographic
+    archetype: PRODUCT HERO (studio)
+    look: photo
+    own_framing: true
+    subject_photo: product
+    step_marks: callouts
+    cta_on_request: true
+    formats: [social-post, social-carousel, social-story]
+    note: >-
+      Centered product on a clean light or brand-anchored studio ground with crisp thin leader-line
+      feature callouts pointing to exact real parts; use only verified fact-stated features.
+  ecommerce-dimensions:
+    label: Size & Dimensions
+    archetype: PRODUCT HERO (studio)
+    look: photo
+    own_framing: true
+    subject_photo: product
+    step_marks: callouts
+    cta_on_request: true
+    formats: [social-post, social-carousel]
+    note: >-
+      Straight front architectural view on clean light ground with thin dimension lines and exact
+      supplied measurements along real edges; never invent measurements.
+  store-banner:
+    label: Shop Banner / Hero
+    archetype: PRODUCT HERO (studio)
+    look: graphic
+    own_framing: true
+    aspect: "16:9"
+    plain_cta: true
+    split_banner: true
+    formats: [social-post, video-thumbnail]
+    note: >-
+      Bold razor-clean split-half banner (stacked on tall frames): solid brand-color copy half
+      holding left-aligned headline, short line, and clean CTA inside the copy half, paired with a
+      brightly lit studio set holding the exact product or brand world.
+  ecommerce-colours:
+    label: Colour Variants
+    archetype: PRODUCT HERO (studio)
+    look: photo
+    own_framing: true
+    subject_photo: product
+    colour_variants: true
+    step_marks: callouts
+    max_labels: 6
+    cta_on_request: true
+    formats: [social-post, social-carousel]
+    note: >-
+      Same exact unit repeated side-by-side on a clean light ground in each verified colour option,
+      with a crisp small colour label beneath each unit.
+
+  # --- IN CONTEXT / LIFESTYLE -> lifestyle ---
+  in-context:
+    label: In Context / Lifestyle
+    archetype: IN CONTEXT / LIFESTYLE
+    formats: [social-post, social-story, social-carousel, video-thumbnail]
+    note: >-
+      Product staged where it actually lives and is used inside a real, specific scene in motivated
+      natural light; the direct antidote to floating-in-a-void studio slop.
+  real-estate:
+    label: Real Estate
+    archetype: IN CONTEXT / LIFESTYLE
+    formats: [social-post, social-story, social-carousel, video-thumbnail]
+    note: >-
+      Wide establishing architectural frame of the real interior or exterior plus one warm lived-in
+      detail under honest natural light; never fabricate price, address, view, or amenities.
+  funny:
+    label: Funny
+    archetype: IN CONTEXT / LIFESTYLE
+    formats: [social-post, social-story]
+    note: >-
+      One absurd-but-true real-world situation landing a 1-second visual joke on the product's real
+      benefit; warm joke on the situation, never at the buyer's expense; no invented claims.
+  notification:
+    label: Notification
+    archetype: IN CONTEXT / LIFESTYLE
+    needs: app
+    look: photo
+    step_marks: notifications
+    own_framing: true
+    formats: [social-post, social-story]
+    render_line: >-
+      Photograph a clean unbranded smartphone lock screen resting in a real lived-in setting or
+      relaxed hand showing only the time and 1-2 crisp translucent notification banners from the
+      brand's own app (plain brand-color rounded tile icon, brand name, and exact short message);
+      no phone-maker logo, no OS chrome clutter, and no other apps.
+    note: >-
+      Generic unbranded phone lock screen photographed in a real contextual setting with 1-2 real
+      notifications from the brand's own service; screen shows only clock and these exact cards.
+  real-estate-exterior:
+    label: Exterior Hero
+    archetype: IN CONTEXT / LIFESTYLE
+    look: photo
+    property: true
+    subject_photo: property
+    cta_on_request: true
+    formats: [social-post, social-story, social-carousel, video-thumbnail]
+    note: >-
+      Real supplied property exterior photo or architectural render finished in its best honest
+      golden or blue-hour light; facade, floors, balconies, and setting remain exact.
+  real-estate-interior:
+    label: Interior Lifestyle
+    archetype: IN CONTEXT / LIFESTYLE
+    look: photo
+    property: true
+    subject_photo: property
+    cta_on_request: true
+    formats: [social-post, social-story, social-carousel]
+    note: >-
+      Real supplied interior space styled lived-in with warm natural daylight, tasteful architectural
+      furniture, and one subtle human detail while keeping walls, windows, floors, and view exact.
+  ecommerce-lifestyle:
+    label: Lifestyle in Use
+    archetype: IN CONTEXT / LIFESTYLE
+    look: photo
+    subject_photo: product
+    cta_on_request: true
+    formats: [social-post, social-story, social-carousel]
+    note: >-
+      Real product in a believable everyday buyer setting in natural light (hands or person where
+      fitting) preserving exact photo fidelity and true physical scale.
+  ecommerce-in-hand:
+    label: In Hand / Real Size
+    archetype: IN CONTEXT / LIFESTYLE
+    look: photo
+    own_framing: true
+    subject_photo: product
+    cta_on_request: true
+    formats: [social-post, social-story]
+    note: >-
+      Real product held close up in one relaxed natural human hand (five natural fingers, real grip)
+      in soft daylight at exact true physical scale.
+  ecommerce-unboxing:
+    label: Unboxing
+    archetype: IN CONTEXT / LIFESTYLE
+    look: photo
+    own_framing: true
+    subject_photo: product
+    cta_on_request: true
+    formats: [social-post, social-story, social-carousel]
+    note: >-
+      Overhead unboxing moment with the exact product lifted from an open box (real box photo or
+      plain unmarked brand-color box with cream tissue); zero invented inserts or gifts.
+
+  # --- EDITORIAL / BRAND-WORLD -> lifestyle ---
+  editorial:
+    label: Editorial / Brand-World
+    archetype: EDITORIAL / BRAND-WORLD
+    formats: [social-post, social-story, social-carousel, video-thumbnail]
+    note: >-
+      Magazine lookbook mood selling a cohesive brand world, material texture, and feeling; strong
+      for hospitality, real estate, travel, beauty, design hardware, and premium authority.
+  fashion:
+    label: Fashion
+    archetype: EDITORIAL / BRAND-WORLD
+    formats: [social-post, social-story, social-carousel]
+    note: >-
+      Editorial lookbook moment in a real architectural or street scene with natural movement and
+      magazine lighting; garment worn faithfully or product carried naturally.
+  press-editorial:
+    label: Press / Editorial
+    archetype: EDITORIAL / BRAND-WORLD
+    formats: [social-post, social-story, social-carousel]
+    note: >-
+      Refined Swiss or magazine editorial print layout with crisp typographic hierarchy, hairline
+      rules, and authoritative brand-world photography; real verified facts only, never impersonate
+      a real publication.
+  mission-values:
+    label: Mission & Values
+    archetype: EDITORIAL / BRAND-WORLD
+    formats: [social-post, social-story, social-carousel]
+    note: >-
+      Brand-manifesto editorial frame pairing one grounded values-led statement with tactile brand
+      world photography or architectural material texture; real mission facts only.
+  mini-me:
+    label: Me + mini-me
+    archetype: EDITORIAL / BRAND-WORLD
+    own_framing: true
+    logo_on_request: true
+    formats: [social-post, social-story]
+    note: >-
+      Full-body photoreal person in a clean minimalist studio resting a hand beside a tiny 3D
+      mini-me figure in the exact same outfit looking up; recognizable face, no extra people.
+  imagination:
+    label: Imagination
+    archetype: EDITORIAL / BRAND-WORLD
+    visual_metaphor: true
+    formats: [social-post, social-story, video-thumbnail]
+    note: >-
+      One deliberate impossible photoreal visual metaphor (impossible scale, world formed from the
+      product's substance, or surreal landscape of the benefit) in the brand's light and palette.
+  poster:
+    label: Poster
+    archetype: EDITORIAL / BRAND-WORLD
+    look: graphic
+    formats: [social-post, social-story, social-carousel]
+    note: >-
+      Edge-to-edge designed graphic poster (screen-print, Swiss typographic, retro travel, or
+      risograph) in a disciplined brand palette with bold integrated title; never framed on a wall.
+  clay-diorama:
+    label: Clay Diorama
+    archetype: EDITORIAL / BRAND-WORLD
+    look: photo
+    scale_play: true
+    own_framing: true
+    formats: [social-post, social-story]
+    note: >-
+      Photoreal product staged giant via intentional scale play inside a handmade plasticine
+      miniature diorama with tilt-shift depth and sculpted tool marks; scenery only, no clay people.
+  scrapbook:
+    label: Scrapbook
+    archetype: EDITORIAL / BRAND-WORLD
+    look: graphic
+    snapshots: true
+    copy_as_notes: true
+    formats: [social-post, social-story]
+    render_line: >-
+      Edge-to-edge tactile scrapbook collage with torn paper, subtle tape, wordless graphic marks,
+      and 3-5 cut-out photos showing the product in real moments; approved copy appears as clean
+      handwritten-style notes, the only writing on the page.
+    note: >-
+      Full-bleed scrapbook collage of cut-out candid photos with approved copy written as short
+      handwritten notes on the page itself; CTA reads as a note line, never a UI button.
+  cinematic-portrait:
+    label: Cinematic Portrait
+    archetype: EDITORIAL / BRAND-WORLD
+    look: photo
+    own_framing: true
+    logo_on_request: true
+    own_photo: true
+    cta_on_request: true
+    formats: [social-post, social-story, video-thumbnail]
+    render_line: >-
+      Full-bleed feature-film still preserving the attached person's exact face, features, hair,
+      and build in one brand-fitted atmosphere with motivated cinema lighting, shallow optical depth,
+      and fine natural film grain.
+    note: >-
+      Requester's own portrait rendered as a full-bleed feature-film still with exact likeness in a
+      brand-fitted setting.
+  illustrated-portrait:
+    label: Illustrated Portrait
+    archetype: EDITORIAL / BRAND-WORLD
+    look: graphic
+    drawn: true
+    own_framing: true
+    logo_on_request: true
+    own_photo: true
+    cta_on_request: true
+    formats: [social-post, social-story]
+    render_line: >-
+      Edge-to-edge minimalist hand-drawn editorial illustration poster with clean ink linework,
+      flat muted brand colour fills, and warm paper ground preserving the recognizable person;
+      never caricature and never shown framed on a wall.
+    note: >-
+      Minimalist hand-drawn editorial illustration poster preserving the recognizable person.
+  real-estate-materials:
+    label: Building Materials
+    archetype: EDITORIAL / BRAND-WORLD
+    look: photo
+    property: true
+    step_marks: callouts
+    cta_on_request: true
+    formats: [social-post, social-carousel]
+    note: >-
+      Refined architectural cutaway showing facade, glazing, insulation, or finish layers separated
+      cleanly in depth beside the building; label only verified brief-stated materials.
+  real-estate-location:
+    label: Location & Amenities
+    archetype: EDITORIAL / BRAND-WORLD
+    property: true
+    step_marks: callouts
+    cta_on_request: true
+    formats: [social-post, social-story, social-carousel]
+    note: >-
+      Editorial aerial or architectural setting view with crisp minimal callout pins labelling
+      verified nearby landmarks and exact stated walking/driving minutes; never invent distances.
+  ecommerce-catalogue:
+    label: Catalogue / Shop Post
+    archetype: EDITORIAL / BRAND-WORLD
+    needs: products
+    subject_photo: products
+    look: photo
+    own_framing: true
+    step_marks: callouts
+    product_tags: true
+    max_products: 6
+    max_labels: 6
+    label_chars: 60
+    cta_on_request: true
+    formats: [social-post, social-carousel]
+    note: >-
+      2-6 real products arranged in a clean equal-tile brand-anchored grid or styled table scene,
+      each tagged neatly with its exact supplied product name and verified price.
+  travel-destination:
+    label: Destination Hero
+    archetype: EDITORIAL / BRAND-WORLD
+    look: photo
+    cta_on_request: true
+    formats: [social-post, social-story, social-carousel, video-thumbnail]
+    note: >-
+      Real supplied destination photography (coast, bay, mountains, streets) in vivid honest golden
+      or coastal light with generous sky/water negative space for clean editorial typography;
+      include nights, dates, or prices only if supplied.
+  travel-itinerary:
+    label: Itinerary / Route
+    archetype: EDITORIAL / BRAND-WORLD
+    look: graphic
+    own_framing: true
+    step_marks: callouts
+    max_labels: 6
+    cta_on_request: true
+    formats: [social-post, social-story, social-carousel]
+    note: >-
+      Refined editorial illustrated regional route map connecting up to 6 verified brief-named stops
+      in exact journey order along one clean plotted route line; crisp legible place names only.
+
+  # --- BOLD TYPOGRAPHIC -> quote-manifesto ---
+  bold-type:
+    label: Bold Typographic
+    archetype: BOLD TYPOGRAPHIC
+    look: graphic
+    formats: [social-post, social-story, social-carousel, video-thumbnail]
+    note: >-
+      Words ARE the visual design: bold confident architectural typography, crisp grid tension,
+      and brand colour discipline with product or subtle UI cue supporting; real verified facts only.
+  notes-screenshot:
+    label: Notes Screenshot
+    archetype: BOLD TYPOGRAPHIC
+    look: graphic
+    screenshot: true
+    own_framing: true
+    formats: [social-post, social-story]
+    render_line: >-
+      Full-bleed clean generic smartphone notes or checklist screen in the brand's tonal palette
+      with zero real OS/app branding; render the exact approved copy verbatim on the page with any
+      bound product placed neatly as a crisp sticker or pasted photo.
+    note: >-
+      Full-bleed generic phone notes or checklist screen carrying exact approved copy verbatim;
+      never invent extra checklist bullets or real app UI chrome.
+  ugly-ad:
+    label: Ugly Ad
+    archetype: BOLD TYPOGRAPHIC
+    look: graphic
+    crude: true
+    formats: [social-post, social-story]
+    render_line: >-
+      Intentionally raw homemade desktop-paint aesthetic with crooked high-contrast type, blunt
+      hand-drawn arrows, and clashing pattern-interrupt colour blocks while keeping every word
+      spelled verbatim and the bound product photo completely faithful underneath.
+    note: >-
+      Intentionally crude lo-fi pattern-interrupt aesthetic with verbatim spelling and faithful
+      product fidelity underneath.
+  quiz:
+    label: Quiz / Poll
+    archetype: BOLD TYPOGRAPHIC
+    step_marks: letters
+    formats: [social-post, social-story]
+    note: >-
+      Playful question headline above 3 side-by-side panels labeled A, B, C illustrating relatable
+      everyday scenarios with exact approved short labels only.
+
+  # --- UGC / AUTHENTIC -> ugc-authentic ---
+  ugc:
+    label: UGC / Authentic
+    archetype: UGC / AUTHENTIC
+    formats: [social-post, social-story, video-thumbnail]
+    note: >-
+      Candid imperfect customer phone snapshot in an honest lived-in real setting with natural
+      window daylight, real skin texture, and natural five-finger grip; never polished studio slop.
+  influencer:
+    label: Influencer / iPhone
+    archetype: UGC / AUTHENTIC
+    creator_post: true
+    own_framing: true
+    formats: [social-post, social-story, video-thumbnail]
+    note: >-
+      Aspirational planned-candid creator phone post in golden-hour daylight or crisp phone color
+      science, real skin pores, subtle sensor grain, and honest lifestyle environment.
+  meme:
+    label: Meme
+    archetype: UGC / AUTHENTIC
+    look: photo
+    cta_on_request: true
+    joke_copy: true
+    lettering: "classic meme lettering: heavy condensed white capitals with a thin black outline"
+    formats: [social-post, social-story]
+    render_line: >-
+      Original candid real-life snapshot with heavy condensed white uppercase meme lettering
+      outlined crisply in black across the top band; zero stock meme templates, celebrities, rival
+      brands, or watermarks.
+    note: >-
+      Relatable setup/punchline caption over one original candid snapshot holding or using the
+      product; never reuse famous meme templates or rival marks.
+  photo-dump:
+    label: Photo Dump
+    archetype: UGC / AUTHENTIC
+    look: photo
+    snapshots: true
+    copy_as_notes: true
+    formats: [social-post, social-story]
+    note: >-
+      3-5 candid printed film or Polaroid snapshots laid naturally on one tactile real surface with
+      approved copy appearing as clean handwritten notes; prints carry no invented dates or text.
+  y2k-digicam:
+    label: Y2K Digicam
+    archetype: UGC / AUTHENTIC
+    look: photo
+    own_framing: true
+    logo_on_request: true
+    own_photo: true
+    copy_on_request: true
+    date_stamp: true
+    found_snapshot: true
+    formats: [social-post, social-story]
+    render_line: >-
+      Authentic early-2000s compact digital camera snapshot with direct on-camera flash, crisp hard
+      shadows, warm-slightly-off white balance, soft optical edge focus, subtle sensor noise, and
+      an open bottom-right corner clear of text.
+    note: >-
+      Found early-2000s compact digicam direct-flash snapshot of the real subject mid-moment; no
+      modern smartphones and no text unless explicitly requested.
+
+  # --- OFFER / PROMO -> hero-shot ---
+  offer:
+    label: Offer / Promo
+    archetype: OFFER / PROMO
+    needs: offer
+    formats: [social-post, social-story, social-carousel]
+    note: >-
+      Verified deal or transparent pricing leads boldly in brand colour beside the product or brand
+      world; use only real supplied pricing or offer figures, never fabricate discounts.
+  travel-deal:
+    label: Last-Minute Deal
+    archetype: OFFER / PROMO
+    needs: offer
+    look: photo
+    cta_on_request: true
+    formats: [social-post, social-story, social-carousel]
+    note: >-
+      Verified transparent price or rate leads cleanly beside vivid destination or travel
+      photography with a compact subtle detail badge; use exact supplied figures only.
+
+  # --- BEFORE / AFTER -> before-after ---
+  before-after:
+    label: Before / After
+    archetype: BEFORE / AFTER
+    formats: [social-post, social-story, social-carousel]
+    note: >-
+      Two-panel transformation of the exact same subject or room under identical framing so the
+      before-to-after contrast reads in one glance; honest category-appropriate outcomes only.
+  real-estate-day-night:
+    label: Day to Night
+    archetype: BEFORE / AFTER
+    look: photo
+    property: true
+    subject_photo: property
+    cta_on_request: true
+    formats: [social-post, social-story, social-carousel]
+    note: >-
+      Real supplied property photo split cleanly down the center: bright sunlit daytime architecture
+      on the left seamlessly transitioning into warm illuminated twilight dusk on the right with
+      identical building geometry across both halves.
+
+  # --- COMPARISON / VERSUS -> comparison-vs ---
+  comparison-vs:
+    label: Comparison / Versus
+    archetype: COMPARISON / VERSUS
+    formats: [social-post, social-story, social-carousel]
+    note: >-
+      Single cohesive split frame contrasting the brand's calm structured solution against an
+      unbranded old, cluttered, or generic alternative; never name or show a real competitor.
+  comparison-table:
+    label: Comparison Table
+    archetype: COMPARISON / VERSUS
+    look: graphic
+    step_marks: rows
+    own_framing: true
+    formats: [social-post, social-story, social-carousel]
+    render_line: >-
+      Clean modern typeset two-column comparison card on a disciplined brand ground with 3-4 crisp
+      rows of real facts: muted neutral column showing ✗ for the old fragmented way versus saturated
+      brand-accent column showing ✓ for the brand's solution; keep every row crisp and legible with
+      zero invented footnotes or named competitors.
+    note: >-
+      Clean typeset two-column comparison graphic contrasting generic old friction (✗) against the
+      brand's verified advantage (✓); never name real competitors or fabricate figures.
+
+  # --- PROBLEM -> SOLUTION -> problem-solution ---
+  problem-solution:
+    label: Problem -> Solution
+    archetype: PROBLEM -> SOLUTION
+    formats: [social-post, social-story, social-carousel]
+    note: >-
+      Two-beat visual contrast: name the concrete everyday pain on the cool cluttered side and show
+      the brand resolving it into a bright calm structured state; honest real pains only.
+  comic-strip:
+    label: Comic Strip
+    archetype: PROBLEM -> SOLUTION
+    look: graphic
+    snapshots: true
+    step_marks: captions
+    drawn: true
+    formats: [social-post, social-carousel]
+    render_line: >-
+      3-panel bold editorial comic strip with clean ink outlines and flat brand-harmonized colour
+      fills moving from everyday problem to solution to satisfied outcome, with exact short
+      approved panel captions only.
+    note: >-
+      3-panel illustrated comic strip moving from problem to product/service resolution to outcome
+      with verbatim short captions.
+
+  # --- SINGLE-PRESET ARCHETYPES & FREESTYLE ---
+  social-proof:
+    label: Social Proof
+    archetype: SOCIAL PROOF / TESTIMONIAL
+    needs: proof
+    formats: [social-post, social-story, social-carousel]
+    note: >-
+      Real verified customer rating, review count, or factual proof anchored with authentic brand
+      photography or refined proof card; never invent ratings, names, or placeholder quotes.
+  statistics-data:
+    label: Statistics & Data
+    archetype: STAT PANEL / DATA
+    look: graphic
+    step_marks: stats
+    formats: [social-post, social-story, social-carousel]
+    note: >-
+      2-4 verified quantitative metrics arranged as bold architectural bento stat cards or clean
+      editorial data blocks with crisp visual hierarchy; exact verified figures only, never
+      invented numbers.
+  how-to:
+    label: How-to / Steps
+    archetype: NUMBERED HOW-TO / STEPS
+    formats: [social-post, social-story, social-carousel]
+    note: >-
+      Clean numbered multi-panel visual guide (1, 2, 3 up to 4 steps) showing real product or
+      service workflow in consistent lighting and brand typography.
+  bundle:
+    label: Bundle & Combo
+    archetype: BUNDLE / SET
+    needs: products
+    formats: [social-post, social-carousel]
+    note: >-
+      Multiple real products composed together as one curated set on a unified tactile surface with
+      a clear set headline; real supplied bundles only.
+  gift:
+    label: Gift & Occasion
+    archetype: GIFT / OCCASION
+    formats: [social-post, social-story]
+    note: >-
+      Product staged as a thoughtful gift with tactile wrapping, ribbon, or occasion detail in warm
+      editorial light and generous copy space.
+  seasonal:
+    label: Seasonal Moment
+    archetype: SEASONAL MOMENT
+    formats: [social-post, social-story, social-carousel]
+    note: >-
+      Product anchored naturally in the season's authentic light, weather, and material palette;
+      include seasonal promo wording only when verified.
+  freestyle:
+    label: Freestyle
+    archetype: null
+    formats: [social-post, social-story, social-carousel, video-thumbnail]
+    note: >-
+      No preset archetype pinned: Art Director selects the strongest bespoke composition fitting
+      the brand's vertical DNA, real photography, and human truth while obeying every fact, copy,
+      and logo rule.

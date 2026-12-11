@@ -1,0 +1,49 @@
+<!--layout
+{"layout": "over-picture",
+ "what": "A short headline, a short ask and a logo over one picture that fills the frame.",
+ "when": "One strong picture with a calm part, and few words: a headline of two to four words and an ask of one or two.",
+ "slots": {"picture": {"type": "picture", "required": true},
+           "headline": {"type": "text", "required": true, "max": 28, "rows": 3, "face": "display"},
+           "ask": {"type": "text", "max": 14, "rows": 1, "face": "display"},
+           "logo": {"type": "logo"}},
+ "room": {"tall": ["The main subject stands in the lower half of the frame.",
+                   "The upper third of the frame stays calm and plain: nothing stands in it."],
+          "wide": ["The main subject stands in the right half of the frame.",
+                   "The left half of the frame stays calm and plain: nothing stands in it."]},
+ "evidence": "The two sentences of each shape follow measured thumbnail composition tests: a clause that only names the plain zone failed on 3 of 3 pictures, whereas naming both the subject's place and the calm zone held on 2 of 3. The grid of each shape places words over the calm zone on a veil of the board's dark colour."}
+-->
+<!-- A layout holds no pixel, no colour and no typeface: a length is a share of the frame's short side (`--u` is one
+     hundredth of it), a colour is one of the board's three, and a face is one of the kit's two tokens. `--most` is the
+     largest size a text slot may take and `--tall` its largest height, both in `--u`; the page fits the words. -->
+<style>
+  .op-picture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .op-veil { position: absolute; inset: 0; }
+  #root[data-frame="tall"] .op-veil {
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--ink) 90%, transparent) 0%,
+                color-mix(in srgb, var(--ink) 72%, transparent) 34%, transparent 62%);
+  }
+  #root[data-frame="wide"] .op-veil {
+    background: linear-gradient(to right, color-mix(in srgb, var(--ink) 92%, transparent) 0%,
+                color-mix(in srgb, var(--ink) 74%, transparent) 42%, transparent 74%);
+  }
+  .op { display: flex; flex-direction: column; align-items: flex-start; }
+  .op-logo { flex: none; width: auto; height: calc(var(--u) * 7); margin-bottom: calc(var(--u) * 5); }
+  .op-headline { font-family: var(--display); font-weight: 700; line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance;
+                 width: 100%; --most: 14; --tall: 46; }
+  .op-headline em { font-weight: 600; letter-spacing: 0; color: var(--accent); }
+  .op-ask { font-family: var(--display); font-weight: 650; line-height: 1; white-space: nowrap; --most: 4.4;
+            margin-top: calc(var(--u) * 5); padding: 0.5em 1em 0.54em; border-radius: 2em;
+            background: var(--accent); color: var(--on-accent); }
+  #root[data-frame="wide"] .op-logo { height: calc(var(--u) * 9); margin-bottom: calc(var(--u) * 2.5); }
+  #root[data-frame="wide"] .op-headline { width: 62%; --most: 26; --tall: 54; }
+  /* A wide frame's smallest type is large: the ask is a line on a bar of the accent, and no button. */
+  #root[data-frame="wide"] .op-ask { --most: 19; margin-top: calc(var(--u) * 2.5); padding: 0; border-radius: 0;
+                                     background: none; color: var(--paper); box-shadow: inset 0 -0.12em var(--accent); }
+</style>
+<img data-slot="picture" class="op-picture" alt="" />
+<div class="op-veil"></div>
+<div id="safe" class="op">
+  <img data-slot="logo" class="op-logo" alt="" />
+  <div data-slot="headline" class="op-headline"></div>
+  <div data-slot="ask" class="op-ask"></div>
+</div>

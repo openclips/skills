@@ -1,0 +1,140 @@
+# Declarative Video Hook, Script Craft, Copy-Test, and Shot Continuity Rules (`packs/guides/hook_rules.yaml`).
+# Read by `core/hooks.py` via `core/data.py:hook_rules()`.
+version: 1
+
+goals:
+  - views
+  - follows
+  - trust
+  - leads
+
+# 5 Eugene Schwartz buyer awareness stages (controls what enters Line 1 vs. body).
+awareness_stages:
+  - unaware
+  - problem_aware
+  - solution_aware
+  - product_aware
+  - most_aware
+
+formulas:
+  - PAS
+  - BAB
+  - AIDA
+  - paradox-payoff
+  - problem-proof-payoff
+
+# 11 canonical hook mechanisms.
+hook_mechanisms:
+  - curiosity_gap
+  - contrarian
+  - stakes_cost
+  - specificity_numbers
+  - identity_callout
+  - in_media_res
+  - mistake_negativity
+  - transformation
+  - question
+  - timeliness_fomo
+  - authority_proof
+
+# 7 STEPPS share triggers.
+share_triggers:
+  - identity
+  - high_arousal_emotion
+  - social_currency
+  - practical_value
+  - relatability
+  - triggers
+  - story
+
+# 6-axis hook rubric (0..2 per axis, max 12) with Truth and Pull hard gates.
+rubric_axes:
+  - gap
+  - specificity
+  - truth
+  - fit
+  - voice
+  - pull
+
+rubric_scale:
+  min: 0
+  max: 2
+
+hard_gates:
+  - truth
+  - pull
+
+hard_gate_min: 1
+
+# Copy-test guard: reject 4+ consecutive words copied verbatim from a reference transcript.
+copy_test:
+  min_overlap_words: 4
+
+# Frame-0 three-channel hook limits (visual + spoken + on-screen text).
+frame0:
+  max_on_screen_words: 6
+  max_spoken_hook_words: 16
+  max_overlap_ratio: 0.70
+
+banned_openers:
+  en:
+    - hey everyone
+    - hey guys
+    - welcome back
+    - welcome to
+    - in this video
+    - today we're going to
+    - today i want to
+    - have you ever wondered
+    - imagine
+    - once upon a time
+    - did you ever wonder
+    - let me tell you
+  bhs:
+    - ćao svima
+    - cao svima
+    - zdravo svima
+    - pozdrav svima
+    - dobrodošli u
+    - dobrodosli u
+    - u ovom videu
+    - danas ćemo pričati
+    - danas cemo pricati
+    - danas pričamo
+    - da li ste se ikada zapitali
+    - zamislite
+
+banned_ai_phrases:
+  en:
+    - little did they know
+    - here's the thing
+    - what happened next will shock you
+    - delve
+    - tapestry
+    - testament
+    - game-changer
+    - unlock the power of
+    - elevate your
+    - unleash your
+    - in today's fast-paced world
+  bhs:
+    - otključajte moć
+    - otkljucajte moc
+    - podignite vaš
+    - podignite vaše
+    - podignite vašu
+    - podignite vas
+    - podignite vase
+    - revolucionirajte
+    - u današnjem brzom svijetu
+    - u danasnjem brzom svetu
+    - ono što se desilo sljedeće će vas šokirati
+
+# Strong numeric/stat claims that must be grounded in verified Account facts (`FACTS`).
+unsourced_stat_pattern: '\b\d+(?:[.,]\d+)?\s*(?:%|×|(?:percent|posto|odsto|x|million|billion|miliona|milijardi)\b)'
+
+# Required fields for every shot entry in `brief.continuity` (Payoff-first + Shot Continuity Gate).
+continuity_required_fields:
+  - initial_state
+  - dominant_action
+  - completed_end_state

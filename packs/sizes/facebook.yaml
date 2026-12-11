@@ -1,0 +1,62 @@
+# The sizes and post rules of one platform. `packs/sizes/instagram.yaml` says what each field is.
+platform: facebook
+sizes:
+  post-square:
+    title: A Facebook square feed post
+    px: [1080, 1080]
+    shape: "1:1"
+    safe: [86, 86, 994, 994]
+    seen_at: [390, 500]
+    min_cap: 22
+    evidence: >-
+      Facebook 1:1 square feed post standard (1080x1080) compiled on 2026-12-08 for ADR-0015:
+      feed chrome sits outside the media frame on mobile (`390` px) and desktop (`500` px) feeds;
+      an 86 px (~8%) inset on all edges keeps headlines, copy and brand marks well clear of frame
+      borders and album grid crops. `min_cap: 22` holds the kit's 30 px phone floor at 1080 wide.
+  post-portrait:
+    title: A Facebook 4:5 portrait feed post
+    px: [1080, 1350]
+    shape: "4:5"
+    safe: [86, 86, 994, 1264]
+    seen_at: [390, 500]
+    min_cap: 22
+    evidence: >-
+      Facebook 4:5 portrait feed post standard (1080x1350) compiled on 2026-12-08 for ADR-0015:
+      cross-posts seamlessly alongside `instagram/post-portrait` with an 86 px (~8%) inset on every
+      side so text and logos stay legible on mobile (`390` px) and desktop (`500` px) timelines.
+      `min_cap: 22` holds the kit's 30 px phone floor at 1080 wide.
+  story:
+    title: A Facebook Story vertical frame
+    px: [1080, 1920]
+    shape: "9:16"
+    safe: [90, 250, 990, 1620]
+    covered:
+      - {what: "the top profile bar and story progress indicators", box: [0, 0, 1080, 220]}
+      - {what: "the bottom reply input and reaction bar", box: [0, 1680, 1080, 1920]}
+    seen_at: [390]
+    min_cap: 22
+    evidence: >-
+      Facebook Story 1080x1920 (9:16) mobile overlay bounds compiled on 2026-12-08 for ADR-0015:
+      mirrors Meta's vertical Story chrome with top progress bars and page header across y=0..220 px
+      and bottom reply/reaction controls across y=1680..1920 px. The safe box [90, 250, 990, 1620]
+      keeps all headlines and brand marks unobstructed on phones. `min_cap: 22` holds the kit's
+      30 px phone floor at 1080 wide.
+post:
+  max_chars: 10000
+  recommended_chars: 280
+  fold_chars: 140
+  count_unit: chars
+  url_char_cost: 0
+  max_hashtags: 5
+  recommended_hashtags: 2
+  alt_text_max: 1000
+  max_images: 10
+  supports_thread: false
+  supports_first_comment: true
+  split_url_recommended: true
+  supports_pdf_carousel: false
+  style_cues:
+    - "Land the main hook inside the first 140 chars before '...See more' collapses the post in mobile feeds."
+    - "Write in direct, conversational community language and keep total copy concise (~150-280 chars) unless telling a real story."
+    - "Place external links in `first_comment` rather than the main caption to preserve organic distribution."
+    - "Use 0-2 natural hashtags and include clear `alt_text` for every visual."

@@ -1,0 +1,92 @@
+# The sizes of one platform. `packs/sizes/instagram.yaml` says what each field is.
+platform: youtube
+sizes:
+  thumbnail:
+    title: The thumbnail of a video
+    px: [1280, 720]
+    shape: "16:9"
+    safe: [64, 43, 1152, 677]
+    covered:
+      - {what: "the length badge, as it covers a thumbnail shown 120 px wide", box: [794, 475, 1280, 720]}
+      - {what: "the watch-later and queue icons", box: [1158, 0, 1280, 209]}
+      - {what: "the progress bar", box: [0, 702, 1280, 720]}
+    seen_at: [168, 120]
+    min_cap: 96
+    evidence: >-
+      Compiled on 2026-11-24 from measured YouTube 1280x720 thumbnail overlay bounds: `safe`
+      covers 0.05 to 0.90 of width and 0.06 to 0.94 of height; `covered` marks YouTube's overlays
+      including the duration badge measured on 2026-10-09 at 120 px display width; `min_cap: 96`
+      ensures a capital letter at 1280 wide stays at least 9 px high when rendered 120 px wide.
+      Fractions were converted to whole pixels of 1280x720 and rounded.
+  shorts:
+    title: A YouTube Shorts vertical frame
+    px: [1080, 1920]
+    shape: "9:16"
+    safe: [90, 260, 910, 1460]
+    covered:
+      - {what: "the right-side like, comment, share and remix action rail", box: [930, 760, 1080, 1520]}
+      - {what: "the bottom channel handle, subscribe button and title bar", box: [0, 1500, 1080, 1920]}
+    seen_at: [390]
+    min_cap: 22
+    evidence: >-
+      YouTube Shorts 1080x1920 (9:16) mobile player overlay bounds compiled on 2026-11-26: top search and status icons
+      clear above y=260 px, the right-hand engagement rail
+      (like, dislike, comments, share, remix and sound square) occupies x=930..1080 from y=760 to
+      1520 px, and the bottom channel handle, subscribe pill and multi-line title bar occupy
+      y=1500..1920 px. The safe box [90, 260, 910, 1460] clears every overlay with margin to spare.
+      `seen_at: [390]` previews mobile feed width; `min_cap: 22` holds the kit's 30 px phone floor
+      at 1080 wide. Nobody has measured a rendered Short on this record yet.
+  video-1080p:
+    title: A 16:9 YouTube 1080p landscape video
+    px: [1920, 1080]
+    shape: "16:9"
+    safe: [96, 54, 1824, 972]
+    covered:
+      - {what: "the bottom YouTube player scrub and controls bar", box: [0, 990, 1920, 1080]}
+      - {what: "the top-right info card teaser pill", box: [1660, 0, 1920, 110]}
+    seen_at: [640, 360]
+    min_cap: 32
+    evidence: >-
+      YouTube 16:9 1080p (1920x1080) landscape player overlay bounds compiled on 2026-11-26: 5% horizontal and top margins
+      (x=96..1824, y=54) paired with a 10% bottom
+      clearance (y=972) keep captions, lower-thirds and chapter cards clear of the bottom YouTube
+      player scrub/controls bar (y=990..1080). The top-right info card teaser pill occupies
+      [1660, 0, 1920, 110]. `seen_at: [640, 360]` previews standard desktop embed and mobile
+      viewport widths; `min_cap: 32` clears the kit's 30 px legibility floor at a 1080 px short side.
+      Nobody has measured a rendered 1080p long-form episode on this record yet.
+  video-4k:
+    title: A 16:9 YouTube 4K UHD landscape video
+    px: [3840, 2160]
+    shape: "16:9"
+    safe: [192, 108, 3648, 1944]
+    covered:
+      - {what: "the bottom YouTube player scrub and controls bar", box: [0, 1980, 3840, 2160]}
+      - {what: "the top-right info card teaser pill", box: [3320, 0, 3840, 220]}
+    seen_at: [640, 360]
+    min_cap: 64
+    evidence: >-
+      YouTube 16:9 4K UHD (3840x2160) landscape player overlay bounds compiled on 2026-11-26 as an exact 2x pixel scale of
+      `youtube/video-1080p`: 5% side and top
+      margins (x=192..3648, y=108) with 10% bottom clearance (y=1944) clear the bottom YouTube
+      player scrub/controls bar (y=1980..2160), while the top-right info card teaser pill occupies
+      [3320, 0, 3840, 220]. `seen_at: [640, 360]` previews desktop and mobile viewport widths;
+      `min_cap: 64` maintains exact 2x proportional legibility at a 2160 px short side. Nobody has
+      measured a rendered 4K long-form episode on this record yet.
+post:
+  max_chars: 5000
+  recommended_chars: 300
+  fold_chars: 120
+  count_unit: chars
+  url_char_cost: 0
+  max_hashtags: 5
+  recommended_hashtags: 3
+  alt_text_max: null
+  max_images: 0
+  supports_thread: false
+  supports_first_comment: false
+  split_url_recommended: false
+  supports_pdf_carousel: false
+  style_cues:
+    - "Put the primary keyword summary and concrete promise in the first 120 chars above the 'Show more' fold."
+    - "Follow with concise timestamps, key takeaways, or verified source references; keep total intro copy tight (~300 chars)."
+    - "Limit hashtags to 3-5 topic tags (YouTube displays up to 3 above the video title)."

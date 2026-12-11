@@ -1,0 +1,114 @@
+<!--layout
+{"layout": "quote-card",
+ "what": "An editorial pull-quote card in the italic serif with an optional attribution, logo and optional atmospheric picture.",
+ "when": "Stories, insight cards, founder quotes or carousel quote slides where one memorable sentence carries the whole frame.",
+ "slots": {"picture": {"type": "picture", "required": false},
+           "quote": {"type": "text", "required": true, "max": 96, "rows": 5, "face": "carry"},
+           "attribution": {"type": "text", "max": 36, "rows": 1, "face": "display"},
+           "logo": {"type": "logo"}},
+ "room": {"tall": ["The main subject stands softly near the bottom edge of the frame.",
+                   "The center and upper two-thirds of the frame stay calm and plain: nothing stands in them."],
+          "square": ["The main subject stands softly near the right edge of the frame.",
+                     "The center and left two-thirds of the frame stay calm and plain: nothing stands in them."],
+          "wide": ["The main subject stands in the right third of the frame.",
+                   "The left two-thirds of the frame stays calm and plain: nothing stands in it."]},
+ "evidence": "Designed for quote and story cards across tall, square and wide frames. Uses the kit's italic serif (`carry`) for the primary pull-quote and keeps `picture` optional so typographic quote cards render cleanly on the board's own dark ground and accent bar at zero image cost."}
+-->
+<!-- A layout holds no pixel, no colour and no typeface: every length is a share of `--u`, every colour is one of the
+     board's three tokens, and every face is a type token of `kit/static/page.html`. -->
+<style>
+  .qc-ground {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 20% 24%, color-mix(in srgb, var(--accent) 20%, transparent) 0%, transparent 58%),
+      var(--ink);
+  }
+  .qc-picture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .qc-veil { position: absolute; inset: 0; }
+  #root[data-frame="tall"] .qc-veil {
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--ink) 88%, transparent) 0%,
+                color-mix(in srgb, var(--ink) 82%, transparent) 58%, color-mix(in srgb, var(--ink) 52%, transparent) 100%);
+  }
+  #root[data-frame="square"] .qc-veil {
+    background: linear-gradient(to right, color-mix(in srgb, var(--ink) 92%, transparent) 0%,
+                color-mix(in srgb, var(--ink) 80%, transparent) 62%, color-mix(in srgb, var(--ink) 45%, transparent) 100%);
+  }
+  #root[data-frame="wide"] .qc-veil {
+    background: linear-gradient(to right, color-mix(in srgb, var(--ink) 94%, transparent) 0%,
+                color-mix(in srgb, var(--ink) 82%, transparent) 58%, transparent 88%);
+  }
+  .qc {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .qc-mark {
+    width: calc(var(--u) * 10);
+    height: calc(var(--u) * 0.7);
+    border-radius: calc(var(--u) * 0.4);
+    background: var(--accent);
+    margin-bottom: calc(var(--u) * 4);
+    flex: none;
+  }
+  .qc-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    flex: 1;
+    width: 100%;
+  }
+  .qc-quote {
+    font-family: var(--carry);
+    font-style: italic;
+    font-weight: 600;
+    line-height: 1.12;
+    text-wrap: balance;
+    color: var(--paper);
+    width: 100%;
+    --most: 9.6;
+    --tall: 52;
+  }
+  .qc-quote em { color: var(--accent); font-weight: 700; }
+  .qc-attribution {
+    font-family: var(--display);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--paper) 78%, transparent);
+    margin-top: calc(var(--u) * 4.5);
+    width: 100%;
+    --most: 3.6;
+    --tall: 8;
+  }
+  .qc-foot {
+    display: flex;
+    align-items: center;
+    width: 100%;
+  }
+  .qc-logo { flex: none; width: auto; height: calc(var(--u) * 6); }
+  #root[data-frame="square"] .qc-quote { --most: 8.6; --tall: 44; }
+  #root[data-frame="square"] .qc-attribution { margin-top: calc(var(--u) * 3.2); --most: 3.4; --tall: 7; }
+  #root[data-frame="square"] .qc-logo { height: calc(var(--u) * 5.5); }
+  #root[data-frame="wide"] .qc-body { width: 68%; }
+  #root[data-frame="wide"] .qc-mark { margin-bottom: calc(var(--u) * 3); }
+  #root[data-frame="wide"] .qc-quote { --most: 11.5; --tall: 48; }
+  #root[data-frame="wide"] .qc-attribution { margin-top: calc(var(--u) * 3); --most: 4.2; --tall: 9; }
+  #root[data-frame="wide"] .qc-logo { height: calc(var(--u) * 7.5); }
+</style>
+<div class="qc-ground"></div>
+<img data-slot="picture" class="qc-picture" alt="" />
+<div class="qc-veil"></div>
+<div id="safe" class="qc">
+  <div class="qc-body">
+    <div class="qc-mark"></div>
+    <div data-slot="quote" class="qc-quote"></div>
+    <div data-slot="attribution" class="qc-attribution"></div>
+  </div>
+  <div class="qc-foot">
+    <img data-slot="logo" class="qc-logo" alt="" />
+  </div>
+</div>

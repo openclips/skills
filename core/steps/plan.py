@@ -1,0 +1,281 @@
+"""Step `plan`: progressive-disclosure format guide (enriched with Account Memory/Playbook/Verdicts) and plan check."""
+from __future__ import annotations
+
+import yaml
+
+from core import accounts, data, files, guide, memory, perf, plans, research, runs, scope, v2_next, where, workspace
+from core.answer import Refused, agent, answer, fault, nobody
+from core.workspace import Workspace
+
+
+def run(ws: Workspace, args: dict) -> dict:
+    action = args["action"]
+    top = ws.top
+    scoped, account_id = scope.resolve(top, args, require_account=False)
+
+    if action == "guide":
+        topic = args.get("topic", "start")
+        g_args = {"topic": topic}
+        if args.get("format"):
+            g_args["format"] = args["format"]
+        if args.get("board"):
+            g_args["board"] = args["board"]
+        if args.get("part") is not None:
+            g_args["part"] = args["part"]
+        prefix_blocks: list[str] = []
+        suffix_blocks: list[str] = []
+        # Enrich format guide BEFORE pagination so every part stays strictly <= guide.LIMIT (20,000 chars)
+        if topic == "format":
+            if account_id:
+                acc_prefix, acc_suffix = _account_context_blocks(top, account_id, args.get("board"), args.get("format"))
+                if acc_prefix:
+                    prefix_blocks.append(acc_prefix)
+                if acc_suffix:
+                    suffix_blocks.append(acc_suffix)
+            dir_prefix = _video_direction_block(args.get("format"))
+            if dir_prefix:
+                prefix_blocks.append(dir_prefix)
+        out = guide.guide(
+            scoped,
+            g_args,
+            prefix="\n\n".join(prefix_blocks),
+            suffix="\n\n".join(suffix_blocks),
+        )
+        return v2_next.adapt_answer(out, account_id=account_id)
+
+    if action == "check":
+        if "plan" not in args:
+            raise Refused(fault("shape", "plan", "`plan` check requires `plan`", None, "Pass the full plan object in `plan`."))
+        out = check(scoped, {"plan": args["plan"], **({"run": args["run"]} if args.get("run") else {})})
+        return v2_next.adapt_answer(out, account_id=account_id)
+
+    raise Refused(fault("shape", "action", "unknown plan action", action, "Use one of: guide, check."))
+
+
+_PLAYBOOK_INLINE_MAX = 2_600
+
+
+def _compact_playbook(text: str) -> tuple[str, bool]:
+    """Return a Part-1 Playbook summary preserving opening context + Guardrails when long."""
+    clean = text.strip()
+    if len(clean) <= _PLAYBOOK_INLINE_MAX:
+        return clean, False
+    head_cut = clean.rfind("\n", 0, 850)
+    head = clean[:head_cut if head_cut > 300 else 850].rstrip()
+    guard_idx = clean.lower().rfind("\n## guardrails")
+    if guard_idx != -1:
+        tail = clean[guard_idx + 1:].strip()
+        if len(tail) > 1_100:
+            tail = tail[-1_100:].lstrip()
+    else:
+        tail = clean[-850:].lstrip()
+    summary = (
+        f"{head}\n\n...\n\n{tail}\n\n"
+        "(Full Playbook continues in later parts of this guide.)"
+    )
+    return summary, True
+
+
+def _video_direction_block(fmt_name: str | None) -> str:
+    """Return the compact Part-1 Creative Director planning gate for any video Format (`kind == "video"`)."""
+    if not fmt_name:
+        return ""
+    fmt = data.format(fmt_name)
+    if not fmt or fmt.get("kind") != "video":
+        return ""
+    if not guide.direct():
+        return ""
+    return (
+        "DIRECT    Creative Director planning gate (complete before drafting a video plan; call `plan` `action: guide` with `topic: direct` and `topic: hooks` for full rules):\n"
+        "          - Taste > Virality: judge every concept on four pillars — Interest, Brand Fit, Development (fresh beats every 2–3s), and Completion (earned payoff + clear ask).\n"
+        "          - Resolution & optional 480p Draft -> 1080p Master gate: default to 720p (standard) or 1080p (master) so footage is never stretched 2.25x onto 1080x1920; reserve 480p strictly for opt-in rough motion drafts before promoting the same Run to 1080p.\n"
+        "          - No slideshow: prepare video-grade materials (real brand footage or picked keyframes from Cast sheets); never animate still photos one by one.\n"
+        "          - On-camera speech language gate (`spoken_language_model_mismatch`): pick the spoken video model by spoken language.\n"
+        "          - Rule 8 standing bar: Frame-0 scroll-stop, rebuilt interactive HTML product UIs, >=30px phone type, -14 LUFS mix, cohesive end frame, unreadable mock-ups, physical object-contact plausibility, `$0` strip review via `render` (`action: snapshot`), Human Verdict first."
+    )
+
+
+def _account_context_blocks(top: Workspace, account_id: str, board_id: str | None, fmt: str | None) -> tuple[str, str]:
+    parts: list[str] = []
+    suffix_parts: list[str] = []
+    try:
+        acct_rec = accounts.get(top, account_id)
+    except Exception:
+        acct_rec = None
+    if isinstance(acct_rec, dict):
+        lang = str(acct_rec.get("language") or "").strip()
+        dialect = str(acct_rec.get("dialect") or "").strip()
+        if dialect or (lang and lang.lower() != "en"):
+            voice_cfg = acct_rec.get("voice") if isinstance(acct_rec.get("voice"), dict) else {}
+            voice_bit = f" | voice: {voice_cfg.get('voice_id') or voice_cfg.get('strategy')}" if voice_cfg else ""
+            dialect_bit = f" (dialect: {dialect})" if dialect else ""
+            parts.append(
+                f"LANGUAGE  Account language: {lang or 'en'}{dialect_bit}{voice_bit}. "
+                "Keep all spoken dialogue, captions, and on-screen copy strictly in this language and dialect (never mix dialects)."
+            )
+    snap = memory.render_snapshot(top, account_id)
+    if snap.get("snapshot"):
+        parts.append("MEMORY    Frozen account & user memory snapshot (follow these preferences):\n" + snap["snapshot"])
+    if board_id:
+        pb = memory.read_playbook(top, account_id, board_id)
+        if pb.get("text"):
+            summary_pb, truncated = _compact_playbook(pb["text"])
+            parts.append("PLAYBOOK  Active board creative instructions:\n" + summary_pb)
+            if truncated:
+                suffix_parts.append("PLAYBOOK  Full active board creative instructions:\n" + pb["text"].strip())
+        manner_path = top.for_account(account_id).path("boards", board_id, "manner.yaml")
+        manner_data: dict = {}
+        if manner_path.is_file():
+            try:
+                loaded_manner = yaml.safe_load(manner_path.read_text(encoding="utf-8"))
+                if isinstance(loaded_manner, dict) and loaded_manner:
+                    manner_data = loaded_manner
+                    parts.append("MANNER    Active board pacing & editing rules:\n" + yaml.safe_dump(manner_data, sort_keys=False).strip())
+            except yaml.YAMLError:
+                pass
+        acct_ws = top.for_account(account_id)
+        try:
+            board_rec = files.board(acct_ws, board_id)
+        except Exception:
+            board_rec = {"id": board_id}
+        grammar = plans.board_production_grammar(acct_ws, board_rec, manner_data)
+        if grammar == "code_animation":
+            parts.append(
+                "GRAMMAR   Automatic code-animation route active (`production_grammar: code_animation`): "
+                "Build animated 3D/2D-in-3D cutaway worlds in deterministic code (`scene` beats using "
+                "declarative code-rendered scenes + offline Three.js vendor runtime) and reserve lightweight `image` assets "
+                "strictly for recurring 2D sprite/cutout assets. Do NOT replace code animation with "
+                "expensive generative `video` clips unless the user explicitly asks for cinema footage."
+            )
+    recalled = memory.recall(top, account_id, query="", output_format=fmt, kind="verdict", limit=3)
+    if recalled:
+        lines = [f"- [{ep['status']}] {ep['said']}" for ep in recalled]
+        parts.append("VERDICTS  Recent verdicts for this account:\n" + "\n".join(lines))
+    acc_ws = top.for_account(account_id)
+    if acc_ws.path(research.RESEARCH_DB_FILE).is_file():
+        approved_ideas = research.list_ideas(top, account_id, status="approved", limit=10)
+        if approved_ideas:
+            idea_lines: list[str] = []
+            for idea in approved_ideas:
+                if len(idea_lines) >= 3:
+                    break
+                title = str(idea.get("title") or "")
+                goal_val = str(idea.get("goal") or "")
+                reach_val = str(idea.get("reach") or "")
+                try:
+                    memory.check_hygiene(title, field="idea.title")
+                    if goal_val:
+                        memory.check_hygiene(goal_val, field="idea.goal")
+                    if reach_val:
+                        memory.check_hygiene(reach_val, field="idea.reach")
+                except Refused:
+                    continue
+                idea_lines.append(
+                    f"- {title} (goal: {goal_val}, reach: {reach_val}, score: {idea['self_score']}/50)"
+                )
+            if idea_lines:
+                parts.append("IDEAS     Approved ideas in this account's Idea Bank:\n" + "\n".join(idea_lines))
+    if acc_ws.path(perf.PERF_DB_FILE).is_file():
+        board_lb = perf.hook_leaderboard(top, account_id)
+        if board_lb:
+            perf_lines: list[str] = []
+            for row in board_lb:
+                if len(perf_lines) >= 3:
+                    break
+                hook_mech = str(row.get("hook_mechanism") or "")
+                style_pack = str(row.get("style_pack") or "")
+                try:
+                    if hook_mech:
+                        memory.check_hygiene(hook_mech, field="perf.hook_mechanism")
+                    if style_pack:
+                        memory.check_hygiene(style_pack, field="perf.style_pack")
+                except Refused:
+                    continue
+                label = hook_mech or style_pack or "unknown"
+                if hook_mech and style_pack:
+                    label = f"{hook_mech} ({style_pack})"
+                bits = [f"n={row['posts']}"]
+                if row.get("avg_hook_3s_rate") is not None:
+                    bits.append(f"3s hold {row['avg_hook_3s_rate']:.1%}")
+                if row.get("avg_pct_viewed") is not None:
+                    bits.append(f"avg viewed {row['avg_pct_viewed']:.1%}")
+                if row.get("lift_vs_account_hook") is not None:
+                    bits.append(f"lift {row['lift_vs_account_hook']:.2f}x")
+                perf_lines.append(f"- {label}: {', '.join(bits)}")
+            if perf_lines:
+                parts.append("PERF      Measured hook performance leaderboard for this account:\n" + "\n".join(perf_lines))
+    return "\n\n".join(parts), "\n\n".join(suffix_parts)
+
+
+def check(ws: Workspace, args: dict) -> dict:
+    """Check a plan, write it into a run when valid, and return its estimate."""
+    plan, run_id = args["plan"], args.get("run")
+    run = files.run(ws, run_id) if run_id else None
+    checked = plans.check(ws, plan)
+    post_preview_extra = {"post_preview": checked["post_preview"]} if checked.get("post_preview") else {}
+    if checked["errors"]:
+        first = checked["errors"][0]
+        only_board = all("step" in error for error in checked["errors"])
+        step = agent(first["step"]["tool"], first["fix"], args=first["step"]["args"]) if only_board else \
+            agent("plan", "Repair the plan by its errors and send the whole plan again: each error names the field, "
+                  "the rule and the fix.", args={"action": "check", **({"run": run_id} if run_id else {})}, fill=["plan"])
+        count = len(checked["errors"])
+        return answer(f"plan check: the plan has {count} fault{'' if count == 1 else 's'}, and nothing changed", step,
+                      errors=checked["errors"], warnings=checked["warnings"], digest=checked["digest"],
+                      **post_preview_extra)
+    paid_to_check = list(checked["paid"])
+    if run is not None and paid_to_check:
+        try:
+            standing = runs.stand(ws, run, plan, checked)
+            unpaid_ids = {s["ask"]["item"] for s in standing["sends"]}
+            paid_to_check = [p for p in paid_to_check if p["item"] in unpaid_ids]
+        except Exception:
+            pass
+    able = plans.machine(ws, plan, paid=paid_to_check, check_providers=True)
+    if able["errors"]:
+        count = len(able["errors"])
+        return answer(f"plan check: the plan passes, and this machine cannot draw it: {count} thing{'' if count == 1 else 's'} "
+                      "to repair; nothing changed", nobody(f"{able['errors'][0]['fix']} Then send the same plan again."),
+                      errors=able["errors"], warnings=checked["warnings"] + able.get("warnings", []), digest=checked["digest"],
+                      machine={key: able[key] for key in ("engine", "fonts")}, **post_preview_extra)
+    warnings = list(checked["warnings"]) + able.get("warnings", [])
+    if run is None:
+        twins = [other for other in files.run_ids(ws) if _same(ws, other, checked["digest"])]
+        warnings += [f"Another run holds the same plan: {', '.join(twins)}. This call made a new run."] if twins else []
+        run_id = ws.mint("runs", "r")
+        run = {"version": files.RUN_VERSION, "id": run_id, "estimate": None, "takes": [], "by": ws.who()["user"], "at": workspace.now()}
+    written = []
+    with ws.lease(runs.scope(run_id)):
+        run = files.run(ws, run_id) if run["estimate"] else run
+        if run["estimate"]:
+            # collect any finished generation jobs into manifest.json before re-estimating
+            new_rows = runs.record(ws, run)
+            if new_rows:
+                written.append(files.manifest_file(ws, run_id))
+        reused_rows = runs.materialize_reused(ws, run_id, checked)
+        if reused_rows:
+            written.append(files.manifest_file(ws, run_id))
+        derived_rows = runs.materialize_derived(ws, run_id, run, checked)
+        if derived_rows:
+            written.append(files.manifest_file(ws, run_id))
+        changed = not files.plan_file(ws, run_id).is_file() or files.digest(files.plan(ws, run_id)) != checked["digest"]
+        estimate = runs.stand(ws, run, plan, checked)["estimate"]
+        if changed:
+            written.append(files.save_plan(ws, run_id, plan))
+        if changed or run["estimate"] != estimate:
+            written.append(files.save_run(ws, {**run, "estimate": estimate}))
+    if args.get("run"):
+        warnings += plans.run_check_warnings(ws, run_id, plan, existing=warnings)
+    shown = runs.view(ws, run_id)
+    did = f"plan check: the plan passes; it is the plan of the {'new ' if not args.get('run') else ''}run {run_id}"
+    return answer(did, where.run_next(ws, shown), warnings=warnings, files=[ws.rel(path) for path in written],
+                  run=shown["run"], digest=checked["digest"], estimate=shown["estimate"], stale=shown["stale"],
+                  prompts={paid["item"]: paid["job"]["prompt"] for paid in checked["paid"]},
+                  machine={key: able[key] for key in ("engine", "fonts")}, **post_preview_extra)
+
+
+def _same(ws: Workspace, run_id: str, digest: str) -> bool:
+    try:
+        return files.digest(files.plan(ws, run_id)) == digest
+    except Exception:
+        return False

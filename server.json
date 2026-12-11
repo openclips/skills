@@ -1,0 +1,55 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.openclips/skills",
+  "title": "OpenClips",
+  "description": "9-tool MCP server for brand-consistent video ads, reels, and carousels.",
+  "version": "0.5.4",
+  "websiteUrl": "https://openclips.ai/mcp/",
+  "repository": {
+    "url": "https://github.com/openclips/skills",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "openclips-core",
+      "version": "0.5.4",
+      "runtimeHint": "uvx",
+      "runtimeArguments": [
+        {
+          "type": "named",
+          "name": "--from",
+          "value": "openclips-core[mcp]"
+        },
+        {
+          "type": "positional",
+          "value": "openclips-mcp"
+        }
+      ],
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "OPENCLIPS_WORKSPACE",
+          "description": "Optional path to your persistent OpenClips Workspace directory (defaults to ~/.local/share/openclips/workspace).",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "OPENCLIPS_API_KEY",
+          "description": "Optional openclips.ai API key for paid image, video, and voice generation (spends top-up Credits; leave unset for free local planning and rendering).",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "OPENCLIPS_API_BASE",
+          "description": "Optional openclips.ai API base URL (defaults to https://api.openclips.ai).",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

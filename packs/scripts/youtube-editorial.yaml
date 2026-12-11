@@ -1,0 +1,87 @@
+version: 1
+profile: youtube-editorial
+title: YouTube Editorial
+production_grammar: longform_presenter
+aspect: "16:9"
+target_duration_s: [60, 120]
+wpm_range: [145, 168]
+word_range: [150, 320]
+hook_max_words: 16
+frame0_max_words: 6
+beats_range: [4, 7]
+min_short_punches: 2
+require_hook_number: false
+min_staged_openers: 3
+default_goal: trust
+default_formula: AIDA
+preferred_hook_mechanisms:
+  - curiosity_gap
+  - contrarian
+  - in_media_res
+  - authority_proof
+  - question
+closing_rule: >-
+  Resolve the opening investigative question with an earned synthesis thesis and transition
+  cleanly into the kinetic_poster_close or next chapter bridge — zero generic "smash that
+  like and subscribe button" interruptions.
+doctrine:
+  - >-
+    Honor the viewer's click immediately in seconds 0.0-2.0: mirror the Hook Thumbnail visual
+    tension and open a sharp investigative question inside <= 16 spoken words with zero
+    channel preamble ("Welcome back to the channel").
+  - >-
+    Write for measured cinematic documentary cadence (145-168 WPM, 150-320 words for an
+    opening chapter or tight standalone segment) blending rich analytical sentences with
+    at least two incisive 2-7 word punches at chapter turns.
+  - >-
+    Stage every beat for continuous 2.5D/3D virtual camera choreography across archival
+    documents, maps, newspaper clippings, and behind-head depth typography (~22 visual shifts
+    per minute) — never write monologue blocks with nowhere for the camera to go.
+  - >-
+    Build investigative tension in escalating chapters: surface anomaly -> human/economic
+    context -> documentary evidence dive -> counter-intuitive turn -> lasting synthesis.
+  - >-
+    Verify every date, name, quotation, and statistic strictly against the source brief;
+    zero invented facts, zero academic throat-clearing, and zero 4-word copying from
+    reference transcripts.
+  - >-
+    Supply 3-5 genuinely distinct staged widescreen openers (different visual evidence prop,
+    behind-head typography reveal, or archival camera dive — never 3 phrasing tweaks on one
+    static desk shot).
+beat_schema:
+  - beat: 1
+    name: click_promise_hook
+    role: Immediately validate the thumbnail promise and lock the central investigative mystery.
+    visual_cue: 0-2 s widescreen tension visual or behind-head depth typography with <= 6-word Frame-0 banner.
+  - beat: 2
+    name: investigative_context
+    role: Establish the named actors, setting, and stakes that make the mystery matter now.
+    visual_cue: Presenter in low-key documentary studio light cutting briskly to archival context plates.
+  - beat: 3
+    name: evidence_escalation
+    role: Lay out concrete primary evidence, numbers, or timeline milestones in a continuous camera glide.
+    visual_cue: Logarithmic 2.5D camera pan across annotated documents, red highlight rings, and timelines.
+  - beat: 4
+    name: structural_turn
+    role: Reveal the hidden mechanism, contradiction, or counter-evidence that reframes the story.
+    visual_cue: Macro camera dive into the decisive clue paired with sharp short spoken punches.
+  - beat: 5
+    name: thesis_payoff_close
+    role: Deliver the enduring editorial takeaway closing Beat 1's loop into kinetic_poster_close.
+    visual_cue: Calm presenter resolution pulling back into the bold kinetic_poster_close.
+judge_axes:
+  - hook_stop_power
+  - truth_and_proof
+  - visual_staging
+  - spoken_rhythm_and_cadence
+  - payoff_and_retention
+  - zero_ai_slop
+  - investigative_narrative_depth
+judge_axis_rubrics:
+  hook_stop_power: Does the 0-2 s opener pay off the click immediately and lock viewers into the investigation?
+  truth_and_proof: Are every actor, date, quote, and statistic 100% faithful to verified brief evidence?
+  visual_staging: Do the 3+ staged openers deliver distinct widescreen visual choreography and non-redundant <= 6-word Frame-0 titles?
+  spoken_rhythm_and_cadence: Measured, authoritative documentary rhythm (145-168 WPM) with natural breath pauses and crisp pivots?
+  payoff_and_retention: Does tension escalate steadily across chapters and resolve with a memorable thesis payoff?
+  zero_ai_slop: Free of YouTube clichés ("in this video", "let's dive in"), fluff, and textbook phrasing?
+  investigative_narrative_depth: Does the piece feel like cinema-grade investigative journalism rather than a shallow listicle?

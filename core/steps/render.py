@@ -1,0 +1,260 @@
+"""Step `render`: builds static/edited outputs and runs measured verification in one clean verb."""
+from __future__ import annotations
+
+from core import data, files, jobs, memory, render_ops, runs, scope, shape, v2_next
+from core.answer import Refused, fault, person
+from core.workspace import Workspace
+
+_APPROVE_SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["estimate", "said"],
+    "properties": {
+        "estimate": {"type": "string", "minLength": 1},
+        "said": {"type": "string", "minLength": 1},
+        "ceiling_usd": {"type": "number", "minimum": 0},
+    },
+}
+
+
+def _resolve_board_style(ws: Workspace, board_id: str) -> str:
+    """Resolve a board's real Style Pack slug from lineage.json -> style.md -> board.json."""
+    try:
+        board_doc = files.board(ws, board_id)
+        style_path = files.style_file(ws, board_id)
+        lineage_path = style_path.parent / "lineage.json"
+        if lineage_path.is_file():
+            lin = ws.read_json(lineage_path)
+            derived = lin.get("derived_from") if isinstance(lin, dict) else None
+            if isinstance(derived, dict) and isinstance(derived.get("pack"), str) and derived["pack"].strip():
+                return derived["pack"].strip()
+            if isinstance(derived, str) and derived.strip():
+                return derived.split("@", 1)[0].strip()
+        if style_path.is_file():
+            try:
+                s_head = data.parse(style_path)
+            except Exception:
+                s_head = {}
+            derived = s_head.get("derived_from") if isinstance(s_head, dict) else None
+            if isinstance(derived, dict) and isinstance(derived.get("pack"), str) and derived["pack"].strip():
+                return derived["pack"].strip()
+            if isinstance(derived, str) and derived.strip():
+                return derived.split("@", 1)[0].strip()
+        raw_derived = board_doc.get("derived_from")
+        if isinstance(raw_derived, dict) and isinstance(raw_derived.get("pack"), str) and raw_derived["pack"].strip():
+            return raw_derived["pack"].strip()
+        if isinstance(raw_derived, str) and raw_derived.strip():
+            return raw_derived.split("@", 1)[0].strip()
+        return str(board_doc.get("style") or "").strip()
+    except (Refused, OSError, ValueError):
+        return ""
+
+
+def _index_finished_run(top: Workspace, scoped: Workspace, account_id: str | None, run_id: str, status: str) -> None:
+    """Index a finished render run into the Account's FTS5 episodic store."""
+    if not account_id:
+        return
+    try:
+        plan = files.plan(scoped, run_id)
+    except (Refused, OSError, ValueError):
+        return
+    style_name = ""
+    if isinstance(plan.get("board"), str) and plan["board"]:
+        style_name = _resolve_board_style(scoped, plan["board"])
+    memory.index_run(
+        top,
+        account_id,
+        run_id=run_id,
+        output_format=str(plan.get("format") or ""),
+        status=status,
+        summary=memory.summarize_plan_for_index(plan, status, style=style_name),
+        board_id=str(plan.get("board") or ""),
+        upsert=True,
+    )
+
+
+def _resolve_critic_approval(
+    top: Workspace,
+    scoped: Workspace,
+    account_id: str | None,
+    run_id: str,
+    critic_est: dict,
+    approve: dict | None,
+) -> tuple[bool, list[str]]:
+    """Enforce Money Gate governance for paid `render` (`critic: true`).
+
+    Approves when:
+    1. Estimated cost is `$0.00` (nothing to pay), OR
+    2. Explicit `approve` matches `critic_est["digest"]` (while enforcing Account `budget_ceiling`), OR
+    3. Account `auto_approve_under` covers `critic_est["to_pay_usd"]`, OR
+    4. Active Run's prior `approval.ceiling_usd` (on the unchanged plan) has enough headroom.
+    Otherwise returns `(False, [])` without spending.
+    """
+    cost = float(critic_est.get("to_pay_usd") or 0.0)
+    if approve is not None:
+        if (bad := shape.faults(approve, _APPROVE_SCHEMA, what="approve")):
+            raise Refused(*bad)
+    if cost <= 0.0:
+        return True, []
+
+    eff_approve, auto_warns = scope.auto_approve(top, account_id, critic_est, approve)
+    if eff_approve is not None:
+        given_digest = eff_approve.get("estimate")
+        if given_digest != critic_est.get("digest"):
+            raise Refused(fault(
+                "approval",
+                "approve.estimate",
+                "approval names the current paid critic estimate digest",
+                given_digest,
+                f"Ask the person to approve the current critic estimate `{critic_est['digest']}` ({jobs.dollars(cost)}), "
+                "or omit `approve` to receive the free estimate.",
+            ))
+        return True, auto_warns
+
+    # Carry over active Run `approval.ceiling_usd` when the plan is unchanged and headroom covers critic cost
+    try:
+        state = files.run(scoped, run_id)
+        plan = files.plan(scoped, run_id)
+    except Exception:
+        return False, []
+    run_approval = state.get("approval")
+    if isinstance(run_approval, dict) and run_approval.get("plan") == files.digest(plan):
+        ceiling = float(run_approval.get("ceiling_usd") or 0.0)
+        if ceiling > 0.0:
+            money = jobs.money(jobs.records(scoped, runs.scope(run_id)))
+            spent = float(money.get("spent_usd") or 0.0) + float(money.get("held_usd") or 0.0)
+            try:
+                prev_report = files.report(scoped, run_id)
+                if isinstance(prev_report, dict):
+                    spent += float(prev_report.get("usd") or 0.0)
+            except Exception:
+                pass
+            if round(spent + cost, 4) <= round(ceiling, 4):
+                return True, [
+                    f"Paid AI Critic ({jobs.dollars(cost)}) covered by active run approval ceiling ({jobs.dollars(ceiling)})."
+                ]
+    return False, []
+
+
+def _critic_gate_next(args: dict, critic_est: dict) -> dict:
+    """Build the `who: person` Money Gate approval step for paid `render` (`critic: true`)."""
+    cost_str = jobs.dollars(float(critic_est.get("to_pay_usd") or 0.0))
+    modes = ", ".join(critic_est.get("modes") or ("critic",))
+    n_outs = len({r.get("output") for r in (critic_est.get("rows") or ()) if isinstance(r, dict)})
+    n_files = len(critic_est.get("leaves") or ())
+    provider = critic_est.get("provider") or "external model"
+    model = critic_est.get("model") or "critic model"
+    ask = (
+        f"Paid AI Critic check ({modes}) on {n_outs} output(s) via `{model}` is estimated at up to {cost_str} "
+        f"and sends {n_files} file(s) to `{provider}`. Approve estimate `{critic_est['digest']}`?"
+    )
+    retry_args = {
+        k: v
+        for k, v in args.items()
+        if k not in ("approve",) and v is not None
+    }
+    retry_args["action"] = "verify"
+    retry_args["critic"] = True
+    retry_args["approve"] = {"estimate": critic_est["digest"]}
+    return person(ask, tool="render", args=retry_args, fill=["approve.said"])
+
+
+def run(ws: Workspace, args: dict) -> dict:
+    action = args.get("action", "both")
+    top = ws.top
+    scoped, account_id = scope.resolve(top, args, require_account=False)
+    want_critic = bool(args.get("critic"))
+    run_args = {
+        "run": args["run"],
+        **({"engine": args["engine"]} if args.get("engine") else {}),
+        **({"critic": want_critic} if "critic" in args else {}),
+        **({"critic_modes": list(args["critic_modes"])} if args.get("critic_modes") else {}),
+        **({"inspect": args["inspect"]} if args.get("inspect") is not None else {}),
+    }
+    build_args = {**run_args, "action": action}
+
+    if action == "snapshot":
+        out = render_ops.snapshot(scoped, run_args)
+        return v2_next.adapt_answer(out, account_id=account_id)
+
+    if action == "build":
+        out = render_ops.build(scoped, build_args)
+        if out.get("ok") and not out.get("drawing") and not out.get("preview"):
+            _index_finished_run(top, scoped, account_id, args["run"], str(out.get("status") or "built"))
+        return v2_next.adapt_answer(out, account_id=account_id)
+
+    if action == "verify":
+        critic_extra: dict = {}
+        gate_warnings: list[str] = []
+        if want_critic:
+            critic_est = render_ops.estimate_critic(scoped, run_args)
+            critic_extra["critic_estimate"] = critic_est
+            approved, gate_warnings = _resolve_critic_approval(
+                top, scoped, account_id, args["run"], critic_est, args.get("approve")
+            )
+            if not approved:
+                out = render_ops.verify(scoped, {**run_args, "critic": False})
+                if out.get("ok"):
+                    _index_finished_run(top, scoped, account_id, args["run"], str(out.get("status") or "ready"))
+                gate_warn = (
+                    f"Paid AI Critic paused by Money Gate (estimated up to {jobs.dollars(critic_est['to_pay_usd'])}, "
+                    f"digest `{critic_est['digest']}`): $0.00 spent. Free measured verification completed above."
+                )
+                out = {
+                    **out,
+                    "did": f"{out['did']}; paid AI Critic awaits approval ({jobs.dollars(critic_est['to_pay_usd'])})",
+                    "warnings": list(dict.fromkeys([*(out.get("warnings") or []), gate_warn])),
+                    "next": _critic_gate_next(args, critic_est),
+                }
+                return v2_next.adapt_answer(out, account_id=account_id, critic_gated=True, **critic_extra)
+        out = render_ops.verify(scoped, run_args)
+        if gate_warnings:
+            out = {**out, "warnings": list(dict.fromkeys([*gate_warnings, *(out.get("warnings") or [])]))}
+        if out.get("ok"):
+            _index_finished_run(top, scoped, account_id, args["run"], str(out.get("status") or "ready"))
+        return v2_next.adapt_answer(out, account_id=account_id, **critic_extra)
+
+    if action == "both":
+        built = render_ops.build(scoped, build_args)
+        if not built.get("ok") or built.get("drawing") or built.get("preview"):
+            return v2_next.adapt_answer(built, account_id=account_id)
+        critic_extra = {}
+        gate_warnings = []
+        critic_gated = False
+        verify_args = run_args
+        if want_critic:
+            critic_est = render_ops.estimate_critic(scoped, run_args)
+            critic_extra["critic_estimate"] = critic_est
+            approved, gate_warnings = _resolve_critic_approval(
+                top, scoped, account_id, args["run"], critic_est, args.get("approve")
+            )
+            if not approved:
+                critic_gated = True
+                verify_args = {**run_args, "critic": False}
+                gate_warnings = [
+                    f"Paid AI Critic paused by Money Gate (estimated up to {jobs.dollars(critic_est['to_pay_usd'])}, "
+                    f"digest `{critic_est['digest']}`): $0.00 spent. Free build & measured verification completed."
+                ]
+        verified = render_ops.verify(scoped, verify_args)
+        if verified.get("ok"):
+            _index_finished_run(top, scoped, account_id, args["run"], str(verified.get("status") or "built"))
+        merged_files = list(dict.fromkeys([*(built.get("files") or []), *(verified.get("files") or [])]))
+        merged_warnings = list(dict.fromkeys([*(built.get("warnings") or []), *gate_warnings, *(verified.get("warnings") or [])]))
+        verified = {**verified, "files": merged_files, "warnings": merged_warnings}
+        if critic_gated:
+            verified = {
+                **verified,
+                "did": f"{verified['did']}; paid AI Critic awaits approval ({jobs.dollars(critic_extra['critic_estimate']['to_pay_usd'])})",
+                "next": _critic_gate_next(args, critic_extra["critic_estimate"]),
+            }
+            critic_extra["critic_gated"] = True
+        extra = {
+            k: built[k]
+            for k in ("timeline", "episode", "chapters_txt", "chapters_rendered", "chapters_cached", "video_outputs")
+            if k in built
+        }
+        return v2_next.adapt_answer(
+            verified, account_id=account_id, built=built.get("built", []), engine=built.get("engine"), **critic_extra, **extra
+        )
+
+    raise Refused(fault("shape", "action", "unknown render action", action, "Use one of: build, verify, both, snapshot."))

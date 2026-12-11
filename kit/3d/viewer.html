@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>OpenClips 3D Floor Plan Studio Viewer</title>
+<style>
+  html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#F3ECE0; font-family:-apple-system,BlinkMacSystemFont,"Inter",sans-serif; }
+  #stage { width:100vw; height:100vh; position:relative; }
+  .hud { position:fixed; top:14px; left:14px; background:rgba(255,253,248,0.92); backdrop-filter:blur(10px); border:1px solid rgba(42,41,40,0.14); border-radius:12px; padding:10px 14px; display:flex; gap:8px; align-items:center; box-shadow:0 4px 20px rgba(0,0,0,0.10); z-index:10; flex-wrap:wrap; }
+  .hud b { font-size:13px; color:#2A2928; margin-right:6px; }
+  .hud button { border:1px solid rgba(42,41,40,0.18); background:#fff; color:#2A2928; border-radius:8px; padding:5px 10px; font-size:12px; font-weight:600; cursor:pointer; }
+  .hud button:hover, .hud button.active { background:#2A2928; color:#F3ECE0; }
+  .hud .sep { width:1px; height:18px; background:rgba(42,41,40,0.16); margin:0 2px; }
+  .hint { position:fixed; bottom:12px; left:14px; font-size:12px; color:#5a554c; background:rgba(255,253,248,0.86); padding:5px 10px; border-radius:8px; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/examples/jsm/postprocessing/Pass.js": "./vendor/Pass.js",
+    "n8ao": "./vendor/N8AO.js",
+    "postprocessing": "./vendor/postprocessing_stub.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="stage"></div>
+<div class="hud" id="hud">
+  <b id="title">OpenClips 3D Studio</b>
+  <button id="btn-studio" class="active">Emerald Studio</button>
+  <button id="btn-evening">Evening Warm</button>
+  <span class="sep"></span>
+  <button id="btn-eg">73° Cutaway</button>
+  <button id="btn-iso">45° Iso</button>
+  <button id="btn-top">Top 2D</button>
+  <span class="sep"></span>
+  <button id="btn-glb">Download .GLB</button>
+</div>
+<div class="hint" id="status">Drag: Orbit · Right-drag: Pan · Scroll: Zoom</div>
+<script type="module">
+import * as THREE from "three";
+import { mountStudioFloorplan } from "./studio_engine.js";
+
+const qs = new URLSearchParams(location.search);
+const headless = qs.get("headless") === "1";
+if (headless) {
+  document.getElementById("hud").style.display = "none";
+  document.getElementById("status").style.display = "none";
+}
+
+window.__MOUNT_FLOORPLAN__ = mountStudioFloorplan;
+window.__READY__ = true;
+
+if (!headless) {
+  const sceneUrl = qs.get("scene") || "./scene.json";
+  const lookUrl = qs.get("look") || "./emerald_look.json";
+  const initPreset = qs.get("preset") === "evening_warm" ? "evening_warm" : "emerald_studio";
+  const [sceneSpec, lookCfg] = await Promise.all([
+    fetch(sceneUrl).then((r) => r.json()),
+    fetch(lookUrl).then((r) => r.json()),
+  ]);
+  document.getElementById("title").textContent = `${(sceneSpec.id || "PLAN").toUpperCase()} · ${sceneSpec.title || "3D Floor Plan"}`;
+  const stage = document.getElementById("stage");
+  const app = mountStudioFloorplan({
+    container: stage,
+    sceneSpec,
+    lookCfg,
+    width: window.innerWidth,
+    height: window.innerHeight,
+    pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+    preset: initPreset,
+    samples: 48,
+  });
+  window.__APP__ = app;
+  const statusEl = document.getElementById("status");
+  statusEl.textContent = `48-sample Studio GI + N8AO + AgX (${app.totalRenderMs.toFixed(0)} ms) · Drag: Orbit · Right-drag: Pan · Scroll: Zoom`;
+
+  let yaw = 0, pitch = (lookCfg.camera.pitch_deg || 73) * Math.PI / 180;
+  let dist = app.camera.position.distanceTo(app.target);
+  let target = app.target.clone();
+  let refineTimer = null;
+
+  function renderInteractive() {
+    pitch = Math.max(0.18, Math.min(Math.PI / 2 - 0.01, pitch));
+    dist = Math.max(3, Math.min(80, dist));
+    app.camera.position.set(
+      target.x + Math.sin(yaw) * Math.cos(pitch) * dist,
+      target.y + Math.sin(pitch) * dist,
+      target.z + Math.cos(yaw) * Math.cos(pitch) * dist
+    );
+    app.camera.lookAt(target);
+    app.renderStudio(2);
+    clearTimeout(refineTimer);
+    refineTimer = setTimeout(() => {
+      const st = app.renderStudio(48);
+      statusEl.textContent = `48-sample Studio GI + N8AO + AgX (${st.totalRenderMs.toFixed(0)} ms)`;
+    }, 180);
+  }
+
+  let dragging = false, panning = false, lx = 0, ly = 0;
+  stage.addEventListener("contextmenu", (e) => e.preventDefault());
+  stage.addEventListener("pointerdown", (e) => { dragging = e.button === 0; panning = e.button === 2; lx = e.clientX; ly = e.clientY; });
+  window.addEventListener("pointerup", () => { dragging = false; panning = false; });
+  window.addEventListener("pointermove", (e) => {
+    if (!dragging && !panning) return;
+    const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
+    if (dragging) { yaw -= dx * 0.006; pitch += dy * 0.006; renderInteractive(); }
+    else if (panning) {
+      const s = dist * 0.0014;
+      const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+      const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+      target.addScaledVector(right, -dx * s);
+      target.addScaledVector(fwd, dy * s);
+      renderInteractive();
+    }
+  });
+  stage.addEventListener("wheel", (e) => { e.preventDefault(); dist *= (1 + e.deltaY * 0.001); renderInteractive(); }, { passive: false });
+  window.addEventListener("resize", () => { app.resize(window.innerWidth, window.innerHeight); renderInteractive(); });
+
+  const btnStudio = document.getElementById("btn-studio");
+  const btnEvening = document.getElementById("btn-evening");
+  if (initPreset === "evening_warm") { btnStudio.classList.remove("active"); btnEvening.classList.add("active"); }
+  btnStudio.onclick = () => { btnStudio.classList.add("active"); btnEvening.classList.remove("active"); app.applyPreset("emerald_studio"); app.renderStudio(48); };
+  btnEvening.onclick = () => { btnEvening.classList.add("active"); btnStudio.classList.remove("active"); app.applyPreset("evening_warm"); app.renderStudio(48); };
+  document.getElementById("btn-eg").onclick = () => { yaw = 0; pitch = 73 * Math.PI / 180; target.copy(app.target); dist = app.setCameraView(73, 0); app.renderStudio(48); };
+  document.getElementById("btn-iso").onclick = () => { yaw = 38 * Math.PI / 180; pitch = 46 * Math.PI / 180; target.copy(app.target); dist = app.setCameraView(46, 38); app.renderStudio(48); };
+  document.getElementById("btn-top").onclick = () => { yaw = 0; pitch = 89.2 * Math.PI / 180; target.copy(app.target); dist = app.setCameraView(89.2, 0); app.renderStudio(48); };
+  document.getElementById("btn-glb").onclick = () => {
+    const bytes = app.exportGLB();
+    const blob = new Blob([bytes], { type: "model/gltf-binary" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = (sceneSpec.id || "floorplan") + "_three.glb";
+    a.click();
+  };
+}
+</script>
+</body>
+</html>

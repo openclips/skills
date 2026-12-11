@@ -1,0 +1,27 @@
+version: "2.3.0"
+slug: creator-talking-reel
+title: Creator Talking Reel
+summary: Vertical talking-head explainer reel shot at eye level in a warm lamp-lit documentary studio, holding full-frame presenter momentum via jump cuts, punch-ins, upper editorial hooks (zero lower black card), floating SVG/UI badges, voice-first audio with tight pause trimming, Scribe word-by-word boxed captions, and a sleek clean_action_pill closing overlay.
+channels:
+  - short-vertical
+  - static-social
+production_grammar: explainer_reel
+look:
+  accent: "#ffd60a"
+  ink: "#16110e"
+  paper: "#f8f3ec"
+  feel: warm candid punchy
+  end_frame: clean_action_pill
+  captions:
+    words: 3
+    ground: box
+    stress: chip
+    font: inter-variable
+    weight: 760
+  panel:
+    corner: 38
+defaults:
+  aspect: "9:16"
+  presenter_mode: real_person
+  realism_tier: documentary_studio
+  production_grammar: explainer_reel

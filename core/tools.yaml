@@ -1,0 +1,250 @@
+# The Lean 9-Tool v2 Contract (ADR-0006).
+# One table generates the CLI, Local stdio MCP, and Cloud Streamable HTTP MCP with byte-for-byte JSON parity.
+# No row names a provider, model, style, format, sheet, size, layout, or font.
+version: 2
+
+tools:
+  - name: context
+    command: context
+    call: core.steps.context:run
+    reads: true
+    repeat: true
+    summary: Workspace state, memory, catalog.
+    required: []
+    arguments:
+      account: {type: string}
+      board: {type: string}
+      run: {type: string}
+      include_catalog: {type: boolean}
+      include_memory: {type: boolean}
+
+  - name: account
+    command: account
+    call: core.steps.account:run
+    reads: false
+    repeat: false
+    summary: Accounts, memory, scout, perf.
+    required: [action]
+    arguments:
+      action: {type: string, enum: [create, update, list, memory_patch, memory_undo, recall, scout, ideas, perf]}
+      sub_action: {type: string}
+      account: {type: string}
+      name: {type: string, minLength: 1}
+      language: {type: string, minLength: 2}
+      dialect: {type: string}
+      presenter_mode: {type: string, enum: [real_person, virtual_figure, faceless_narrator, footage_only]}
+      voice: {type: object}
+      audience: {type: string}
+      brand_id: {type: string}
+      default_board: {type: string}
+      auto_approve_under: {type: number, minimum: 0}
+      budget_ceiling: {type: number, minimum: 0}
+      scope: {type: string, enum: [user, account]}
+      mode: {type: string, enum: [replace, append, patch]}
+      content: {type: string}
+      old_text: {type: string}
+      reason: {type: string}
+      query: {type: string}
+      output_format: {type: string}
+      status: {type: string}
+      kind: {type: string}
+      limit: {type: integer, minimum: 1, maximum: 50}
+      payload: {type: object}
+      approve:
+        type: object
+        additionalProperties: false
+        required: [estimate, said]
+        properties:
+          estimate: {type: string}
+          said: {type: string, minLength: 1}
+          ceiling_usd: {type: number, minimum: 0}
+
+  - name: style
+    command: style
+    call: core.steps.style:run
+    reads: false
+    repeat: false
+    summary: Catalog, boards, style.
+    required: [action]
+    arguments:
+      action: {type: string, enum: [catalog, fork, new, learn, patch, decide, show, upstream, draft_pack, sync]}
+      account: {type: string}
+      board: {type: string}
+      pack: {type: string}
+      name: {type: string, minLength: 1}
+      words: {type: string}
+      references: {type: array, minItems: 1, items: {type: string}}
+      style_parts: {type: object}
+      manner_patch: {type: object}
+      look_patch: {type: object}
+      playbook_mode: {type: string, enum: [patch, append_section, replace_section, undo]}
+      section: {type: string}
+      old_text: {type: string}
+      new_text: {type: string}
+      approve_style: {type: boolean}
+      reason: {type: string}
+      item: {type: string}
+      decision: {type: string, enum: [approve, redo]}
+      seen: {type: string, minLength: 1}
+      said: {type: string, minLength: 1}
+      estimate: {type: string}
+      approve:
+        type: object
+        additionalProperties: false
+        required: [estimate, said]
+        properties:
+          estimate: {type: string}
+          said: {type: string, minLength: 1}
+          ceiling_usd: {type: number, minimum: 0}
+      draft: {type: object}
+      source: {type: string}
+      dest: {type: string}
+
+  - name: cast
+    command: cast
+    call: core.steps.cast:run
+    reads: false
+    repeat: true
+    summary: Refs, sheets, consent, library.
+    required: [action]
+    arguments:
+      action: {type: string, enum: [add_ref, draw, keep, consent, list, register, avatar_status]}
+      account: {type: string}
+      board: {type: string}
+      payload: {type: object}
+      files: {type: array, minItems: 1, items: {type: string}}
+      file: {type: string}
+      rights: {type: string, enum: [mine, licensed, study, reference, publisher], description: "keep: mine|licensed|reference"}
+      note: {type: string}
+      source_url: {type: string, minLength: 1}
+      scope: {type: string, minLength: 1}
+      shows: {type: string}
+      asset: {type: string, pattern: "[a-z][a-z0-9-]{0,39}"}
+      kind: {type: string}
+      name: {type: string, minLength: 1}
+      what: {type: string, minLength: 1}
+      signature: {type: string, minLength: 1}
+      sheet_notes: {type: string}
+      real: {type: boolean}
+      person: {type: string, pattern: "[a-z][a-z0-9-]{0,39}"}
+      statement: {type: string, minLength: 1}
+      self: {type: boolean}
+      adult: {type: boolean}
+      covers: {type: array, minItems: 1, items: {type: string, enum: [face, voice]}}
+      model: {type: string}
+      approve:
+        type: object
+        additionalProperties: false
+        required: [estimate, said]
+        properties:
+          estimate: {type: string}
+          said: {type: string, minLength: 1}
+          ceiling_usd: {type: number, minimum: 0}
+
+  - name: plan
+    command: plan
+    call: core.steps.plan:run
+    reads: false
+    repeat: false
+    summary: Guides and plan check.
+    required: [action]
+    arguments:
+      action: {type: string, enum: [guide, check]}
+      account: {type: string}
+      board: {type: string}
+      run: {type: string}
+      topic: {type: string, enum: [start, board, format, direct, hooks, static, social-copy]}
+      format: {type: string}
+      part: {type: integer, minimum: 1}
+      plan: {type: object}
+
+  - name: generate
+    command: generate
+    call: core.steps.generate:run
+    reads: false
+    repeat: true
+    summary: Paid generation or pick.
+    required: [run]
+    arguments:
+      account: {type: string}
+      run: {type: string}
+      approve:
+        type: object
+        additionalProperties: false
+        required: [estimate, said]
+        properties:
+          estimate: {type: string}
+          said: {type: string, minLength: 1}
+          ceiling_usd: {type: number, minimum: 0}
+      pick:
+        type: object
+        additionalProperties: false
+        required: [item, row, said]
+        properties:
+          item: {type: string}
+          row: {type: string}
+          said: {type: string, minLength: 1}
+
+  - name: render
+    command: render
+    call: core.steps.render:run
+    reads: false
+    repeat: true
+    summary: Build, verify, snapshot.
+    required: [run]
+    arguments:
+      account: {type: string}
+      run: {type: string}
+      action: {type: string, enum: [build, verify, both, snapshot]}
+      engine: {type: string, enum: [auto, effectcraft, hyperframes]}
+      critic: {type: boolean}
+      critic_modes:
+        type: array
+        items: {type: string, enum: [visual, speech, sound]}
+      inspect: {type: object}
+      approve: {type: object}
+
+  - name: job
+    command: job
+    call: core.steps.job:run
+    reads: false
+    repeat: true
+    summary: Wait or settle job.
+    required: [action, job]
+    arguments:
+      account: {type: string}
+      action: {type: string, enum: [wait, settle]}
+      job: {type: string}
+      wait_s: {type: integer, minimum: 0, maximum: 25}
+      accepted: {type: boolean}
+      usd: {type: number, minimum: 0}
+      task: {type: string, minLength: 1}
+      said: {type: string, minLength: 1}
+
+  - name: verdict
+    command: verdict
+    call: core.steps.verdict:run
+    reads: false
+    repeat: false
+    summary: Verdict, memory.
+    required: [run, output, status, said, seen]
+    arguments:
+      account: {type: string}
+      run: {type: string}
+      output: {type: string}
+      status: {type: string, enum: [accepted, rejected]}
+      said: {type: string, minLength: 1}
+      seen: {type: string, minLength: 1}
+      judge: {type: string, minLength: 1}
+      edited_text: {type: string}
+      auto_reflect: {type: boolean}
+      ratings:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required: [part, rating]
+          properties:
+            part: {type: string, minLength: 1}
+            rating: {type: string, enum: [good, bad]}
+            said: {type: string}

@@ -1,0 +1,532 @@
+# Declarative Account Research, Viral/Ad Scoring, Search Demand, VOC, Transcript,
+# Trend Gate, Counterfactual Teardown, Idea Bank, and Source Pricing Rules.
+version: 1
+
+organic:
+  min_age_days: 0.25
+  min_snapshot_delta_hours: 1.0
+  channel_baseline_window: 30
+  outlier_bands:
+    rising: 1.5
+    strong: 3.0
+    viral: 10.0
+  emerging_max_followers: 50000
+  emerging_min_outlier: 3.0
+  age_buckets_days: [1.0, 3.0, 7.0, 14.0, 30.0, 90.0, 365.0]
+  language_aliases:
+    bhs: [bhs, sr, hr, bs, cnr]
+    sr: [bhs, sr, hr, bs, cnr]
+    hr: [bhs, sr, hr, bs, cnr]
+    bs: [bhs, sr, hr, bs, cnr]
+    cnr: [bhs, sr, hr, bs, cnr]
+  language_stopwords:
+    en:
+      - the
+      - and
+      - you
+      - this
+      - that
+      - with
+      - for
+      - are
+      - was
+      - what
+      - how
+      - your
+      - have
+      - not
+      - but
+      - just
+      - from
+      - they
+      - will
+      - can
+      - get
+      - when
+      - out
+      - why
+      - about
+      - into
+      - more
+      - here
+      - there
+      - best
+      - never
+      - always
+    bhs:
+      - je
+      - su
+      - se
+      - da
+      - za
+      - na
+      - nije
+      - kako
+      - sto
+      - sta
+      - ovaj
+      - ovo
+      - tako
+      - samo
+      - moze
+      - vise
+      - kod
+      - ali
+      - ili
+      - nego
+      - ako
+      - kad
+      - sve
+      - svi
+      - sam
+      - smo
+      - ste
+      - biti
+      - bilo
+      - ovdje
+      - ovde
+      - gdje
+      - gde
+      - cijena
+      - cena
+      - najbolji
+      - iskustva
+      - zasto
+      - bez
+      - kroz
+      - koji
+      - koja
+      - koje
+      - treba
+      - imam
+      - ima
+      - nema
+      - uvijek
+      - uvek
+      - nikad
+      - dobro
+      - bolje
+      - ljudi
+      - danas
+      - kupiti
+      - popust
+      - recenzija
+    de:
+      - der
+      - die
+      - das
+      - und
+      - ist
+      - nicht
+      - ein
+      - eine
+      - mit
+      - auf
+      - fur
+      - sich
+      - auch
+      - noch
+      - wie
+      - wenn
+      - oder
+      - sehr
+      - warum
+      - beste
+    es:
+      - el
+      - la
+      - los
+      - las
+      - que
+      - del
+      - por
+      - para
+      - con
+      - una
+      - como
+      - pero
+      - muy
+      - mas
+      - esto
+      - esta
+      - son
+      - cuando
+      - tambien
+      - sin
+      - hay
+    fr:
+      - le
+      - les
+      - des
+      - une
+      - est
+      - pas
+      - que
+      - pour
+      - avec
+      - dans
+      - sur
+      - vous
+      - nous
+      - mais
+      - tres
+      - tout
+      - cette
+      - comme
+    it:
+      - il
+      - che
+      - non
+      - una
+      - per
+      - con
+      - sono
+      - della
+      - anche
+      - come
+      - piu
+      - questo
+      - molto
+      - quando
+    pt:
+      - nao
+      - voce
+      - uma
+      - com
+      - para
+      - que
+      - mais
+      - isso
+      - esta
+      - sao
+      - muito
+      - tambem
+      - entao
+      - seu
+      - sua
+
+ads:
+  longevity_cap_days: 120
+  variants_cap: 10
+  stopped_recent_days: 14
+  weights:
+    longevity: 0.50
+    variants: 0.30
+    active: 0.20
+    reach: 0.15
+  fingerprint_words: 25
+  min_fingerprint_words: 3
+  offer_tags:
+    discount_pct:
+      - '\b\d{1,2}\s?%\s?(?:off|discount|popust\w*|sni[zž]enj\w*)\b'
+      - '(?:^|\s)-\s?\d{1,2}\s?%'
+      - '\b(?:promo\s?code|coupon|save\s+[$€£]?\d+|popust\w*|sni[zž]enj\w*|akcij\w*|promo\s?kod\w*)\b'
+    free_trial:
+      - '\bfree\s+(?:trial|lesson|class|session|week|month|demo\s+period)\b'
+      - '\btry\s+(?:it\s+)?(?:for\s+)?free\b'
+      - '\b(?:besplatn\w*\s+prob\w*|probn\w*\s+period\w*|prvi\s+[cč]as\s+besplatno|\d+\s+dana\s+besplatno)\b'
+    free_shipping:
+      - '\bfree\s+(?:shipping|delivery|returns?)\b'
+      - '\b(?:besplatn\w*\s+(?:dostav\w*|isporuk\w*)|dostav\w*\s+besplatn\w*)\b'
+    limited_time:
+      - '\b(?:limited\s+(?:time|spots|seats|offer|stock)|ends\s+(?:soon|today|tonight)|last\s+chance|only\s+\d+\s+left|today\s+only)\b'
+      - '\b(?:ograni[cč]en\w*\s+(?:ponud\w*|koli[cč]in\w*|vrijeme|vreme)|samo\s+danas|do\s+isteka\s+zaliha|poslj?ednja\s+prilika|jo[sš]\s+samo\s+\d+)\b'
+    money_back:
+      - '\b(?:money[- ]back|satisfaction\s+guarantee|risk[- ]free|\d+[- ]day\s+guarantee)\b'
+      - '\b(?:garancij\w*\s+(?:povrat\w*|zadovoljstv\w*)|povrat\w*\s+novc\w*|vra[cć]amo\s+novac|bez\s+rizika)\b'
+    bundle:
+      - '\b(?:bundle|combo|pack\s+of\s+\d+|buy\s+1\s+get\s+1|bogo|2\s*\+\s*1)\b'
+      - '\b(?:paket\w*\s+ponud\w*|komplet\w*|set\s+od\s+\d+|uz\s+kupovinu\s+dobija)\b'
+    quiz_funnel:
+      - '\b(?:take\s+(?:the|our)\s+quiz|find\s+your\s+match|60[- ]second\s+quiz|style\s+quiz|skin\s+quiz)\b'
+      - '\b(?:uradi\w*\s+kviz|rij?e[sš]i\w*\s+kviz|kratki\s+test|otkrij\w*\s+svoj\s+tip)\b'
+    booking_demo:
+      - '\b(?:book\s+(?:a\s+|your\s+)?(?:demo|call|consult\w*)|schedule\s+(?:a\s+|your\s+)?(?:demo|call)|free\s+consult\w*|get\s+a\s+quote)\b'
+      - '\b(?:zaka[zž]i\w*\s+(?:demo|poziv|konsultacij\w*|termin)|besplatn\w*\s+konsultacij\w*|dogovori\w*\s+poziv|zatra[zž]i\w*\s+ponud\w*)\b'
+    social_proof_number:
+      - '\b\d[\d,.]*\+?\s?(?:k\s)?(?:customers|clients|reviews|students|users|brands|teams|families)\b'
+      - '\b(?:[45](?:\.\d)?\s?(?:★|stars?)|rated\s+#?1)\b'
+      - '\b\d[\d.,]*\+?\s?(?:klijenat\w*|kupac\w*|korisnik\w*|recenzij\w*|zadovoljnih)\b'
+      - '\bocj?en\w*\s+[45][.,]\d\b'
+    price_anchor:
+      - '[$€£]\s?\d[\d,.]*(?:\s?(?:/|per\s)(?:mo|month|yr|year|week))?'
+      - '\b\d[\d,.]*\s?(?:€|eur|usd|rsd|km|bam|hrk)\b'
+      - '\b(?:starting\s+at|from\s+only|ve[cć]\s+od|samo\s+\d+\s?(?:€|eur|rsd|km)|mj?ese[cč]no)\b'
+    financing:
+      - '\b(?:\$0\s+down|0\s?%\s?(?:apr|interest)|monthly\s+payments?|buy\s+now\s+pay\s+later)\b'
+      - '\b(?:na\s+rate|bez\s+kamate|mj?ese[cč]n\w*\s+rat\w*)\b'
+
+demand:
+  smoothing_window_weeks: 5
+  peak_threshold: 1.15
+  in_season_threshold: 1.05
+  min_peak_gap_weeks: 8
+  max_peaks: 2
+  default_lead_weeks: 4
+  buyer_intent_patterns:
+    - '\b(?:best|price|prices|pricing|cost|costs|buy|buying|review|reviews|vs|versus|alternative|alternatives|how\s+much|near\s+me|quote|discount|order|hire)\b'
+    - '\b(?:najbolj\w*|cij?en\w*|kupit\w*|kupovin\w*|iskustv\w*|recenzij\w*|gdj?e\s+kupiti|kolika\s+je\s+cij?ena|koliko\s+ko[sš]ta|popust\w*|ponud\w*|akcij\w*|naru[cč]it\w*|u\s+blizini|preporuk\w*)\b'
+
+voc:
+  buckets:
+    questions:
+      - '\?'
+      - '^\s*(?:how|what|why|when|where|which|who|can|could|does|do|is|are|should|would)\b'
+      - '\b(?:kako|šta|sta|zašto|zasto|kada|gdje|gde|koliko|da\s+li|jel|je\s+l''|mo[zž]e\s+li)\b'
+    objections:
+      - '\b(?:too\s+expensive|overpriced|scam|fake|doesn''t\s+work|does\s+not\s+work|not\s+worth|waste\s+of\s+money|skeptical|hidden\s+fee\w*|too\s+slow)\b'
+      - '\b(?:preskupo|skupo|prevar\w*|ne\s+radi|ne\s+vrij?edi|bacanje\s+para|sumnjam|nije\s+vrij?edno|la[zž]\w*)\b'
+    pains:
+      - '\b(?:struggl\w*|frustrat\w*|hate|annoying|problem\w*|broken|can''t\s+figure|tired\s+of|pain\w*|headache|stuck|overwhelmed)\b'
+      - '\b(?:mu[cč]im\s+se|nervira\w*|problem\w*|ne\s+mogu|dosadilo|boli|u[zž]as\w*|te[sš]ko|smara|frustrira\w*)\b'
+    buying_intent:
+      - '\b(?:where\s+(?:to|can\s+i)\s+buy|link\s*\??|how\s+much|price|order\s+now|need\s+this|take\s+my\s+money|in\s+stock|ship\s+to|where\s+do\s+i\s+get)\b'
+      - '\b(?:gdj?e\s+kupiti|cij?en\w*|koliko\s+ko[sš]ta|link|naru[cč]\w*|ho[cć]u\s+ovo|treba\s+mi|dostav\w*|ima\s+li\s+na\s+stanju|kako\s+da\s+kupim)\b'
+    product_requests:
+      - '\b(?:wish\s+you\s+had|please\s+make|would\s+love\s+(?:a|if)|add\s+support|feature\s+request|do\s+you\s+have\s+(?:a|one)|need\s+a\s+version)\b'
+      - '\b(?:bilo\s+bi\s+super|napravite|dodajte|imate\s+li|volio\s+bih|voleo\s+bih|voljela\s+bih|volela\s+bih|fali|nedostaje|mo[zž]e\s+li\s+verzija)\b'
+    praise:
+      - '\b(?:love\s+(?:this|it)|amazing|best|game\s+changer|saved\s+me|thank\s+you|works\s+great|obsessed|brilliant|incredible|awesome)\b'
+      - '\b(?:odli[cč]no|super|svaka\s+[cč]ast|bravo|fenomenalno|hvala|najbolj\w*|odu[sš]evljen\w*|vrh|savr[sš]eno)\b'
+    alternatives:
+      - '\b(?:instead\s+of|better\s+than|switched\s+from|compared\s+to|\bvs\.?\b|alternative\w*|competitor\w*)\b'
+      - '\b(?:umj?esto|bolj[ea]\s+od|pre[sš]ao\s+sa|pre[sš]la\s+sa|u\s+odnosu\s+na|alternativ\w*|konkurencij\w*|uporedi\w*)\b'
+    sentiment_negative:
+      - '\b(?:terrible|worst|awful|horrible|disappointed|never\s+again|refund|trash|garbage|useless|catastroph\w*)\b'
+      - '\b(?:u[zž]asno|najgor\w*|katastrof\w*|razo[cč]aran\w*|nikad\s+vi[sš]e|sme[cć]e|lo[sš]e|sramota|dno)\b'
+    verbatim_language:
+      - '[""«»„“].{3,}[""«»„“]'
+      - '\b(?:honestly|literally|lowkey|no\s+cap|game\s+changer|nightmare|mind\s+blown|dead\s+serious|hands\s+down)\b'
+      - '\b(?:iskreno|bukvalno|realno|brate|majke\s+mi|haos|top[cč]ina|ludilo|kida|gori|ma\s+daj)\b'
+
+transcript:
+  hook_window_s: 4.0
+  hook_max_words: 25
+  cta_window_s: 5.0
+  phases:
+    - hook
+    - setup
+    - claim
+    - evidence
+    - payoff
+    - cta
+
+trend_gate:
+  gates_order:
+    - fit
+    - safety
+    - timing
+  lifecycle_stages:
+    - emerging
+    - rising
+    - peak
+    - saturated
+    - dead
+  go_stages:
+    - emerging
+    - rising
+  watch_stages:
+    - peak
+  hard_no_topics:
+    - tragedy
+    - disaster
+    - bereavement
+    - hate_speech
+    - punching_down
+    - medical_misinfo
+
+teardown:
+  driver_classes:
+    - DRIVER
+    - SUPPORTING
+    - INCIDENTAL
+    - CONFOUND
+  share_triggers:
+    - identity
+    - high_arousal_emotion
+    - social_currency
+    - practical_value
+    - relatability
+    - triggers
+    - story
+  replicability_checks:
+    - account_size_bias
+    - luck_one_off
+    - one_time_moment
+    - survivorship_bias
+    - sample_size_min_10
+  min_sample_size: 10
+
+ideas:
+  min_self_score: 38
+  axes:
+    - hook
+    - clarity
+    - proof
+    - callout
+    - fit
+  axis_min: 0
+  axis_max: 10
+  reach_tiers:
+    - core
+    - near
+    - wide
+  goals:
+    - views
+    - follows
+    - trust
+    - leads
+  statuses:
+    - new
+    - approved
+    - rejected
+    - scripted
+    - produced
+    - posted
+  min_fresh_market_share: 0.5
+  experiment_share: 0.2
+  taste_rule_threshold: 3
+
+sources:
+  agent_ingest:
+    paid: false
+    unit_usd: 0.0
+    default_max_usd: 0.0
+    env_keys: []
+  yt_free:
+    paid: false
+    unit_usd: 0.0
+    default_max_usd: 0.0
+    env_keys: []
+    platform: youtube
+  yt_api:
+    paid: false
+    unit_usd: 0.0
+    default_max_usd: 0.0
+    env_keys: [YOUTUBE_API_KEY]
+    platform: youtube
+  brand_crawl:
+    paid: false
+    unit_usd: 0.0
+    default_max_usd: 0.0
+    env_keys: []
+  apify_tiktok:
+    paid: true
+    unit_usd: 0.005
+    default_max_usd: 0.50
+    env_keys: [APIFY_TOKEN]
+    platform: tiktok
+    actor: clockworks~tiktok-scraper
+  apify_ig:
+    paid: true
+    unit_usd: 0.005
+    default_max_usd: 0.50
+    env_keys: [APIFY_TOKEN]
+    platform: instagram
+    actor: apify~instagram-scraper
+  apify_ads:
+    paid: true
+    unit_usd: 0.01
+    default_max_usd: 0.50
+    env_keys: [APIFY_TOKEN]
+    actor: curious_coder~facebook-ads-library-scraper
+  apify_trends:
+    paid: true
+    unit_usd: 0.005
+    default_max_usd: 0.50
+    env_keys: [APIFY_TOKEN]
+    actor: apify~google-trends-scraper
+  scrapecreators:
+    paid: true
+    unit_usd: 0.01
+    default_max_usd: 0.50
+    env_keys: [SCRAPECREATORS_API_KEY]
+    base_url: https://api.scrapecreators.com
+
+repurposer:
+  default_count: 3
+  max_count: 8
+  max_angle_overlap: 0.45
+  angle_library:
+    - id: core_thesis
+      label: Core Thesis
+      prompt_hint: Distill the single sharpest headline claim from the source with one concrete proof point and clear reader payoff.
+    - id: contrarian_proof
+      label: Contrarian Proof
+      prompt_hint: Challenge conventional wisdom using a counterintuitive finding or benchmark directly grounded in the source facts.
+    - id: how_to_breakdown
+      label: How-To Breakdown
+      prompt_hint: Turn the source mechanism into a numbered step-by-step workflow or swipeable checklist readers can apply immediately.
+    - id: data_spotlight
+      label: Data Spotlight
+      prompt_hint: Lead with the strongest verifiable number, metric delta, or comparison from the source and explain why it matters.
+    - id: myth_vs_reality
+      label: Myth vs. Reality
+      prompt_hint: Contrast a common industry assumption against the concrete reality documented in the source evidence.
+    - id: quick_takeaway
+      label: Quick Takeaway
+      prompt_hint: Deliver one punchy, scannable insight and crisp action cue built for fast feeds, reposts, and replies.
+  channel_format_defaults:
+    linkedin:
+      format: social-carousel
+      size: linkedin/carousel
+      static_format: social-post
+      static_size: linkedin/post-portrait
+      video_format: short-edit
+      video_size: linkedin/post-square
+    instagram:
+      format: social-carousel
+      size: instagram/post-portrait
+      static_format: social-post
+      static_size: instagram/post-portrait
+      video_format: short-edit
+      video_size: instagram/reel
+    x-twitter:
+      format: social-post
+      size: x-twitter/post-landscape
+      static_format: social-post
+      static_size: x-twitter/post-landscape
+      video_format: short-edit
+      video_size: x-twitter/post-landscape
+    tiktok:
+      format: social-carousel
+      size: tiktok/photo
+      static_format: social-carousel
+      static_size: tiktok/photo
+      video_format: short-edit
+      video_size: tiktok/video
+    threads:
+      format: social-post
+      size: threads/post-portrait
+      static_format: social-post
+      static_size: threads/post-portrait
+      video_format: short-edit
+      video_size: threads/post-portrait
+    bluesky:
+      format: social-post
+      size: bluesky/post-landscape
+      static_format: social-post
+      static_size: bluesky/post-landscape
+      video_format: short-edit
+      video_size: bluesky/post-landscape
+    facebook:
+      format: social-post
+      size: facebook/post-portrait
+      static_format: social-post
+      static_size: facebook/post-portrait
+      video_format: short-edit
+      video_size: facebook/story
+    pinterest:
+      format: social-post
+      size: pinterest/pin-standard
+      static_format: social-post
+      static_size: pinterest/pin-standard
+      video_format: short-edit
+      video_size: pinterest/pin-standard
+    youtube:
+      format: short-edit
+      size: youtube/shorts
+      static_format: video-thumbnail
+      static_size: youtube/thumbnail
+      video_format: short-edit
+      video_size: youtube/shorts

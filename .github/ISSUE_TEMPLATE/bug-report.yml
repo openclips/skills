@@ -1,0 +1,77 @@
+name: Bug Report
+description: Report a bug in OpenClips CLI, MCP server, Catalog packs, or Renderer Kit.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please fill in the details below so maintainers can reproduce the issue quickly.
+        For security vulnerabilities, do **not** open a public issue; email **security@openclips.ai** instead (see `SECURITY.md`).
+
+  - type: dropdown
+    id: host_platform
+    attributes:
+      label: Host platform / interface
+      description: Which client or execution path were you using?
+      options:
+        - Claude Code
+        - OpenAI Codex / ChatGPT Work
+        - Cursor
+        - xAI Grok Build / Grok Bot
+        - Google Antigravity (agy)
+        - Local CLI (`python -m core.cli`)
+        - Cloud Streamable HTTP MCP (`python -m core.mcp --http`)
+        - Standalone Python package (`openclips-core`)
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: python_version
+    attributes:
+      label: Python & OS version
+      description: Run `python --version` and note your OS (and Node.js / ffmpeg versions if rendering).
+      placeholder: "e.g. Python 3.12.8, macOS 15.3, Node 22.12"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: tool_name
+    attributes:
+      label: Affected tool or subsystem
+      options:
+        - context
+        - account
+        - style
+        - cast
+        - plan
+        - generate
+        - render
+        - job
+        - verdict
+        - Catalog / Style Pack (`packs/`)
+        - Renderer Kit (`kit/`)
+        - Plugin installer / packaging
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction steps
+      description: Include the exact command or JSON tool arguments (redact any API keys or private Workspace paths).
+      placeholder: |
+        1. Run `...`
+        2. Call tool `...` with `{ ... }`
+        3. Observe error:
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_vs_actual
+    attributes:
+      label: Expected vs. actual behavior
+      description: Paste any error JSON (`errors` / `warnings`), traceback, or `make check` output.
+    validations:
+      required: true

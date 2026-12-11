@@ -1,0 +1,15 @@
+# One deployment's own facts, beside the registry (`config/models.yaml`). Copy this file to
+# `config/host.yaml`, which git ignores, or name another file in the variable OPENCLIPS_HOST.
+# Nothing of it enters git: an account's own id of a model is the host's data.
+#
+# `models.<name>.api_id` is the id that a request for that model goes to in place of the
+# registry's public id: for BytePlus ModelArk, the account's own inference endpoint (`ep-...`).
+# Give the id itself, or `{env: NAME}`: the name of a variable that holds it. The variable is
+# read where the keys are read: the environment, else the project's `.env`. So the id can stay
+# beside the keys. A variable that is not set gives no id.
+#
+# While this file names no id for a model whose record says `account_id: untested`, `plan check`
+# warns that the provider may refuse the public id.
+models:
+  seedance-2.5:
+    api_id: {env: BYTEPLUS_MODEL_ID}
