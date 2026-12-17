@@ -1,0 +1,27 @@
+version: "2.2.0"
+slug: ugc-handheld-phone
+title: UGC Handheld Phone
+summary: Vertical handheld phone video in natural window daylight, pairing arm's-length selfies with high-angle shots of real hands using the product on everyday home surfaces, jump cuts, preserved natural room and product audio with zero stock sound effects, four-word boxed captions with an accent chip, and a minimal logo-and-line overlay faded cleanly over the closing frame.
+channels:
+  - short-vertical
+  - static-social
+production_grammar: ugc_authentic
+look:
+  accent: "#34e3c3"
+  ink: "#1a1714"
+  paper: "#f8f6f1"
+  feel: candid sunlit casual
+  end_frame: minimal_overlay
+  captions:
+    words: 4
+    ground: box
+    stress: chip
+    font: inter-variable
+    weight: 700
+  panel:
+    corner: 18
+defaults:
+  aspect: "9:16"
+  presenter_mode: virtual_figure
+  realism_tier: ugc_raw
+  production_grammar: ugc_authentic

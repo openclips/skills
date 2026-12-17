@@ -1,0 +1,40 @@
+.env
+.env.*
+!.env.example
+
+# One deployment's own facts: an account's own id of a model (config/host.example.yaml shows the form)
+config/host.yaml
+
+_upload/
+_runs/
+_library
+_library/
+_products/
+_hosting/
+_perf/
+.scratch/
+
+# A person's face and voice, and a brand's pages and files: never committed
+_presenters/
+_brands/
+
+.venv/
+__pycache__/
+*.egg-info/
+build/
+*.pyc
+.pytest_cache/
+
+.DS_Store
+
+# Playwright MCP session debris — console logs and page snapshots, not project work
+.playwright-mcp/
+
+# Local permission overrides and worktrees — machine-specific, never committed
+.claude/settings.local.json
+.claude/worktrees/
+.claude/.cc-writes/
+/worktrees/
+
+# pytest falls back to the working directory when a sandbox hides the system temp folder
+pytest-of-*/

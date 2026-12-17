@@ -1,0 +1,28 @@
+version: "2.3.0"
+slug: natural-studio-presenter
+title: Natural Studio Presenter
+summary: Calm 16:9 long-form presenter in a real window-lit studio room, defaulting to full-overlay or behind-head depth typography (with optional avatar-right for dense UI demos), opening with an integrated 0-2s Hook Thumbnail visual, tight pre-lip-sync pause trimming on eleven-v4 voice, crisp overlaid graphics, Scribe word-synced captions, and a bold kinetic_poster_close.
+channels:
+  - long-horizontal
+  - thumbnail
+production_grammar: longform_presenter
+look:
+  accent: "#e07a4f"
+  ink: "#18171a"
+  paper: "#f4f1ec"
+  feel: calm candid authority
+  end_frame: kinetic_poster_close
+  captions:
+    words: 5
+    ground: box
+    stress: accent
+    font: inter-variable
+    weight: 700
+  panel:
+    corner: 24
+defaults:
+  aspect: "16:9"
+  presenter_mode: virtual_figure
+  realism_tier: documentary_studio
+  production_grammar: longform_presenter
+  presenter_layout: full-overlay

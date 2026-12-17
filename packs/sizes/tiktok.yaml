@@ -1,0 +1,59 @@
+# The sizes of one platform. `packs/sizes/instagram.yaml` says what each field is.
+platform: tiktok
+sizes:
+  video:
+    title: A TikTok vertical video frame
+    px: [1080, 1920]
+    shape: "9:16"
+    safe: [90, 220, 910, 1440]
+    covered:
+      - {what: "the top Following and For You navigation bar", box: [0, 0, 1080, 190]}
+      - {what: "the right-side profile, like, comment, bookmark and share rail", box: [930, 680, 1080, 1500]}
+      - {what: "the bottom creator handle, caption and audio ticker", box: [0, 1480, 1080, 1920]}
+    seen_at: [390]
+    min_cap: 22
+    evidence: >-
+      TikTok 1080x1920 (9:16) mobile feed player overlay bounds compiled on 2026-11-26: the top navigation tabs and search
+      button occupy y=0..190 px, the right-hand
+      creator avatar and engagement buttons occupy x=930..1080 from y=680 to 1500 px, and the
+      bottom handle, caption lines and audio ticker occupy y=1480..1920 px. The safe box
+      [90, 220, 910, 1440] keeps captions, titles and logos clear of every overlay. `seen_at: [390]`
+      previews mobile feed width; `min_cap: 22` holds the kit's 30 px phone floor at 1080 wide
+      (0.7275 cap ratio). Nobody has measured a rendered TikTok video on this record yet.
+  photo:
+    title: A TikTok Photo Mode carousel slide
+    px: [1080, 1920]
+    shape: "9:16"
+    safe: [90, 220, 910, 1440]
+    covered:
+      - {what: "the top Following and For You navigation bar", box: [0, 0, 1080, 190]}
+      - {what: "the right-side profile, like, comment, bookmark and share rail", box: [930, 680, 1080, 1500]}
+      - {what: "the bottom caption, audio ticker and photo slide progress dots", box: [0, 1480, 1080, 1920]}
+    seen_at: [390]
+    min_cap: 22
+    evidence: >-
+      TikTok Photo Mode 1080x1920 (9:16) carousel slide overlay bounds compiled on 2026-11-26: swipeable still carousels
+      share the TikTok feed chrome — top navigation tabs
+      (y=0..190 px), right engagement rail (x=930..1080, y=680..1500 px), and the bottom caption,
+      sound ticker and slide progress dots (y=1480..1920 px). The safe box [90, 220, 910, 1440]
+      keeps slide headlines, body copy and logos unobstructed on every slide. `seen_at: [390]`
+      previews mobile feed width; `min_cap: 22` holds the kit's 30 px phone floor at 1080 wide.
+      Nobody has judged a rendered TikTok Photo Mode slide on this record yet.
+post:
+  max_chars: 2200
+  recommended_chars: 150
+  fold_chars: 100
+  count_unit: chars
+  url_char_cost: 0
+  max_hashtags: 5
+  recommended_hashtags: 3
+  alt_text_max: null
+  max_images: 10
+  supports_thread: false
+  supports_first_comment: false
+  split_url_recommended: false
+  supports_pdf_carousel: false
+  style_cues:
+    - "Keep captions ultra-tight (<= 150 chars ideal) with the main hook inside the first 100 chars above the fold."
+    - "Include 2-3 natural search keywords matching what the viewer sees on screen or in Photo Mode slides."
+    - "Cap hashtags at 3-5 specific niche terms; skip generic filler tags."

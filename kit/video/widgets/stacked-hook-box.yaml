@@ -1,0 +1,28 @@
+widget: stacked-hook-box
+title: Stacked Hook Box
+what: Native TikTok and Reels stacked rounded-box opening hook overlay bound to Board ink, paper, and display font tokens.
+when: Use during the first 2.5 to 3.5 seconds of visual-first short-form reels (self-assembly, timelapse, renovation, fast construction, silent process stories) for instant Frame-0 scroll-stop clarity.
+evidence: Short-form vertical hook typography convention — centered stacked rounded pills in upper-third safe zone (~20% from top, clear of platform chrome) using bundled shelf fonts and Board colour tokens.
+vars:
+  lines:
+    type: array
+    required: true
+    description: Ordered list of 1 to 3 short hook lines (e.g. ["How to build", "Emerald Garden"]).
+  top_pct:
+    type: number
+    required: false
+    default: 20.1
+    description: Vertical anchor from top of frame as percentage of frame height (default 20.1, safe below top chrome).
+  size_vmin:
+    type: number
+    required: false
+    default: 6.1
+    description: Font size as percentage of the shorter frame side (default 6.1 -> ~66 px on 1080x1920).
+  align:
+    type: string
+    required: false
+    default: center
+    enum:
+      - center
+      - left
+    description: Horizontal alignment of the stacked line pills.

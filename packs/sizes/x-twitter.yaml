@@ -1,0 +1,60 @@
+# The sizes and post rules of one platform. `packs/sizes/instagram.yaml` says what each field is.
+platform: x-twitter
+aliases: [x]
+sizes:
+  post-landscape:
+    title: An X / Twitter 16:9 landscape feed post image
+    px: [1600, 900]
+    shape: "16:9"
+    safe: [80, 54, 1520, 846]
+    seen_at: [506, 390]
+    min_cap: 26
+    evidence: >-
+      X / Twitter 16:9 landscape timeline image standard (1600x900) compiled on 2026-12-08 for
+      ADR-0015: displays uncropped in desktop (`506` px) and mobile (`390` px) timeline cards with
+      rounded corners. A 5% horizontal (80 px) and 6% vertical (54 px) safe inset keeps headlines,
+      metrics and brand marks clear of rounded corners and the bottom-left ALT badge. `min_cap: 26`
+      preserves mobile phone legibility across a 1600 px canvas width.
+  post-square:
+    title: An X / Twitter 1:1 square feed post image
+    px: [1200, 1200]
+    shape: "1:1"
+    safe: [96, 96, 1104, 1104]
+    seen_at: [506, 390]
+    min_cap: 24
+    evidence: >-
+      X / Twitter 1:1 square timeline image standard (1200x1200) compiled on 2026-12-08 for
+      ADR-0015: an 8% (96 px) inset on all four sides keeps typography and brand marks clear of
+      rounded media card corners and bottom-left ALT badges in both single-image and 2-to-4 image
+      grid layouts. `min_cap: 24` scales the kit's 30 px phone floor proportionally to 1200 wide.
+  post-portrait:
+    title: An X / Twitter 4:5 portrait feed post image
+    px: [1080, 1350]
+    shape: "4:5"
+    safe: [86, 86, 994, 1264]
+    seen_at: [390, 506]
+    min_cap: 22
+    evidence: >-
+      X / Twitter 4:5 portrait single-image standard (1080x1350) compiled on 2026-12-08 for
+      ADR-0015: maximizes vertical real estate in the mobile timeline without triggering awkward
+      center cropping. An 86 px (~8%) inset on all edges protects copy and logos from rounded
+      corners and the ALT indicator. `min_cap: 22` holds the kit's 30 px phone floor at 1080 wide.
+post:
+  max_chars: 280
+  recommended_chars: 220
+  fold_chars: 0
+  count_unit: chars
+  url_char_cost: 23
+  max_hashtags: 2
+  recommended_hashtags: 0
+  alt_text_max: 1000
+  max_images: 4
+  supports_thread: true
+  supports_first_comment: true
+  split_url_recommended: true
+  supports_pdf_carousel: false
+  style_cues:
+    - "Deliver one crisp claim, contrarian insight, or concrete number in <= 220 chars so every post reads fast."
+    - "Every `http(s)://` link counts as a fixed 23 chars regardless of URL length; move external links to `first_comment` to protect timeline reach."
+    - "Use `thread` for multi-point breakdowns where each item stands on its own under 280 chars."
+    - "Keep hashtags to 0-2 (inline or omitted); rely on sharp keywords and clean alt text instead."

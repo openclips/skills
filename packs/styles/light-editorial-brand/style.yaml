@@ -1,0 +1,29 @@
+version: "2.3.0"
+slug: light-editorial-brand
+title: Light Editorial Brand
+summary: Bright airy daylight editorial film with true Light-Mode warm-paper polarity (zero black scrims or dark drops over daylight footage), where a real smiling expert or client speaks at eye level, macro shots prove one careful step and result at a calm 4-5 s cadence, natural audio stays preserved, bare four-word captions highlight one accent word, and a subject-aware minimal overlay fades cleanly into the clear region of the closing frame.
+channels:
+  - short-vertical
+  - long-horizontal
+  - static-social
+production_grammar: editorial_brand
+look:
+  accent: "#a5cff0"
+  ink: "#231a17"
+  paper: "#f9f5f0"
+  feel: airy calm trustworthy
+  surface: light
+  end_frame: minimal_subject_aware
+  captions:
+    words: 4
+    ground: none
+    stress: accent
+    font: inter-variable
+    weight: 600
+  panel:
+    corner: 20
+defaults:
+  aspect: "9:16"
+  presenter_mode: real_person
+  realism_tier: editorial_cinema
+  production_grammar: editorial_brand

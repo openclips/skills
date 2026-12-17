@@ -1,0 +1,218 @@
+{
+  "version": 1,
+  "suite": "hooks",
+  "description": "Deterministic offline regression suite for EN+BHS video hook linting, Frame-0 three-channel hygiene, copy-overlap guards, 6-axis hook rubric hard gates, and verified-facts numeric checks.",
+  "cases": [
+    {
+      "id": "hook_en_banned_opener",
+      "evaluator": "hook_lint",
+      "description": "Flags generic English greeting opener ('Hey guys, welcome back...') with hook_banned_opener.",
+      "input": {
+        "spoken": "Hey guys, welcome back to the channel where we break down cold-feed hooks.",
+        "language": "en"
+      },
+      "expect": {
+        "must_contain_codes": ["hook_banned_opener"]
+      }
+    },
+    {
+      "id": "hook_bhs_banned_opener",
+      "evaluator": "hook_lint",
+      "description": "Flags generic BHS greeting opener ('Ćao svima, danas pričamo...') with hook_banned_opener.",
+      "input": {
+        "spoken": "Ćao svima, danas pričamo kako da zaustavite skrol u prvoj sekundi.",
+        "language": "sr",
+        "dialect": "ijekavian"
+      },
+      "expect": {
+        "must_contain_codes": ["hook_banned_opener"]
+      }
+    },
+    {
+      "id": "hook_en_ai_slop",
+      "evaluator": "hook_lint",
+      "description": "Flags English AI-slop clichés ('delve', 'tapestry', 'unlock the power of') with hook_ai_slop.",
+      "input": {
+        "spoken": "Watch founders delve into the tapestry that lets them unlock the power of growth.",
+        "language": "en"
+      },
+      "expect": {
+        "must_contain_codes": ["hook_ai_slop"]
+      }
+    },
+    {
+      "id": "hook_bhs_ai_slop",
+      "evaluator": "hook_lint",
+      "description": "Flags BHS AI-slop phrasing ('u današnjem brzom svijetu', 'otključajte moć') with hook_ai_slop.",
+      "input": {
+        "spoken": "U današnjem brzom svijetu otključajte moć svog sadržaja bez ikakvog truda.",
+        "language": "sr",
+        "dialect": "ijekavian"
+      },
+      "expect": {
+        "must_contain_codes": ["hook_ai_slop"]
+      }
+    },
+    {
+      "id": "hook_bhs_ijekavian_leak",
+      "evaluator": "hook_lint",
+      "description": "Flags ekavian leaks ('rešenje', 'uvek', 'vreme') on an ijekavian Account with hook_bhs_ijekavian_leak.",
+      "input": {
+        "spoken": "Naše rešenje uvek štedi vreme.",
+        "language": "sr",
+        "dialect": "ijekavian"
+      },
+      "expect": {
+        "must_contain_codes": ["hook_bhs_ijekavian_leak"]
+      }
+    },
+    {
+      "id": "hook_bhs_ijekavian_clean",
+      "evaluator": "hook_lint",
+      "description": "Clean Montenegrin/BHS ijekavian hook passes with zero issue codes.",
+      "input": {
+        "spoken": "Naše rješenje uvijek štedi vrijeme za 12 minuta.",
+        "language": "sr",
+        "dialect": "ijekavian",
+        "verified_facts": ["Naše rješenje štedi 12 minuta na svakom projektu."]
+      },
+      "expect": {
+        "exact_codes": []
+      }
+    },
+    {
+      "id": "hook_manner_max_words_exceeded",
+      "evaluator": "hook_lint",
+      "description": "Flags spoken opener exceeding Board manner.yaml max_words=8 with hook_word_limit.",
+      "input": {
+        "spoken": "Most product teams waste half their Friday morning rewriting release notes by hand.",
+        "language": "en",
+        "manner": {
+          "hooks": {
+            "max_words": 8
+          }
+        }
+      },
+      "expect": {
+        "must_contain_codes": ["hook_word_limit"]
+      }
+    },
+    {
+      "id": "hook_frame0_text_too_long",
+      "evaluator": "hook_lint",
+      "description": "Flags 3-channel Frame-0 on-screen text over 6 words with frame0_text_long.",
+      "input": {
+        "spoken": "Three silent mistakes kill mobile checkout conversion immediately.",
+        "frame0_text": "Why almost every mobile checkout screen loses paying buyers before card entry",
+        "language": "en"
+      },
+      "expect": {
+        "must_contain_codes": ["frame0_text_long"]
+      }
+    },
+    {
+      "id": "hook_frame0_verbatim_duplicate",
+      "evaluator": "hook_lint",
+      "description": "Flags Frame-0 on-screen text that verbatim-duplicates the spoken opener with frame0_verbatim_duplicate.",
+      "input": {
+        "spoken": "Stop paying twice for roaming.",
+        "frame0_text": "Stop paying twice for roaming.",
+        "language": "en"
+      },
+      "expect": {
+        "must_contain_codes": ["frame0_verbatim_duplicate"]
+      }
+    },
+    {
+      "id": "copy_overlap_four_words_caught",
+      "evaluator": "copy_overlap",
+      "description": "Catches 4 consecutive words copied verbatim from a Reference transcript.",
+      "input": {
+        "script": "The founder built a quiet billing engine inside one rainy weekend.",
+        "reference_transcript": "Another team built a quiet billing dashboard during last winter."
+      },
+      "expect": {
+        "flagged": true,
+        "min_overlap_words": 4,
+        "must_match_phrase": "built a quiet billing"
+      }
+    },
+    {
+      "id": "copy_overlap_three_words_allowed",
+      "evaluator": "copy_overlap",
+      "description": "Allows 3 consecutive overlapping words without tripping the 4-word copy-test guard.",
+      "input": {
+        "script": "The founder built a quiet engine inside one rainy weekend.",
+        "reference_transcript": "Another team built a quiet dashboard during last winter."
+      },
+      "expect": {
+        "flagged": false
+      }
+    },
+    {
+      "id": "hook_rubric_passes_truth_and_pull",
+      "evaluator": "hook_rubric",
+      "description": "6-axis hook rubric passes when both truth >= 1 and pull >= 1 across all 6 axes.",
+      "input": {
+        "scores": {
+          "gap": 2,
+          "specificity": 2,
+          "truth": 1,
+          "fit": 2,
+          "voice": 1,
+          "pull": 1
+        }
+      },
+      "expect": {
+        "passed": true,
+        "min_total": 9
+      }
+    },
+    {
+      "id": "hook_rubric_hard_fails_truth_zero",
+      "evaluator": "hook_rubric",
+      "description": "6-axis hook rubric hard-fails when truth == 0 even if all other 5 axes score 2 (10/12).",
+      "input": {
+        "scores": {
+          "gap": 2,
+          "specificity": 2,
+          "truth": 0,
+          "fit": 2,
+          "voice": 2,
+          "pull": 2
+        }
+      },
+      "expect": {
+        "passed": false,
+        "hard_fail_axis": "truth"
+      }
+    },
+    {
+      "id": "hook_unsourced_numeric_claim_flagged",
+      "evaluator": "hook_lint",
+      "description": "Flags '87% of teams fail' with unsourced_numeric_claim when verified_facts lacks 87%.",
+      "input": {
+        "spoken": "87% of teams fail their launch because nobody audits onboarding.",
+        "language": "en",
+        "verified_facts": ["Average onboarding flow completes in 4 minutes."]
+      },
+      "expect": {
+        "must_contain_codes": ["unsourced_numeric_claim"]
+      }
+    },
+    {
+      "id": "hook_sourced_numeric_claim_cleared",
+      "evaluator": "hook_lint",
+      "description": "Clears unsourced_numeric_claim when verified_facts confirms the 87% stat.",
+      "input": {
+        "spoken": "87% of teams fail their launch because nobody audits onboarding.",
+        "language": "en",
+        "verified_facts": ["Internal 2026 benchmark confirmed 87% of teams fail launch readiness."]
+      },
+      "expect": {
+        "must_not_contain_codes": ["unsourced_numeric_claim"],
+        "exact_codes": []
+      }
+    }
+  ]
+}

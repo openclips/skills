@@ -1,0 +1,1089 @@
+# The v2 model registry. One fact, one home: every active model id, price, limit, default, and
+# declarative Prompt Profile (`prompt:`) is here.
+#
+# providers.<id>.keys     environment variable names for each active adapter in `adapters/providers/`
+# tasks.<task>.kind       the capability kind (`image`, `video`, `presenter`, `text`, `voice`, `music`, `speech`).
+#                         Every model whose `does` list holds that kind can serve the task.
+# tasks.<task>.default    the default model id for that task
+# models.<id>.params      request parameters read by the adapter; code never hard-codes model settings
+# models.<id>.prompt      declarative Prompt Profile read by `core/prompt.py` (ADR-0010)
+#
+# Prices are list prices in USD, read on the date in `price_read`. They are estimates until
+# the provider's own usage figures replace them in the cost ledger.
+
+providers:
+  openclips_api: {keys: [OPENCLIPS_API_KEY]}
+  heygen:        {keys: [HEYGEN_API_KEY]}
+  google:        {keys: [GOOGLE_API_KEY]}
+  byteplus:      {keys: [BYTEPLUS_API_KEY]}
+  elevenlabs:    {keys: [ELEVENLABS_API_KEY]}
+
+# Active v2 platform tasks. Default image/video generation routes through `openclips.ai`
+# (`openclips_api`, ADR-0004). Long-form talking-head Presenter Takes default to HeyGen Avatar 6
+# (`heygen`, ADR-0011) while honoring any explicit user model override.
+tasks:
+  sheet.draw:
+    purpose: Draw the reference sheet or hero portrait of one Cast asset with maximum skin and identity fidelity.
+    kind: image
+    default: openclips-gpt-image-sunburst
+    fallbacks: [openclips-image, seedream-5.5, seedream-5.0-flash]
+  # Interactive MCP clients can also run agent-native style learning with zero extra LLM keys (ADR-0008).
+  style.learn:
+    purpose: Read a board's look references and the person's words, and write the style in its fixed parts.
+    kind: text
+    default: gemini-4-argon
+  style.draw:
+    purpose: Draw the three test pictures of a style round, in the style that the round wrote.
+    kind: image
+    default: openclips-image
+    fallbacks: [seedream-5.0-flash, seedream-5.5]
+  picture.draw:
+    purpose: Draw one picture of a run from an item of its plan, in the board's style.
+    kind: image
+    default: openclips-image
+    fallbacks: [seedream-5.0-flash, seedream-5.5]
+  static.compose:
+    purpose: Compose a full agency-grade AI-native static creative (ad, editorial, graphic, infographic, or thumbnail) from a structured Art Director Spec.
+    kind: image
+    default: openclips-nano-banana-pro
+    retry_default: openclips-gpt-image-sunburst
+    fallbacks: [openclips-image, seedream-5.5, seedream-5.0-flash]
+  static.verify:
+    purpose: Visually verify a finished static creative for verbatim copy, native diacritics, logo fidelity, anatomy, and framing.
+    kind: text
+    default: gemini-4-argon
+  clip.make:
+    purpose: Make one clip of a run from an item of its plan, its shots and the sheets of its assets, in the board's style.
+    kind: video
+    default: openclips-video
+    fallbacks: [seedance-2.5, gemini-omni-1.2-flash]
+  presenter.speak:
+    purpose: Generate an audio-driven talking-head Presenter Take of a Cast figure in sync with a voice track (default HeyGen Avatar 6).
+    kind: presenter
+    default: heygen-avatar-6
+    fallbacks: [openclips-avatar-6, openclips-omnihuman]
+  voice.speak:
+    purpose: Speak a run's script into a clean 48 kHz voice track.
+    kind: voice
+    default: eleven-v4
+    fallbacks: [openclips-voice, gemini-3.8-flash-lite-tts, gemini-3.8-flash-tts]
+  music.compose:
+    purpose: Compose an instrumental music bed aligned to a run's sections.
+    kind: music
+    default: music-v2.5
+    fallbacks: [openclips-music]
+  audio.sfx:
+    purpose: Generate targeted custom sound effects or video-synced foley.
+    kind: sfx
+    default: seed-audio-1.5
+    fallbacks: [openclips-sfx]
+  speech.read:
+    purpose: Transcribe a spoken audio or video track into word-level timestamps.
+    kind: speech
+    default: scribe-v2
+    fallbacks: [openclips-scribe]
+
+# Shared declarative Prompt Profile templates (ADR-0010).
+# Every photographic model uses CTLT ordering, scope-locked reference wording, positive micro-realism
+# cues, and inverse-priming protection (`avoid_policy: lean` or `positive_only`) without hardcoding
+# any model name in `core/`.
+_profiles:
+  image_realism_tiers: &realism_image_tiers
+    ugc_raw: &realism_image_cues
+      - >-
+        Raw unedited consumer-camera capture with honest deep focus, clean bright natural window daylight
+        on the face without moody darkness, mild digital sensor noise in shaded areas, and unretouched
+        ordinary human skin showing visible enlarged pores across the nose and cheeks, fine vellus hair
+        (peach fuzz) catching light along the jawline and upper lip, uneven complexion with faint nose
+        and cheek redness, light under-eye creases, tiny natural blemishes or freckles, subtle oil sheen
+        on the forehead and nose bridge only, slightly chapped non-glossy natural lips with vertical lip
+        lines, full iris detail with subtle darker limbal ring and individual lashes, slightly uneven
+        natural eyebrows, stray flyaway hairs, and natural facial asymmetry.
+    documentary_studio:
+      - >-
+        Documentary camera capture under motivated studio or practical room light with honest optical
+        depth, authentic unedited skin texture showing visible natural pores, faint expression lines,
+        subtle complexion variation, matte natural lips, crisp iris detail with subtle darker limbal
+        ring, stray flyaway hairs, and tactile fabric weave.
+    editorial_cinema:
+      - >-
+        Cinema-camera optical depth with gentle highlight rolloff, tactile physical material texture
+        across stone, wood, metal, water, and woven fabric, and natural unretouched human proportions,
+        posture, and skin under the scene's motivated lighting and shadows.
+  video_realism_tiers: &realism_video_tiers
+    ugc_raw: &realism_video_cues
+      - >-
+        Raw unedited real-camera live-action footage in clean natural daylight preserving full visible
+        skin pores, subtle T-zone sheen, fine vellus hair, natural non-glossy lip texture, organic hair
+        strands that move and resettle loosely as the subject shifts (never frozen or rigid), subtle
+        breathing, and restrained real-world facial muscle motion.
+    documentary_studio:
+      - >-
+        Documentary live-action camera footage under motivated studio or location light preserving
+        visible natural skin pores, authentic matte facial detail, organic loose hair movement,
+        subtle breathing, and restrained natural posture and expression.
+    editorial_cinema:
+      - >-
+        Cinema-camera live-action motion with natural optical depth, motivated light and shadow
+        continuity, tactile physical movement in water, foliage, and draped fabric, and natural
+        unretouched human proportions, gait, and restrained gesture under the scene's light.
+  image_realism: *realism_image_cues
+  video_realism: *realism_video_cues
+  photo_lock: &photo_frame_cue >-
+    The clip opens exactly on the first frame, a photograph of a real place. Keep its architecture,
+    furniture, materials, colours and light as photographed, and add nothing that it does not show:
+    no new people, objects or text, and no change of light, weather or time of day. Only the camera
+    moves, smoothly and steadily, with true parallax between near and far; water, leaves and fabric
+    move gently.
+  flf_lock: &flf_cue >-
+    Animate smoothly and continuously from the exact starting frame to the exact ending frame.
+    Preserve framing, lighting, and unchanged background elements (keep the camera locked off
+    unless a camera move is explicitly directed) while the added or transformed elements assemble
+    cleanly with rigid physical motion and zero people or hands.
+  ref_lock: &scope_locked_ref >-
+    {shows}. Preserve exact facial structure, age, build, hair, and wardrobe; do not recast and
+    do not beautify or smooth the skin
+  direction_axes: &direction_axes
+    composition_stability:
+      default: locked_off
+      choices:
+        locked_off: >-
+          Keep the camera composition stable and anchored with no accidental drift, framing creep,
+          or unmotivated reframing.
+        gentle_breathing: >-
+          Allow subtle organic handheld camera breathing while holding the subject cleanly anchored
+          inside the frame.
+        dynamic_follow: >-
+          Track the subject's primary movement fluidly while preserving horizon level and clear
+          focal framing.
+    camera_motion:
+      default: static
+      choices:
+        static: >-
+          Static locked camera on tripod or solid surface with zero pan, tilt, or zoom.
+        slow_push: >-
+          Gentle, steady optical push-in toward the subject with smooth real-world parallax.
+        smooth_pan: >-
+          Controlled lateral camera glide revealing spatial depth without jitter or whip.
+        orbit_subtle: >-
+          Slow, subtle arc around the subject maintaining eye-line and lighting continuity.
+    edit_rhythm:
+      default: single_take
+      choices:
+        single_take: >-
+          Continuous unbroken take with natural real-time pacing and zero internal cuts.
+        measured_cuts: >-
+          Deliberate editorial pacing holding each shot long enough to read posture, environment,
+          and action cleanly.
+        snappy_montage: >-
+          Crisp, purposeful rhythmic cuts matched to physical action beats with zero filler frames.
+    performance:
+      default: documentary_calm
+      choices:
+        documentary_calm: >-
+          Understated, grounded real-world presence with relaxed brow, honest eye contact, and
+          natural breathing.
+        warm_conversational: >-
+          Approachable, lively conversational energy with natural micro-smiles and attentive eye-line.
+        high_conviction: >-
+          Focused, decisive authority with clear posture, steady gaze, and crisp delivery cadence.
+    gesture:
+      default: restrained
+      choices:
+        restrained: >-
+          Minimal, unforced hand and head gestures kept naturally close to the torso.
+        expressive: >-
+          Natural open-handed conversational gestures aligned with key emphasis points without
+          exaggerated flailing.
+        still_focus: >-
+          Composed, near-still posture keeping attention purely on facial expression and spoken cadence.
+  seedream_prompt: &seedream_prompt
+    names: {picture: "the {nth} reference picture"}
+    order: ctlt
+    reference_lock: *scope_locked_ref
+    realism_tiers: *realism_image_tiers
+    avoid_policy: positive_only
+  seedance_prompt: &seedance_prompt
+    names: {picture: "Image {n}"}
+    reference_lock: *scope_locked_ref
+    realism_tiers: *realism_video_tiers
+    direction_axes: *direction_axes
+    avoid_policy: lean
+    avoid: "Exclude: {avoid}"
+    video_syntax:
+      single_shot: prose
+      multi_shot: timed_cuts
+      photo_frame_cue: *photo_frame_cue
+      flf_cue: *flf_cue
+      camera_lock_cue: >-
+        Camera completely locked off as if propped on a surface — no pan, no tilt, no zoom, no dolly,
+        no float, no parallax; only the subject moves with a quiet natural opening breath, eyes
+        settling into frame, restrained head micro-motion, natural hair movement, and subtle weight shifts.
+      talking_head_cue: >-
+        Frame at medium close-up (chest-up) in honest deep focus to preserve full skin pores and eye
+        detail; open with a tiny natural settling beat before speaking and hold calm engaged gaze
+        with natural blink cadence.
+  video_prose_prompt: &video_prose_prompt
+    names: {picture: "Image {n}"}
+    reference_lock: *scope_locked_ref
+    realism_tiers: *realism_video_tiers
+    direction_axes: *direction_axes
+    avoid_policy: lean
+    avoid: "Exclude: {avoid}"
+    video_syntax:
+      single_shot: prose
+      multi_shot: timed_cuts
+      photo_frame_cue: *photo_frame_cue
+      flf_cue: *flf_cue
+      camera_lock_cue: >-
+        Camera completely locked off as if propped on a surface — no pan, no tilt, no zoom, no float,
+        no parallax; only the subject moves naturally with subtle breathing, loose natural hair
+        movement, restrained posture shifts, and living focused eyes with natural blinks.
+      talking_head_cue: >-
+        Keep chest-up framing in honest focus for crisp raw skin detail and calm unexaggerated speech.
+  presenter_prompt: &presenter_prompt
+    avoid_policy: positive_only
+    direction_axes: *direction_axes
+    motion_prompt_cues:
+      - >-
+        Calm understated documentary delivery facing camera with minimal restrained eyebrow and forehead
+        movement, relaxed unexaggerated mouth articulation, steady engaged eye contact with occasional
+        natural blinks, and subtle natural breathing while keeping the exact brightness, exposure, white
+        balance, and unsmoothed skin texture of the reference image completely unchanged.
+
+models:
+  # Google multimodal reading model (`adapters/providers/google.py`). `tokens` is an upper bound
+  # per picture before the provider's usage replaces it, so estimates are never low.
+  gemini-4-argon:
+    provider: google
+    video: true
+    usd_per_mtok: {in: 2.00, out: 10.00}
+    price_changes: [{from: 2026-12-01, in: 4.00, out: 20.00}]
+    price_read: 2026-11-02
+    params: {thinking: low, max_tokens: 32768}
+    does: [text]
+    takes: {text: {}, pictures: {max: 10, tokens: 1600}, videos: {max: 2, tokens_per_second: 300}}
+    makes: {format: json}
+
+  # Google Gemini TTS (`adapters/providers/google.py`).
+  gemini-3.8-flash-tts:
+    provider: google
+    api_id: gemini-3.8-flash-tts
+    usd_per_mtok: {in: 0.50, out: 9.00}
+    audio_tokens_per_second: 25
+    price_read: 2026-10-08
+    params: {speed: 1.0, endpoint: interactions}
+    # Verified BHS/regional voices (`Charon` male, `Leda` female) — approved on `gemini-3.8-flash-lite-tts`
+    # alongside `eleven-v4` for voiceovers & audio-driven avatars across HR, SR ekavian & SR/CG ijekavian.
+    voices: &gemini_tts_voices
+      male: Charon
+      female: Leda
+      bhs_male: Charon
+      bhs_female: Leda
+      orus: Orus
+      fenrir: Fenrir
+      puck: Puck
+      kore: Kore
+      aoede: Aoede
+      sulafat: Sulafat
+    does: [voice]
+    takes: {text: {}}
+    makes: {format: wav}
+
+  # Approved Google TTS co-primary alongside `eleven-v4` for voiceovers & audio-driven avatars across
+  # Croatian, Serbian (ekavian), and Serbian/Montenegrin (ijekavian) (~6.7x lower cost than ElevenLabs).
+  gemini-3.8-flash-lite-tts:
+    provider: google
+    api_id: gemini-3.8-flash-lite-tts
+    usd_per_mtok: {in: 0.25, out: 6.00}
+    audio_tokens_per_second: 25
+    price_read: 2026-12-07
+    params: {speed: 1.0, endpoint: interactions}
+    voices: *gemini_tts_voices
+    does: [voice]
+    takes: {text: {}}
+    makes: {format: wav}
+
+  gemini-3.1-flash-tts-preview:
+    provider: google
+    api_id: gemini-3.1-flash-tts-preview
+    usd_per_mtok: {in: 0.50, out: 10.00}
+    audio_tokens_per_second: 25
+    price_read: 2026-12-07
+    params: {speed: 1.0, endpoint: generate_content}
+    voices: *gemini_tts_voices
+    does: [voice]
+    takes: {text: {}}
+    makes: {format: wav}
+
+  # Google Gemini Omni 1.2 Flash, through the Interactions API (`adapters/providers/google.py`).
+  # Films a person who speaks on camera, face and voice made together (`makes.sound`), started on
+  # a first frame that may show a face (`faces: any`). Four 4 s clips at 1080p metered $0.4215 to
+  # $0.4255 on 2026-11-27 from usage tokens; list price $0.11/s is above that so estimates are
+  # never low.
+  gemini-omni-1.2-flash:
+    provider: google
+    api_id: gemini-omni-1.2-flash
+    usd_per_second: {1080p: 0.11}
+    usd_per_mtok: {in: 1.50, video: 12.00, text: 9.00}
+    price_read: 2026-11-27
+    durations: &omni_lengths [4, 5, 6, 7, 8]
+    max_refs: 0
+    prompt_max_chars: 4500
+    params: {max_output_tokens: 131072}
+    does: [video]
+    takes:
+      text: {}
+      first_frame: {pictures: false, faces: any}
+    makes:
+      seconds: *omni_lengths
+      resolutions: [1080p]
+      shapes: ["16:9", "9:16"]
+      sound: true
+      spoken_languages: ["*"]
+      format: mp4
+    prompt: &omni_prompt
+      names: {picture: "Image {n}"}
+      reference_lock: *scope_locked_ref
+      realism_tiers: *realism_video_tiers
+      direction_axes: *direction_axes
+      avoid_policy: positive_only
+      video_syntax:
+        single_shot: prose
+        multi_shot: timed_cuts
+        photo_frame_cue: *photo_frame_cue
+        flf_cue: *flf_cue
+        camera_lock_cue: >-
+          Camera completely locked off as if propped on a surface — no pan, no tilt, no zoom, no float,
+          no parallax; only the subject moves with a quiet natural breath, eyes settling into frame,
+          natural loose hair movement, and calm engaged eyes with natural blinks.
+        talking_head_cue: >-
+          Medium close-up chest-up framing in honest deep focus preserving raw skin pores, natural
+          hair movement, and unexaggerated speech rhythm sized cleanly to the clip duration.
+
+  # ElevenLabs TTS (`adapters/providers/elevenlabs.py`). Default `voice.speak` model.
+  eleven-v4:
+    provider: elevenlabs
+    api_id: eleven_v4
+    usd_per_1k_chars: 0.08
+    price_read: 2026-10-13
+    params: {speed: 1.0}
+    voices:
+      male: cjVigY5qzO86Huf0OWal          # Eric - Smooth, Trustworthy
+      female: EXAVITQu4vr4xnSDxMaL        # Sarah - Mature, Reassuring, Confident
+      brian: nPczCjzI2devNBz1zQrb         # Brian - Deep, Resonant and Comforting
+      lily: pFZP5JQG7iQjIQuC4Bku          # Lily - Velvety Actress
+      documentary: cjVigY5qzO86Huf0OWal   # Eric - Smooth, Trustworthy
+      narrator: JBFqnCBsd6RMkjVDRZzb      # George - Warm, Captivating Storyteller
+      conversational: iP95p4xoKVk53GoZ742B # Chris - Charming, Down-to-Earth
+      founder: CwhRBWXzGAHq8TQ4Fs17       # Roger - Laid-Back, Casual, Resonant
+      creator: TX3LPaxmHKxFdv7VOQHJ       # Liam - Energetic, Social Media Creator
+      female_warm: EXAVITQu4vr4xnSDxMaL   # Sarah - Mature, Reassuring, Confident
+      female_edu: hpp4J3VqNfWAUOO0d1Us    # Bella - Professional, Bright, Warm
+      # Verified BHS/regional multilingual defaults:
+      bhs_male: cjVigY5qzO86Huf0OWal      # Eric — approved best ekavica SR on eleven-v4
+      bhs_female: EXAVITQu4vr4xnSDxMaL    # Sarah — approved BHS female on eleven-v4
+      bhs_narrator: JBFqnCBsd6RMkjVDRZzb  # George — Warm, Captivating Storyteller
+    does: [voice]
+    takes: {text: {}}
+    makes: {format: wav}
+
+  eleven-v3:
+    provider: elevenlabs
+    api_id: eleven_v3
+    usd_per_1k_chars: 0.08
+    price_read: 2026-12-03
+    params: {speed: 1.0}
+    voices:
+      male: cjVigY5qzO86Huf0OWal
+      female: EXAVITQu4vr4xnSDxMaL
+      documentary: cjVigY5qzO86Huf0OWal
+      narrator: JBFqnCBsd6RMkjVDRZzb
+      conversational: iP95p4xoKVk53GoZ742B
+      founder: CwhRBWXzGAHq8TQ4Fs17
+      creator: TX3LPaxmHKxFdv7VOQHJ
+      female_warm: EXAVITQu4vr4xnSDxMaL
+      female_edu: hpp4J3VqNfWAUOO0d1Us
+      # Provisional BHS/regional multilingual defaults — verify by ear or override per Account `voice.voice_id`.
+      bhs_male: cjVigY5qzO86Huf0OWal
+      bhs_female: EXAVITQu4vr4xnSDxMaL
+      bhs_narrator: JBFqnCBsd6RMkjVDRZzb
+    does: [voice]
+    takes: {text: {}}
+    makes: {format: wav}
+
+  # ElevenLabs Scribe v2 speech-to-text (`adapters/providers/elevenlabs.py`). $0.22/hour.
+  scribe-v2:
+    provider: elevenlabs
+    api_id: scribe_v2
+    usd_per_hour: 0.22
+    price_read: 2026-11-06
+    does: [speech]
+    takes: {audio: {}}
+    makes: {format: json}
+
+  # ElevenLabs Music (`adapters/providers/elevenlabs.py`). Instrumental, 3 to 600 s per call.
+  music-v2.5:
+    provider: elevenlabs
+    api_id: music_v2_5
+    usd_per_minute: 0.15
+    price_read: 2026-09-25
+    does: [music]
+    takes: {text: {}}
+    makes: {format: mp3, min_seconds: 3, max_seconds: 600}
+
+  # HeyGen Avatar 6 talking-head models (`adapters/providers/heygen.py`, ADR-0011).
+  # Default engine for long-form talking-head Presenter Takes (script-aware contextual gestures,
+  # native 1080p / 2K output, motion_prompt control, zero gesture looping; 9:16 1080p observed at
+  # 1072x1920 @ 25 fps).
+  heygen-avatar-6:
+    provider: heygen
+    api_id: heygen-avatar-6
+    longform_presenter: true
+    usd_per_second: {1080p: 0.10, 2k: 0.145}
+    price_read: 2026-11-27
+    params: {resolution: 1080p}
+    does: [presenter]
+    takes:
+      audio: {}
+      pictures: {max: 1, side: 2048, bytes: 10000000}
+      video: {max: 1, min_seconds: 2}
+      faces: any
+    makes:
+      resolutions: [1080p, 2k]
+      shapes: ["16:9", "9:16", "1:1", "4:5"]
+      fps: 25
+      observed_sizes:
+        1080p: {"9:16": 1072x1920}
+      min_seconds: 2
+      max_seconds: 3600
+      format: mp4
+    prompt: *presenter_prompt
+
+  heygen-avatar-6-turbo:
+    provider: heygen
+    api_id: heygen-avatar-6-turbo
+    longform_presenter: true
+    usd_per_second: {1080p: 0.05, 2k: 0.09}
+    price_read: 2026-11-27
+    params: {resolution: 1080p}
+    does: [presenter]
+    takes:
+      audio: {}
+      pictures: {max: 1, side: 2048, bytes: 10000000}
+      video: {max: 1, min_seconds: 2}
+      faces: any
+    makes:
+      resolutions: [1080p, 2k]
+      shapes: ["16:9", "9:16", "1:1", "4:5"]
+      fps: 25
+      observed_sizes:
+        1080p: {"9:16": 1072x1920}
+      min_seconds: 2
+      max_seconds: 3600
+      format: mp4
+    prompt: *presenter_prompt
+
+  # BytePlus Seedance 2.5 BYOK video model (`adapters/providers/byteplus.py`).
+  # Reference pictures are resized to at most 1536 px / 2 MB (`adapters/pictures.py`);
+  # first frames leave up to the provider's 6000 px / 30 MB limit. Native `first_frame` and
+  # reference pictures cannot be mixed in one request (`pictures: false`), so
+  # `as_reference_with_pictures: true` binds combined `frame` + `assets` clips under unified
+  # reference roles (`Image 1` opening frame, `Image 2..N` Cast sheets). `account_id: untested`
+  # flags that a host ModelArk endpoint (`config/host.example.yaml`) may be needed for direct BYOK calls.
+  seedance-2.5:
+    provider: byteplus
+    api_id: dreamina-seedance-2-5-260628
+    usd_per_second: {480p: 0.1075, 720p: 0.2311, 1080p: 0.56862}
+    tokens_per_second: {480p: 10044, 720p: 21600, 1080p: 48600}
+    price_read: 2026-09-13
+    durations: &seedance25_lengths [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]
+    max_refs: &seedance25_refs 50
+    prompt_max_chars: &seedance25_prompt_max_chars 4500
+    params: {resolution: 1080p}
+    does: [video]
+    takes:
+      text: {}
+      pictures: {max: *seedance25_refs, side: 1536, bytes: 2000000}
+      faces: untested
+      first_frame: {pictures: false, as_reference_with_pictures: true, faces: untested, side: 6000, bytes: 30000000}
+      last_frame: {pictures: false, faces: untested, side: 6000, bytes: 30000000}
+    account_id: untested
+    makes:
+      seconds: *seedance25_lengths
+      resolutions: [480p, 720p, 1080p]
+      shapes: ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"]
+      sound: true
+      spoken_languages: [en, es, ko, ja, pt, ms]
+      format: mp4
+    prompt: *seedance_prompt
+
+  # BytePlus Seed Audio 1.5 (`adapters/providers/byteplus.py`): multimodal video-to-audio SFX/foley,
+  # text-to-audio SFX, and 3-stem reference audio separation (`speaker`, `sfx`, `bgm`).
+  seed-audio-1.5:
+    provider: byteplus
+    api_id: dola-seed-audio-1-5-261128
+    usd_per_second: 0.01
+    usd_per_minute: {separate: 0.05, generate: 0.15}
+    price_read: 2026-12-06
+    does: [sfx, audio_sfx, audio_separate]
+    takes:
+      text: {}
+      audio: {}
+      video: {}
+    makes:
+      format: wav
+      seconds: [1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30]
+      max_seconds: 360
+
+  # BytePlus Seedream BYOK image models (`adapters/providers/byteplus.py`).
+  # `faces: any` indicates requests may bind face reference pictures without separate registration.
+  seedream-5.5:
+    provider: byteplus
+    api_id: dola-seedream-5-5-261028
+    usd_per_image: 0.035
+    price_read: 2026-11-28
+    max_refs: &seedream_55_refs 10
+    does: [image]
+    takes: {text: {}, pictures: {max: *seedream_55_refs}, faces: any}
+    makes:
+      sizes: &seedream_sizes {"1:1": 2048x2048, "9:16": 1440x2560, "16:9": 2560x1440, "4:3": 2368x1776}
+      format: png
+    prompt: *seedream_prompt
+  seedream-5.0-flash:
+    provider: byteplus
+    api_id: dola-seedream-5-0-flash-260915
+    usd_per_image: 0.018
+    price_read: 2026-09-22
+    max_refs: &seedream_flash_refs 10
+    does: [image]
+    takes: {text: {}, pictures: {max: *seedream_flash_refs}, faces: any}
+    makes:
+      sizes: *seedream_sizes
+      format: png
+    prompt: *seedream_prompt
+  seedream-5.0-lite:
+    provider: byteplus
+    api_id: seedream-5-0-lite-260128
+    usd_per_image: 0.035
+    price_read: 2026-09-22
+    max_refs: &seedream_lite_refs 14
+    does: [image]
+    takes: {text: {}, pictures: {max: *seedream_lite_refs}, faces: any}
+    makes: {sizes: *seedream_sizes, format: png}
+    prompt: *seedream_prompt
+
+  # OpenClips.ai image models (`adapters/providers/openclips_api.py`, ADR-0004, ADR-0007, ADR-0010).
+  # Priced at $0.0125/credit; `marketplace_model` names the upstream model routed through
+  # `marketplace_proxy` by default, or `proxy: registry_proxy` where declared per model.
+  openclips-image:
+    provider: openclips_api
+    api_id: seedream-5.0-flash
+    marketplace_model: seedream-5.0-flash
+    usd_per_credit: 0.0125
+    credits_per_image: 4
+    usd_per_image: 0.05
+    price_read: 2026-11-26
+    raw: false
+    max_refs: &openclips_image_refs 10
+    does: [image]
+    takes:
+      text: {}
+      pictures: {max: *openclips_image_refs, side: 2048, bytes: 10000000}
+      faces: any
+    makes:
+      sizes: &openclips_image_sizes {"1:1": 2048x2048, "9:16": 1440x2560, "16:9": 2560x1440, "4:3": 2368x1776, "4:5": 1792x2240}
+      format: png
+    prompt: *seedream_prompt
+
+  openclips-image-pro:
+    provider: openclips_api
+    api_id: seedream-5.0-pro
+    marketplace_model: seedream-5.0-pro
+    usd_per_credit: 0.0125
+    credits_per_image: 19
+    usd_per_image: 0.2375
+    price_read: 2026-11-26
+    raw: false
+    max_refs: *openclips_image_refs
+    does: [image]
+    takes:
+      text: {}
+      pictures: {max: *openclips_image_refs, side: 2048, bytes: 10000000}
+      faces: any
+    makes:
+      sizes: *openclips_image_sizes
+      format: png
+    prompt: *seedream_prompt
+
+  openclips-nano-banana-pro:
+    provider: openclips_api
+    api_id: gemini-3-pro-image
+    marketplace_model: gemini-3-pro-image
+    size_param: aspect_ratio
+    params: {imageSize: 2K}
+    usd_per_credit: 0.0125
+    credits_per_image: 12
+    usd_per_image: 0.15
+    price_read: 2026-11-27
+    raw: false
+    max_refs: 8
+    does: [image]
+    takes:
+      text: {}
+      pictures: {max: 8, side: 2048, bytes: 10000000}
+      faces: any
+    makes:
+      sizes: *openclips_image_sizes
+      format: png
+    prompt:
+      names: {picture: "Image {n}"}
+      order: ctlt
+      reference_lock: *scope_locked_ref
+      realism_tiers: *realism_image_tiers
+      model_bias_fix:
+        - text: >-
+            Soft organic lens micro-contrast and natural tonal rolloff with subtle unretouched skin
+            detail rather than digital sharpening or crisp studio gloss.
+          omit_tiers: [editorial_cinema]
+        - text: >-
+            Soft organic lens micro-contrast and natural tonal rolloff with tactile surface detail
+            rather than digital sharpening or studio gloss.
+          tiers: [editorial_cinema]
+      avoid_policy: lean
+      avoid: "Exclude: {avoid}"
+
+  openclips-nano-banana-2:
+    provider: openclips_api
+    api_id: gemini-nano-banana-2.1
+    marketplace_model: gemini-nano-banana-2.1
+    size_param: aspect_ratio
+    params: {imageSize: 2K}
+    usd_per_credit: 0.0125
+    credits_per_image: 8
+    usd_per_image: 0.10
+    price_read: 2026-11-27
+    raw: false
+    max_refs: 8
+    does: [image]
+    takes:
+      text: {}
+      pictures: {max: 8, side: 2048, bytes: 10000000}
+      faces: any
+    makes:
+      sizes: *openclips_image_sizes
+      format: png
+    prompt:
+      names: {picture: "Image {n}"}
+      order: ctlt
+      reference_lock: *scope_locked_ref
+      realism_tiers: *realism_image_tiers
+      model_bias_fix:
+        - text: >-
+            Preserve raw unretouched candid skin texture with visible pores, faint lines, subtle
+            complexion variation, and stray hairs completely intact.
+          omit_tiers: [editorial_cinema]
+          close_up_only: true
+        - text: >-
+            Preserve authentic tactile surface detail and natural unretouched material fidelity.
+          tiers: [editorial_cinema]
+      avoid_policy: lean
+      avoid: "Exclude: {avoid}"
+
+  openclips-gpt-image:
+    provider: openclips_api
+    api_id: gpt-image-2.6-flare
+    marketplace_model: gpt-image-2.6-flare
+    proxy: registry_proxy
+    usd_per_credit: 0.0125
+    credits_per_image: 46
+    usd_per_image: 0.575
+    price_read: 2026-12-06
+    raw: false
+    max_refs: 8
+    does: [image]
+    takes:
+      text: {}
+      pictures: {max: 8, side: 2048, bytes: 10000000}
+      faces: any
+    makes:
+      sizes: *openclips_image_sizes
+      format: png
+    prompt:
+      names: {picture: "Image {n}"}
+      order: ctlt
+      reference_lock: *scope_locked_ref
+      realism_tiers: *realism_image_tiers
+      model_bias_fix:
+        - text: >-
+            Accurate neutral daylight white balance with uniform natural forehead and cheek skin
+            texture and clean fine optical grain rather than warm amber cast or patchy skin artifacts.
+          omit_tiers: [editorial_cinema]
+        - text: >-
+            Clean fine optical grain and uniform natural tonal transitions without patchy surface
+            artifacts while preserving the scene's motivated lighting palette.
+          tiers: [editorial_cinema]
+      avoid_policy: lean
+      avoid: "Exclude: {avoid}"
+
+  openclips-gpt-image-sunburst:
+    provider: openclips_api
+    api_id: gpt-image-2.6-sunburst
+    marketplace_model: gpt-image-2.6-sunburst
+    proxy: registry_proxy
+    usd_per_credit: 0.0125
+    credits_per_image: 46
+    usd_per_image: 0.575
+    price_read: 2026-12-06
+    raw: false
+    max_refs: 16
+    does: [image]
+    takes:
+      text: {}
+      pictures: {max: 16, side: 2048, bytes: 10000000}
+      faces: any
+    makes:
+      sizes: *openclips_image_sizes
+      format: png
+    prompt:
+      names: {picture: "Image {n}"}
+      order: ctlt
+      reference_lock: *scope_locked_ref
+      realism_tiers: *realism_image_tiers
+      model_bias_fix:
+        - text: >-
+            Accurate neutral daylight white balance with uniform natural forehead and cheek skin
+            texture and clean fine optical grain rather than warm amber cast or patchy skin artifacts.
+          omit_tiers: [editorial_cinema]
+        - text: >-
+            Clean fine optical grain and uniform natural tonal transitions without patchy surface
+            artifacts while preserving the scene's motivated lighting palette.
+          tiers: [editorial_cinema]
+      avoid_policy: lean
+      avoid: "Exclude: {avoid}"
+
+  openclips-qwen-image:
+    provider: openclips_api
+    api_id: qwen-image-3.0-pro
+    marketplace_model: qwen-image-3.0-pro
+    usd_per_credit: 0.0125
+    credits_per_image: 6
+    usd_per_image: 0.075
+    price_read: 2026-11-27
+    raw: false
+    max_refs: 6
+    does: [image]
+    takes:
+      text: {}
+      pictures: {max: 6, side: 2048, bytes: 10000000}
+      faces: any
+    makes:
+      sizes: *openclips_image_sizes
+      format: png
+    prompt:
+      names: {picture: "Image {n}"}
+      order: ctlt
+      reference_lock: *scope_locked_ref
+      realism_tiers: *realism_image_tiers
+      avoid_policy: lean
+      avoid: "Exclude: {avoid}"
+
+  openclips-wan-image:
+    provider: openclips_api
+    api_id: wan-2.7-image-pro
+    marketplace_model: wan-2.7-image-pro
+    usd_per_credit: 0.0125
+    credits_per_image: 8
+    usd_per_image: 0.10
+    price_read: 2026-11-27
+    raw: false
+    max_refs: 6
+    does: [image]
+    takes:
+      text: {}
+      pictures: {max: 6, side: 2048, bytes: 10000000}
+      faces: any
+    makes:
+      sizes: *openclips_image_sizes
+      format: png
+    prompt:
+      names: {picture: "Image {n}"}
+      order: ctlt
+      reference_lock: *scope_locked_ref
+      realism_tiers: *realism_image_tiers
+      avoid_policy: lean
+      avoid: "Exclude: {avoid}"
+
+  # OpenClips.ai marketplace video models (`adapters/providers/openclips_api.py`).
+  openclips-video:
+    provider: openclips_api
+    api_id: seedance-2.5
+    marketplace_model: seedance-2.5
+    audio_param: generateAudio
+    usd_per_credit: 0.0125
+    credits_per_second: {480p: 12.6, 720p: 28, 1080p: 68.6}
+    usd_per_second: {480p: 0.1575, 720p: 0.35, 1080p: 0.8575}
+    tokens_per_second: {480p: 10044, 720p: 21600, 1080p: 48600}
+    price_read: 2026-11-26
+    raw: false
+    durations: *seedance25_lengths
+    max_refs: &openclips_video_refs 10
+    prompt_max_chars: *seedance25_prompt_max_chars
+    params: {resolution: 720p}
+    does: [video]
+    takes:
+      text: {}
+      pictures: {max: *openclips_video_refs, side: 1536, bytes: 2000000}
+      faces: any
+      first_frame: {pictures: false, as_reference_with_pictures: true, faces: any, side: 6000, bytes: 30000000}
+      last_frame: {pictures: false, faces: any, side: 6000, bytes: 30000000}
+    makes:
+      seconds: *seedance25_lengths
+      resolutions: [480p, 720p, 1080p]
+      shapes: ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"]
+      sound: true
+      spoken_languages: [en, es, ko, ja, pt, ms]
+      format: mp4
+    prompt: *seedance_prompt
+
+  openclips-kling:
+    provider: openclips_api
+    api_id: kling-3.0
+    marketplace_model: kling-3.0
+    adaptive_first_frame: false
+    audio_param: audio
+    usd_per_credit: 0.0125
+    credits_per_second: {720p: 16, 1080p: 28}
+    usd_per_second: {720p: 0.20, 1080p: 0.35}
+    price_read: 2026-11-27
+    raw: false
+    max_refs: 4
+    prompt_max_chars: 2500
+    params: {resolution: 1080p}
+    does: [video]
+    takes:
+      text: {}
+      pictures: {max: 4, side: 1536, bytes: 2000000}
+      faces: any
+      first_frame: {pictures: false, faces: any, side: 4096, bytes: 20000000}
+    makes:
+      seconds: [5, 10]
+      resolutions: [720p, 1080p]
+      shapes: ["16:9", "9:16", "1:1"]
+      format: mp4
+    prompt: *video_prose_prompt
+
+  # Gemini Omni Flash (1.2) — replaces retired veo-3.1 (never use veo-3.1 in workflows).
+  openclips-omni-flash:
+    provider: openclips_api
+    api_id: omni-flash
+    marketplace_model: omni-flash
+    adaptive_first_frame: false
+    audio_param: false
+    flf_image_role: first-last
+    usd_per_credit: 0.0125
+    credits_per_second: {360p: 8, 720p: 12.5, 1080p: 18.8, 4k: 37.5}
+    usd_per_second: {360p: 0.10, 720p: 0.15625, 1080p: 0.235, 4k: 0.46875}
+    price_read: 2026-11-28
+    raw: false
+    max_refs: 6
+    prompt_max_chars: 4500
+    params: {resolution: 1080p}
+    does: [video]
+    takes:
+      text: {}
+      pictures: {max: 6, side: 1536, bytes: 2000000}
+      faces: any
+      first_frame: {pictures: false, as_reference_with_pictures: true, faces: any, side: 4096, bytes: 20000000}
+      last_frame: {pictures: false, faces: any, side: 4096, bytes: 20000000}
+    makes:
+      seconds: [4, 6, 8, 10]
+      resolutions: [360p, 720p, 1080p, 4k]
+      shapes: ["16:9", "9:16"]
+      sound: true
+      spoken_languages: ["*"]
+      format: mp4
+    prompt: *omni_prompt
+
+  openclips-minimax:
+    provider: openclips_api
+    api_id: minimax-h3
+    marketplace_model: minimax-h3
+    usd_per_credit: 0.0125
+    credits_per_second: {768P: 16, 2K: 26}
+    usd_per_second: {768P: 0.20, 2K: 0.325}
+    price_read: 2026-11-27
+    raw: false
+    max_refs: 4
+    prompt_max_chars: 2000
+    params: {resolution: 768P}
+    does: [video]
+    takes:
+      text: {}
+      pictures: {max: 4, side: 1536, bytes: 2000000}
+      faces: any
+      first_frame: {pictures: false, faces: any, side: 4096, bytes: 20000000}
+    makes:
+      seconds: [5, 6, 10]
+      resolutions: [768P, 2K]
+      shapes: ["16:9", "9:16", "1:1"]
+      format: mp4
+    prompt: *video_prose_prompt
+
+  openclips-wan-video:
+    provider: openclips_api
+    api_id: wan-3.0-video
+    marketplace_model: wan-3.0-video
+    resolution_case: upper
+    audio_param: audio
+    usd_per_credit: 0.0125
+    credits_per_second: {480p: 10.2, 720p: 20.4, 1080p: 40.8}
+    usd_per_second: {480p: 0.1275, 720p: 0.255, 1080p: 0.51}
+    price_read: 2026-12-09
+    raw: false
+    max_refs: 4
+    prompt_max_chars: 2000
+    params: {resolution: 720p}
+    does: [video]
+    takes:
+      text: {}
+      pictures: {max: 4, side: 1536, bytes: 2000000}
+      faces: any
+      first_frame: {pictures: false, faces: any, side: 4096, bytes: 20000000}
+      last_frame: {pictures: false, faces: any, side: 4096, bytes: 20000000}
+    makes:
+      seconds: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+      resolutions: [480p, 720p, 1080p]
+      shapes: ["16:9", "9:16", "1:1"]
+      format: mp4
+    prompt: *video_prose_prompt
+
+  openclips-flux-video:
+    provider: openclips_api
+    api_id: flux-3-video
+    marketplace_model: flux-3-video
+    usd_per_credit: 0.0125
+    credits_per_second: {720p: 18, 1080p: 30}
+    usd_per_second: {720p: 0.225, 1080p: 0.375}
+    price_read: 2026-11-27
+    raw: false
+    max_refs: 4
+    prompt_max_chars: 2500
+    params: {resolution: 1080p}
+    does: [video]
+    takes:
+      text: {}
+      pictures: {max: 4, side: 1536, bytes: 2000000}
+      faces: any
+      first_frame: {pictures: false, faces: any, side: 4096, bytes: 20000000}
+    makes:
+      seconds: [5, 8, 10]
+      resolutions: [720p, 1080p]
+      shapes: ["16:9", "9:16", "1:1"]
+      format: mp4
+    prompt: *video_prose_prompt
+
+  # OpenClips.ai talking-head / presenter models (config-only migration seam for HeyGen 6, ADR-0011;
+  # 9:16 1080p observed at 1072x1920 @ 25 fps).
+  openclips-avatar-6:
+    provider: openclips_api
+    api_id: heygen-avatar-6
+    marketplace_model: heygen-avatar-6
+    longform_presenter: true
+    usd_per_credit: 0.0125
+    credits_per_second: {1080p: 8, 2k: 11.6}
+    usd_per_second: {1080p: 0.10, 2k: 0.145}
+    price_read: 2026-11-27
+    raw: false
+    params: {resolution: 1080p}
+    does: [presenter]
+    takes:
+      audio: {}
+      pictures: {max: 1, side: 2048, bytes: 10000000}
+      video: {max: 1, min_seconds: 2}
+      faces: any
+    makes:
+      resolutions: [1080p, 2k]
+      shapes: ["16:9", "9:16", "1:1", "4:5"]
+      fps: 25
+      observed_sizes:
+        1080p: {"9:16": 1072x1920}
+      min_seconds: 2
+      max_seconds: 3600
+      format: mp4
+    prompt: *presenter_prompt
+
+  openclips-omnihuman:
+    provider: openclips_api
+    api_id: omnihuman-2.0
+    marketplace_model: omnihuman-2.0
+    longform_presenter: false
+    params_only: [duration]
+    usd_per_credit: 0.0125
+    credits_per_second: {720p: 14.33, 1080p: 14.33}
+    usd_per_second: {720p: 0.1792, 1080p: 0.1792}
+    price_read: 2026-11-28
+    raw: false
+    params: {resolution: 1080p}
+    does: [presenter]
+    takes:
+      audio: {}
+      pictures: {max: 1, side: 2048, bytes: 10000000}
+      faces: any
+    makes:
+      resolutions: [720p, 1080p]
+      shapes: ["16:9", "9:16", "1:1", "4:5"]
+      min_seconds: 2
+      max_seconds: 30
+      format: mp4
+    prompt: *presenter_prompt
+
+  # OpenClips.ai hosted audio, music, transcript, and SFX endpoints (`adapters/providers/openclips_api.py`).
+  # Automatically selected by `data.default_model()` when `OPENCLIPS_API_KEY` is configured and
+  # direct BYOK audio provider keys (`ELEVENLABS_API_KEY`, `BYTEPLUS_API_KEY`) are absent.
+  openclips-voice:
+    provider: openclips_api
+    api_id: openclips-voiceover
+    media_tool: voiceover
+    usd_per_credit: 0.0125
+    usd_per_1k_chars: 0.08
+    price_read: 2026-12-10
+    params: {speed: 1.0}
+    does: [voice]
+    takes: {text: {}}
+    makes: {format: wav}
+
+  openclips-music:
+    provider: openclips_api
+    api_id: openclips-music
+    media_tool: music
+    usd_per_credit: 0.0125
+    usd_per_minute: 0.15
+    price_read: 2026-12-10
+    does: [music]
+    takes: {text: {}}
+    makes: {format: mp3, min_seconds: 3, max_seconds: 600}
+
+  openclips-scribe:
+    provider: openclips_api
+    api_id: openclips-transcript
+    media_tool: transcript
+    usd_per_credit: 0.0125
+    credits_per_10s: 1
+    usd_per_hour: 4.50
+    price_read: 2026-12-10
+    does: [speech]
+    takes: {audio: {}}
+    makes: {format: json}
+
+  openclips-sfx:
+    provider: openclips_api
+    api_id: openclips-sfx
+    media_tool: sfx
+    usd_per_credit: 0.0125
+    usd_per_second: 0.0125
+    credits_per_sfx: 1
+    price_read: 2026-12-10
+    does: [sfx, audio_sfx]
+    takes: {text: {}}
+    makes: {format: wav, min_seconds: 0.5, max_seconds: 22}

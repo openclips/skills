@@ -1,0 +1,169 @@
+# OpenClips Platform Core (`core/`)
+
+`core/` is the consolidated v2 platform engine of OpenClips (`openclips-core`), sitting above pure I/O adapters in `adapters/`. One declarative table ([core/tools.yaml](tools.yaml)) generates the CLI, Local stdio MCP, Cloud Streamable HTTP MCP, and Python call entrypoint with identical JSON parity.
+
+- **Architecture:** [docs/architecture.md](../docs/architecture.md)
+- **Vocabulary:** [GLOSSARY.md](../GLOSSARY.md)
+- **Decisions:** [ADR-0001](../docs/adr/0001-four-level-tenant-hierarchy.md) through [ADR-0015](../docs/adr/0015-social-post-copy-channels-html-kit-v2-and-repurposing.md) (including [ADR-0009](../docs/adr/0009-v2-only-architecture-and-kit-separation.md))
+
+---
+
+## 1. Hierarchy & Data Model
+
+### Four-Level Workspace Layout (Local & Cloud)
+
+Every **Workspace** sits behind `adapters.storage.Storage` (`LocalStorage` or `CloudStorage`) and `adapters.host.Host`:
+
+```text
+<workspace>/
+├── USER.md                          # Bounded user Memory (<= 1,500 chars; .USER.md.prev undo)
+├── people/<person_id>.json          # Recorded real-person Consent (face/voice)
+└── accounts/<account_id>/
+    ├── account.json                 # name, language, dialect, presenter_mode, voice, brand_id, auto_approve_under, budget_ceiling
+    ├── ACCOUNT.md                   # Bounded Account Memory (<= 2,500 chars; .ACCOUNT.md.prev undo)
+    ├── memory.sqlite                # SQLite FTS5 episodic index of Verdicts and Runs
+    ├── research.sqlite              # Account research database (viral outliers, ads, demand, VOC, trend gates, ideas)
+    ├── perf.sqlite                  # Post-publish performance KPI snapshots, duration-band baselines, and diagnostics
+    ├── cast/<asset_id>/             # Recurring Cast sheets and kept exact files (logos, screens)
+    ├── boards/<board_id>/
+    │   ├── board.json               # name, derived_from (<pack>@<ver>), references, decisions
+    │   ├── style.md + look.json     # Visual Style parts and measured/configured colour tokens
+    │   ├── manner.yaml              # Editing Manner (pacing, captions, transitions, sound, hooks)
+    │   ├── INSTRUCTIONS.md          # Board Playbook (.instructions-history/ backups)
+    │   ├── references/              # Content-addressed Reference images
+    │   └── jobs/                    # Money Gate job records (j_<hex>.json)
+    └── runs/<run_id>/               # plan.json, run.json, manifest.json, timeline.json, raw/, out/, verify.json, verdict.json, jobs/
+```
+
+### Catalog (`packs/`) vs Renderer Kit (`kit/`) + 3-Tier Asset Resolution
+
+`core/data.py` reads platform data through `adapters/paths.py`, which resolves `packs/` (**Catalog**), `kit/` (**Renderer Kit**), and `config/models.yaml` in three deterministic tiers:
+
+1. `OPENCLIPS_DATA_DIR` environment variable when set and non-empty.
+2. Repository checkout root when `packs/`, `kit/`, and `config/models.yaml` exist beside the checkout.
+3. Bundled wheel data (`adapters/_bundled/`) packaged inside `openclips-core` (`pyproject.toml`), allowing external backends to import `openclips-core` outside any git checkout.
+
+---
+
+## 2. The 9-Tool Contract (`core/tools.yaml` v2)
+
+Every call passes through `core/tools.py:call(ws, name, args)`, validates arguments against the tool's strict JSON schema (`additionalProperties: false`), completes within 30 seconds, and returns the six-key envelope:
+
+```json
+{"ok": true, "did": "...", "errors": [], "warnings": [], "files": [], "next": {"who": "agent|person|none", ...}}
+```
+
+- `next.who == "agent"` — invoke `next.tool` with `next.args` (filling any fields listed in `next.fill`).
+- `next.who == "person"` — stop and ask `next.ask` in plain words; never invent approval or a **Verdict**.
+- `next.who == "none"` — no action is pending; inspect `next.why`.
+
+| Tool | Entrypoint | Required | Actions / Arguments (exact `core/tools.yaml` v2) |
+|---|---|---|---|
+| `context` | `core.steps.context:run` | *(none)* | Read-only (`reads: true`, `repeat: true`). Optional: `account`, `board`, `run`, `include_catalog` (bool), `include_memory` (bool). Free. |
+| `account` | `core.steps.account:run` | `action` | `action`: `create \| update \| list \| memory_patch \| memory_undo \| recall \| scout \| ideas \| perf`. Optional: `account`, `name`, `language`, `dialect`, `presenter_mode` (`real_person \| virtual_figure \| faceless_narrator \| footage_only`), `voice` (object), `audience`, `brand_id`, `default_board`, `auto_approve_under` (`>= 0`), `budget_ceiling` (`>= 0`), `scope` (`user \| account`), `mode` (`replace \| append \| patch`), `content`, `old_text`, `reason`, `query`, `output_format`, `status`, `kind`, `limit` (`1..50`), `sub_action` (`scout`: `ingest \| ingest_url \| query \| rescore \| estimate \| fetch \| trend_gate \| teardown \| brand_crawl`; `ideas`: `create \| list \| rate \| campaign_plan`; `perf`: `record \| import_csv \| fetch \| diagnose \| leaderboard`), `payload` (object), `approve` (`{estimate, said, ceiling_usd?}`). Free by default (paid `scout` crawlers route through `core/research.py`'s **Account**-scoped Money Gate). |
+| `style` | `core.steps.style:run` | `action` | `action`: `catalog \| fork \| new \| learn \| patch \| decide \| show \| upstream \| draft_pack \| sync`. Optional: `account`, `board`, `pack`, `name`, `words`, `references` (array), `style_parts` (object), `manner_patch` (object), `look_patch` (object), `playbook_mode` (`patch \| append_section \| replace_section \| undo`), `section`, `old_text`, `new_text`, `approve_style` (bool), `reason`, `item`, `decision` (`approve \| redo`), `seen`, `said`, `estimate`, `approve` (`{estimate, said, ceiling_usd?}`), `draft` (object), `source`, `dest`. |
+| `cast` | `core.steps.cast:run` | `action` | `action`: `add_ref \| draw \| keep \| consent` (`repeat: true`). Optional: `account`, `board`, `files` (array), `file`, `rights` (`mine \| licensed \| study`), `note`, `shows`, `asset`, `kind`, `name`, `what`, `signature`, `real` (bool), `person`, `statement`, `self` (bool), `adult` (bool), `covers` (`face \| voice`), `model`, `approve` (`{estimate, said, ceiling_usd?}`). |
+| `plan` | `core.steps.plan:run` | `action` | `action`: `guide \| check`. Optional: `account`, `board`, `run`, `topic` (`start \| board \| format \| direct \| hooks \| static \| social-copy`), `format`, `part` (`>= 1`), `plan` (object). `guide` (`topic: format`) injects **Account** **Memory**, **Board** **Playbook**, **Manner**, recent **Verdict**s, `BLUEPRINT` pacing/hook targets, approved `IDEAS`, `CHANNELS` limits, and post-publish `PERF` attribution; `check` validates the plan (including deterministic video hook, social copy/channel limits, and shot continuity lint) and produces a free **Estimate**. Free. |
+| `generate` | `core.steps.generate:run` | `run` | `repeat: true`. Optional: `account`, `approve` (`{estimate, said, ceiling_usd?}`), `pick` (`{item, row, said}`). Executes paid generation requests through the Money Gate (respecting `auto_approve_under` / `budget_ceiling`) or records a take choice. |
+| `render` | `core.steps.render:run` | `run` | `repeat: true`. Optional: `account`, `action` (`build \| verify \| both \| snapshot`), `engine` (`auto \| effectcraft \| hyperframes`), `critic` (bool), `critic_modes` (array of `visual \| speech \| sound`), `inspect` (object: `at_s`, `at_moments`, `range_s`, `frames`, `zoom`, `zoom_scale`, `against_ref`, `quality`, `review`). Builds static/video outputs (or fast partial previews), captures inspection snapshots, and runs measured verification (plus optional Critic benchmarking). Free. |
+| `job` | `core.steps.job:run` | `action`, `job` | `repeat: true`. `action`: `wait \| settle`. Optional: `account`, `wait_s` (`0..25`), `accepted` (bool), `usd` (`>= 0`), `task`, `said`. Waits up to 25 s for async work or settles an `uncertain` job. Free. |
+| `verdict` | `core.steps.verdict:run` | `run`, `output`, `status`, `said`, `seen` | `status`: `accepted \| rejected`. Optional: `account`, `judge`, `edited_text`, `auto_reflect` (bool), `ratings` (array of `{part, rating: good \| bad, said?}`). Binds judgment to output (or combined `post-bundle`) SHA-256, indexes into `memory.sqlite`, extracts explicit edit-diff signals, and emits an OpenClips **Reflection** nudge (max 1 pending proposal per **Board**). Free. |
+
+---
+
+## 3. Four Runtime Interfaces
+
+All four entrypoints route through `core.tools.call` and return identical JSON:
+
+1. **CLI (`core/cli.py`):**
+   ```bash
+   .venv/bin/python -m core.cli --workspace <path> context --include-catalog
+   ```
+   Accepts `--workspace <path>` or `OPENCLIPS_WORKSPACE`. Exits `0` when `ok` is true and `1` otherwise.
+2. **Local stdio MCP (`core/mcp.py`):**
+   ```bash
+   .venv/bin/python -m core.mcp --workspace <path>
+   ```
+   Serves the 9 tools with `readOnlyHint` and `idempotentHint` annotations and server instructions from `packs/guides/start.md`.
+3. **Cloud Streamable HTTP MCP (`core/mcp.py` + `adapters/http_server.py`):**
+   ```bash
+   .venv/bin/python -m core.mcp --http --workspaces-root <path> --host 127.0.0.1 --port 8765 --token <secret>
+   ```
+   Or mount inside FastAPI/Starlette via `core.mcp.http_app(resolve_workspace, bearer_token=...)`. Exposes `POST /mcp` (stateless JSON-RPC 2.0, protocol `2025-03-26`), `GET /health`, and `GET /ready`, with Bearer/`X-Auth-Token` authentication, `X-Workspace-Id` **Workspace** routing, `X-Request-Id` correlation, request body cap (`max_body_bytes`, HTTP 413), per-**Workspace** concurrency cap (`max_concurrent_per_tenant`, HTTP 429), and a 29 s call deadline.
+4. **Standalone Python Package (`openclips-core`):**
+   ```python
+   from adapters import host
+   from core import tools
+   from core.workspace import Workspace
+
+   ws = Workspace("/path/to/workspace", host.Local("/path/to/workspace"))
+   out = tools.call(ws, "context", {"include_memory": True})
+   ```
+   Supports Python 3.12 and 3.13 (`pyproject.toml`), never claims the package name `app`, and bundles `packs/`, `kit/`, and `config/models.yaml`.
+
+---
+
+## 4. Money Gate, Memory, and Dual-Engine Rendering
+
+### Money Gate (`core/jobs.py`)
+
+Every paid request flows through `core/jobs.py`:
+
+1. **Free Estimate (`quote`):** Calculates cost from `config/models.yaml` (or live `openclips_api` `preview_cost`) and lists every file leaving the **Workspace** (`leaves`). Spends nothing.
+2. **Approval (`pay`):** Requires `approve: {estimate, said}` matching the **Estimate** digest, unless the **Account** explicitly configured `auto_approve_under > 0` covering the **Estimate** within `budget_ceiling`.
+3. **State persistence & idempotency:** Writes `<scope>/jobs/j_<hex>.json` before dispatch (`reserved` -> `sent` -> `accepted` -> `done | refused | failed | uncertain`). Idempotent keys prevent double-charging on retries.
+4. **Uncertain recovery:** A request whose network response was lost enters `uncertain` and never retries automatically; a person resolves it via `job` (`action: settle`) with `accepted`, `usd`, `task`, and `said`.
+
+Provider adapters in `adapters/providers/<provider>.py` implement four functions: `prepare`, `cost`, `submit`, and `collect`. Default generation routes through `openclips_api`; `google`, `byteplus`, and `elevenlabs` remain available as local BYOK overrides.
+
+### OpenClips Tiered Memory & Reflection (`core/memory.py`)
+
+- **Tier 1 (Declarative Memory):** `USER.md` (`<= 1,500` chars) and `ACCOUNT.md` (`<= 2,500` chars) are loaded as frozen snapshots, reject overflow to force consolidation over append-only growth, keep 1-step undo backups (`.USER.md.prev`, `.ACCOUNT.md.prev`), and reject secret patterns or prompt-injection overrides.
+- **Tier 2 (Procedural Playbook):** `boards/<board>/INSTRUCTIONS.md` is loaded on-demand by `plan` (`action: guide`) and patched incrementally (`style` `action: patch`) with timestamped backups in `.instructions-history/`.
+- **Tier 3 (Episodic Recall):** `memory.sqlite` indexes **Verdict**s and **Run** summaries in SQLite FTS5 for `account` (`action: recall`).
+- **Dual Reflection:** Recording a **Verdict** emits a structured `reflection` nudge in `next` so interactive MCP clients consolidate **Memory** and propose **Board** patches at zero extra LLM cost, with optional headless fallback.
+
+### Dual-Engine Rendering & Verification (`core/render_ops.py`, `adapters/`)
+
+- **Static outputs:** `adapters/renderer.py` renders `kit/static/page.html` + `kit/static/layouts/*.html` via HyperFrames (`hyperframes@0.9.75`) using bundled desktop fonts from `kit/fonts/` and exact **Cast** files.
+- **Video outputs:** `adapters/video_engine.py` routes `engine: auto` **HyperFrames-first** for vertical (`9:16`), square (`1:1`), and landscape (`16:9` `avatar-right`) timelines, HTML/UI beats (`screen`, `cards`), and cloud workers (`adapters/cloud_renderer.py`), keeping **EffectCraft** (`effectcraft-cli` 0.25.1) strictly as an optional/deprecated fallback via explicit `engine: effectcraft` (or local fallback when HyperFrames is unavailable).
+- **Verification:** `render` (`action: verify` or `both`) measures dimensions, safe zones, `min_cap`, loudness (`-14 LUFS`), YuNet presenter eye-band framing, frozen/black spans, and generates frame strips across cuts (`core/measure.py`, `core/video_verify.py`).
+
+---
+
+## 5. Static Validation Gate (`tools/validate.py`)
+
+`make check` runs `tools/validate.py` before pytest and enforces every rule below:
+
+1. **No step-to-step imports:** A module under `core/steps/` never imports another step; steps coordinate only through **Workspace** files.
+2. **Strict downward layers:** `core.cli`/`core.mcp` (level 3) -> `core.tools` (level 2) -> `core.steps.*` (level 1) -> Level 0 `core/*` -> `adapters/*`. `adapters/` imports nothing from `core/`. `core/` never imports `lib`, `runners`, `tools`, `skills`, or `tests`.
+3. **Socket & subprocess isolation:** Only `adapters/` may import socket/network modules (`NET`) or spawn child processes (`CHILD`, `os.system`/`popen`/`exec`/`spawn`/`fork`). Only `core/mcp.py` imports `mcp`/`anyio` for stdio.
+4. **Zero hardcoded data names in `core/`:** No string, identifier, or YAML/JSON data file inside `core/` may name any provider, model, **Style Pack**, **Format**, sheet, size, **Layout**, or font from `config/models.yaml`, `packs/`, or `kit/` (docstrings are excluded).
+5. **Standalone package contract (`check_package`):** `pyproject.toml` supports Python 3.12 and 3.13 and is never named `app`.
+6. **Single Money Gate (`PAY_GATE`):** Only `core/jobs.py` may reference `submit` (as attribute, import, or string constant).
+7. **Readable imports (`READABLE`):** Dynamic module loading (`importlib.import_module` / `__import__`) with non-literal names is allowed only in `core/tools.py` and `core/data.py`. `sys.modules`, `runpy`, `pkgutil`, and similar side roads are forbidden in `core/` and `adapters/`.
+8. **Complete Catalog & Kit data:** `check_registry`, `check_shipped_styles`, `check_style_words`, `check_guides` (every guide frontmatter + static `core/guide.py:TOPICS` registration), `check_hook_rules` (`packs/guides/hook_rules.yaml`), `check_script_profiles` (`packs/scripts/*.yaml`), `check_research_and_perf_rules` (`packs/research/rules.yaml` and `packs/perf/rules.yaml`), `check_eval_suites` (`packs/evals/*.json`), `check_static_catalog`, `check_sheets`, `check_formats` (all formats must declare `kind: static | video`), `check_sizes`, `check_fonts` (SHA-256 + glyph coverage + OFL/Apache licence), `check_layouts` (no fixed pixels, colours, machine fonts, or external URLs), `check_secrets`, and `check_plan` (no personal computer paths in canonical docs).
+
+### What the gate cannot see
+
+`tools/validate.py` reads the AST and text statically without executing code. These forms pass the static gate today (`tests/test_core_gate.py:test_the_forms_that_the_gate_cannot_see_pass_it_and_the_readme_says_so` plants each one in a copy of `core/` and asserts the gate stays honest—remove an item here when the gate learns to catch it):
+
+- **Constructed names:** A data name assembled from concatenated strings (`'pla' + 'in'`), bytes, or f-strings is not a literal whole word, so rule 4 does not catch it. The same holds for `getattr(adapter, 'sub' + 'mit')` (rule 6) and built module names inside `core/tools.py` or `core/data.py` (rule 7).
+- **Comments:** Rule 4 scans code strings and identifiers, not `#` comments.
+- **Unlisted networking libraries:** Rules 3 check known module names (`NET` / `CHILD`); a new client library or C extension not in `NET` passes statically, so audit `requirements.txt` additions carefully.
+- **Aliased values & star imports:** The gate tracks names directly bound by imports, not modules re-assigned to another variable, passed in containers, or imported via `from os import *`. Because it is scope-agnostic, a local variable shadowing an import is treated as the import.
+- **Dynamic code execution:** `exec`, `eval`, `pickle`, `globals()`, `vars()`, and `__dict__`.
+- **Adapter internals:** Adapters are allowed to open sockets and spawn processes; the gate checks only that adapters import nothing from `core/` and keep imports readable.
+- **A face written with an escape:** `check_layouts` scans layout text without a full CSS tokenizer, so a property written with an escape such as `font-famil\79` is not matched as `font-family`.
+- **Non-home machine paths:** `check_plan` detects `/Users/`, `/home/`, `/Volumes/`, and `C:\Users\`, not arbitrary temporary directories.
+
+Runtime defense backs up the static gate: `tests/conftest.py` blocks real network sockets, adapter HTTP calls, subprocess workers, and live renderers across the entire pytest suite.
+
+---
+
+## 6. Extending `core/`
+
+- **Add a tool or action:** Update `core/tools.yaml` and the step module under `core/steps/`, then add parity cases in `tests/test_core_interfaces.py`.
+- **Add a paid action:** Build requests with `core/prompt.py`, produce an **Estimate** via `core/jobs.py:quote`, dispatch via `core/jobs.py:pay`, and never call a provider adapter directly.
+- **Add a Catalog or Kit item:** Add a file under `packs/` ([packs/README.md](../packs/README.md)) or `kit/` ([kit/README.md](../kit/README.md))—zero Python changes required.
+- **Add a model or provider:** Add a record in `config/models.yaml` (and one adapter in `adapters/providers/` if introducing a new provider), then run `make check`.

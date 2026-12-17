@@ -1,0 +1,383 @@
+{
+  "version": 1,
+  "count": 47,
+  "spec": "48 kHz mono 16-bit PCM WAV, active loud-part RMS -20 dBFS, peak < 0.88",
+  "sounds": [
+    {
+      "name": "card-out-1",
+      "category": "ui",
+      "file": "kit/sounds/card-out-1.wav",
+      "duration_s": 0.32,
+      "use": "Tactile matte card or editorial dossier panel gliding smoothly out of frame (exit pair for card-slide-1)",
+      "source": "seed-audio-1.5 (dola-seed-audio-1-5-261128)"
+    },
+    {
+      "name": "card-slide-1",
+      "category": "ui",
+      "file": "kit/sounds/card-slide-1.wav",
+      "duration_s": 0.28,
+      "use": "Soft crisp matte card or diagram panel sliding cleanly into view",
+      "source": "seed-audio-1.5 (dola-seed-audio-1-5-261128)"
+    },
+    {
+      "name": "chime-1",
+      "category": "studio-kit",
+      "file": "kit/sounds/chime-1.wav",
+      "duration_s": 0.672,
+      "use": "Original studio kit `chime` sound effect (F major / D minor tuned kit)",
+      "source": "elevenlabs-sfx-v2 (studio kit)"
+    },
+    {
+      "name": "chime-2",
+      "category": "studio-kit",
+      "file": "kit/sounds/chime-2.wav",
+      "duration_s": 1.202,
+      "use": "Original studio kit `chime` sound effect (F major / D minor tuned kit)",
+      "source": "elevenlabs-sfx-v2 (studio kit)"
+    },
+    {
+      "name": "click-1",
+      "category": "studio-kit",
+      "file": "kit/sounds/click-1.wav",
+      "duration_s": 0.179,
+      "use": "Original studio kit `click` sound effect (F major / D minor tuned kit)",
+      "source": "elevenlabs-sfx-v2 (studio kit)"
+    },
+    {
+      "name": "click-2",
+      "category": "studio-kit",
+      "file": "kit/sounds/click-2.wav",
+      "duration_s": 0.208,
+      "use": "Original studio kit `click` sound effect (F major / D minor tuned kit)",
+      "source": "elevenlabs-sfx-v2 (studio kit)"
+    },
+    {
+      "name": "clock-tick-1",
+      "category": "object",
+      "file": "kit/sounds/clock-tick-1.wav",
+      "duration_s": 0.776,
+      "use": "Warm vintage wooden and brass wall clock double tick-tock",
+      "source": "seed-audio-1.5 (dola-seed-audio-1-5-261128)"
+    },
+    {
+      "name": "crane-up-1",
+      "category": "transition",
+      "file": "kit/sounds/crane-up-1.wav",
+      "duration_s": 0.735,
+      "use": "Sweeping upward camera crane-up or pullback transition rising back to the surface",
+      "source": "seed-audio-1.5 (dola-seed-audio-1-5-261128)"
+    },
+    {
+      "name": "data-pop-1",
+      "category": "ui",
+      "file": "kit/sounds/data-pop-1.wav",
+      "duration_s": 0.24,
+      "use": "Refined warm editorial stat, map pin, or data callout lock-in pop (documentary-grade, non-cartoon)",
+      "source": "seed-audio-1.5 (dola-seed-audio-1-5-261128)"
+    },
+    {
+      "name": "dismiss-out-1",
+      "category": "ui",
+      "file": "kit/sounds/dismiss-out-1.wav",
+      "duration_s": 0.36,
+      "use": "Smooth soft airy retract swoosh when a graphic, headline, or overlay clears or disappears off screen",
+      "source": "seed-audio-1.5 (dola-seed-audio-1-5-261128)"
+    },
+    {
+      "name": "gears-1",
+      "category": "mechanism",
+      "file": "kit/sounds/gears-1.wav",
+      "duration_s": 1.748,
+      "use": "Pleasant warm smooth brass clockwork gears whirring and interlocking gently",
+      "source": "seed-audio-1.5 (dola-seed-audio-1-5-261128)"
+    },
+    {
+      "name": "impact-1",
+      "category": "studio-kit",
+      "file": "kit/sounds/impact-1.wav",
+      "duration_s": 0.683,
+      "use": "Original studio kit `impact` sound effect (F major / D minor tuned kit)",
+      "source": "elevenlabs-sfx-v2 (studio kit)"
+    },
+    {
+      "name": "impact-2",
+      "category": "studio-kit",
+      "file": "kit/sounds/impact-2.wav",
+      "duration_s": 0.521,
+      "use": "Original studio kit `impact` sound effect (F major / D minor tuned kit)",
+      "source": "elevenlabs-sfx-v2 (studio kit)"
+    },
+    {
+      "name": "lamp-off-1",
+      "category": "object",
+      "file": "kit/sounds/lamp-off-1.wav",
+      "duration_s": 0.275,
+      "use": "Soft warm tactile switch click and dimming glass glow when lights or indicators dim out",
+      "source": "seed-audio-1.5 (dola-seed-audio-1-5-261128)"
+    },
+    {
+      "name": "page-flip-1",
+      "category": "paper",
+      "file": "kit/sounds/page-flip-1.wav",
+      "duration_s": 0.814,
+      "use": "Rapid tactile calendar or book pages fluttering across years/time-lapse",
+      "source": "seed-audio-1.5 (dola-seed-audio-1-5-261128)"
+    },
+    {
+      "name": "pass-1",
+      "category": "studio-kit",
+      "file": "kit/sounds/pass-1.wav",
+      "duration_s": 0.87,
+      "use": "Original studio kit `pass` sound effect (F major / D minor tuned kit)",
+      "source": "elevenlabs-sfx-v2 (studio kit)"
+    },
+    {
+      "name": "pass-2",
+      "category": "studio-kit",
+      "file": "kit/sounds/pass-2.wav",
+      "duration_s": 0.532,
+      "use": "Original studio kit `pass` sound effect (F major / D minor tuned kit)",
+      "source": "elevenlabs-sfx-v2 (studio kit)"
+    },
+    {
+      "name": "pencil-glide-1",
+      "category": "drawing",
+      "file": "kit/sounds/pencil-glide-1.wav",
+      "duration_s": 0.746,
+      "use": "Smooth steady confident graphite pencil gliding cleanly on paper for clean sketching or line drawing",
+      "source": "seed-audio-1.5 (dola-seed-audio-1-5-261128)"
+    },
+    {
+      "name": "plunge-1",
+      "category": "transition",
+      "file": "kit/sounds/plunge-1.wav",
+      "duration_s": 0.859,
+      "use": "Dramatic downward vertical camera plunge through floorboards or down a cutaway shaft",
+      "source": "seed-audio-1.5 (dola-seed-audio-1-5-261128)"
+    },
+    {
+      "name": "pop-1",
+      "category": "cartoon",
+      "file": "kit/sounds/pop-1.wav",
+      "duration_s": 0.181,
+      "use": "Warm organic wooden bubble pop for comic speech bubbles, badges, or character pops",
+      "source": "seed-audio-1.5 (dola-seed-audio-1-5-261128)"
+    },
+    {
+      "name": "pop-2",
+      "category": "cartoon",
+      "file": "kit/sounds/pop-2.wav",
+      "duration_s": 0.155,
+      "use": "Brighter pleasant cartoon bloop pop alternate take for consecutive UI or character pop-ins",
+      "source": "seed-audio-1.5 (dola-seed-audio-1-5-261128)"
+    },
+    {
+      "name": "reveal-in-1",
+      "category": "ui",
+      "file": "kit/sounds/reveal-in-1.wav",
+      "duration_s": 0.4,
+      "use": "Silky crisp editorial graphic, callout, or headline appearing smoothly on screen",
+      "source": "seed-audio-1.5 (dola-seed-audio-1-5-261128)"
+    },
+    {
+      "name": "riser",
+      "category": "studio-kit",
+      "file": "kit/sounds/riser.wav",
+      "duration_s": 1.331,
+      "use": "Original studio kit `riser` sound effect (F major / D minor tuned kit)",
+      "source": "elevenlabs-sfx-v2 (studio kit)"
+    },
+    {
+      "name": "scribble-1",
+      "category": "drawing",
+      "file": "kit/sounds/scribble-1.wav",
+      "duration_s": 0.783,
+      "use": "Messy fast graphite pencil scribbling on paper for quick sketching or rough notes",
+      "source": "seed-audio-1.5 (dola-seed-audio-1-5-261128)"
+    },
+    {
+      "name": "scroll-1",
+      "category": "paper",
+      "file": "kit/sounds/scroll-1.wav",
+      "duration_s": 0.586,
+      "use": "Antique rolled parchment scroll unfurling smoothly at top of frame",
+      "source": "seed-audio-1.5 (dola-seed-audio-1-5-261128)"
+    },
+    {
+      "name": "sparkle-1",
+      "category": "accent",
+      "file": "kit/sounds/sparkle-1.wav",
+      "duration_s": 0.785,
+      "use": "Warm musical celesta/bell shimmer chime for breakthroughs, key highlights, or discovery",
+      "source": "seed-audio-1.5 (dola-seed-audio-1-5-261128)"
+    },
+    {
+      "name": "sub-reveal-1",
+      "category": "impact",
+      "file": "kit/sounds/sub-reveal-1.wav",
+      "duration_s": 1.0,
+      "use": "Warm cinematic low sub-thump bloom + airy lift for plot twist or split-vault reveal",
+      "source": "seed-audio-1.5 (dola-seed-audio-1-5-261128)"
+    },
+    {
+      "name": "swipe-1",
+      "category": "studio-kit",
+      "file": "kit/sounds/swipe-1.wav",
+      "duration_s": 0.176,
+      "use": "Original studio kit `swipe` sound effect (F major / D minor tuned kit)",
+      "source": "elevenlabs-sfx-v2 (studio kit)"
+    },
+    {
+      "name": "swipe-2",
+      "category": "studio-kit",
+      "file": "kit/sounds/swipe-2.wav",
+      "duration_s": 0.195,
+      "use": "Original studio kit `swipe` sound effect (F major / D minor tuned kit)",
+      "source": "elevenlabs-sfx-v2 (studio kit)"
+    },
+    {
+      "name": "tap-1",
+      "category": "studio-kit",
+      "file": "kit/sounds/tap-1.wav",
+      "duration_s": 0.296,
+      "use": "Original studio kit `tap` sound effect (F major / D minor tuned kit)",
+      "source": "elevenlabs-sfx-v2 (studio kit)"
+    },
+    {
+      "name": "tap-2",
+      "category": "studio-kit",
+      "file": "kit/sounds/tap-2.wav",
+      "duration_s": 0.249,
+      "use": "Original studio kit `tap` sound effect (F major / D minor tuned kit)",
+      "source": "elevenlabs-sfx-v2 (studio kit)"
+    },
+    {
+      "name": "tap-3",
+      "category": "studio-kit",
+      "file": "kit/sounds/tap-3.wav",
+      "duration_s": 0.222,
+      "use": "Original studio kit `tap` sound effect (F major / D minor tuned kit)",
+      "source": "elevenlabs-sfx-v2 (studio kit)"
+    },
+    {
+      "name": "tap-4",
+      "category": "studio-kit",
+      "file": "kit/sounds/tap-4.wav",
+      "duration_s": 0.197,
+      "use": "Original studio kit `tap` sound effect (F major / D minor tuned kit)",
+      "source": "elevenlabs-sfx-v2 (studio kit)"
+    },
+    {
+      "name": "tap-5",
+      "category": "studio-kit",
+      "file": "kit/sounds/tap-5.wav",
+      "duration_s": 0.166,
+      "use": "Original studio kit `tap` sound effect (F major / D minor tuned kit)",
+      "source": "elevenlabs-sfx-v2 (studio kit)"
+    },
+    {
+      "name": "trapdoor-1",
+      "category": "impact",
+      "file": "kit/sounds/trapdoor-1.wav",
+      "duration_s": 0.788,
+      "use": "Deep warm heavy wood-and-iron trapdoor closing shut with subtle stone chamber resonance",
+      "source": "seed-audio-1.5 (dola-seed-audio-1-5-261128)"
+    },
+    {
+      "name": "type-1",
+      "category": "studio-kit",
+      "file": "kit/sounds/type-1.wav",
+      "duration_s": 2.448,
+      "use": "Original studio kit `type` sound effect (F major / D minor tuned kit)",
+      "source": "elevenlabs-sfx-v2 (studio kit)"
+    },
+    {
+      "name": "type-2",
+      "category": "studio-kit",
+      "file": "kit/sounds/type-2.wav",
+      "duration_s": 2.396,
+      "use": "Original studio kit `type` sound effect (F major / D minor tuned kit)",
+      "source": "elevenlabs-sfx-v2 (studio kit)"
+    },
+    {
+      "name": "whip-1",
+      "category": "transition",
+      "file": "kit/sounds/whip-1.wav",
+      "duration_s": 0.26,
+      "use": "Fast smooth airy camera whip-pan swoosh between room views or subjects",
+      "source": "seed-audio-1.5 (dola-seed-audio-1-5-261128)"
+    },
+    {
+      "name": "whip-2",
+      "category": "transition",
+      "file": "kit/sounds/whip-2.wav",
+      "duration_s": 0.273,
+      "use": "Alternate crisp directional camera swish transition so consecutive whip cuts never sound identical",
+      "source": "seed-audio-1.5 (dola-seed-audio-1-5-261128)"
+    },
+    {
+      "name": "whoosh-1",
+      "category": "studio-kit",
+      "file": "kit/sounds/whoosh-1.wav",
+      "duration_s": 0.619,
+      "use": "Original studio kit `whoosh` sound effect (F major / D minor tuned kit)",
+      "source": "elevenlabs-sfx-v2 (studio kit)"
+    },
+    {
+      "name": "whoosh-2",
+      "category": "studio-kit",
+      "file": "kit/sounds/whoosh-2.wav",
+      "duration_s": 0.606,
+      "use": "Original studio kit `whoosh` sound effect (F major / D minor tuned kit)",
+      "source": "elevenlabs-sfx-v2 (studio kit)"
+    },
+    {
+      "name": "whoosh-3",
+      "category": "studio-kit",
+      "file": "kit/sounds/whoosh-3.wav",
+      "duration_s": 0.534,
+      "use": "Original studio kit `whoosh` sound effect (F major / D minor tuned kit)",
+      "source": "elevenlabs-sfx-v2 (studio kit)"
+    },
+    {
+      "name": "wipe-flash-1",
+      "category": "magic",
+      "file": "kit/sounds/wipe-flash-1.wav",
+      "duration_s": 0.8,
+      "use": "Ethereal pleasant memory wipe, time reset flash, or glowing vanish poof",
+      "source": "seed-audio-1.5 (dola-seed-audio-1-5-261128)"
+    },
+    {
+      "name": "zoom-in-1",
+      "category": "camera",
+      "file": "kit/sounds/zoom-in-1.wav",
+      "duration_s": 0.263,
+      "use": "Snappy kinetic camera zoom punch-in onto character eyes or key prop",
+      "source": "seed-audio-1.5 (dola-seed-audio-1-5-261128)"
+    },
+    {
+      "name": "zoom-out-1",
+      "category": "camera",
+      "file": "kit/sounds/zoom-out-1.wav",
+      "duration_s": 0.599,
+      "use": "Expanding camera pull-out reveal swoosh uncovering a wider scene or cutaway",
+      "source": "seed-audio-1.5 (dola-seed-audio-1-5-261128)"
+    },
+    {
+      "name": "zoom-text-in-1",
+      "category": "transition",
+      "file": "kit/sounds/zoom-text-in-1.wav",
+      "duration_s": 0.38,
+      "use": "Smooth velvety kinetic zoom-in swoosh as bold behind-head or editorial display text zooms into focus",
+      "source": "seed-audio-1.5 (dola-seed-audio-1-5-261128)"
+    },
+    {
+      "name": "zoom-text-out-1",
+      "category": "transition",
+      "file": "kit/sounds/zoom-text-out-1.wav",
+      "duration_s": 0.34,
+      "use": "Smooth airy kinetic zoom-out swoosh as display text smoothly recedes or splits off screen",
+      "source": "seed-audio-1.5 (dola-seed-audio-1-5-261128)"
+    }
+  ]
+}

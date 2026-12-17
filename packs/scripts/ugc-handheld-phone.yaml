@@ -1,0 +1,78 @@
+version: 1
+profile: ugc-handheld-phone
+title: UGC Handheld Phone
+production_grammar: ugc_authentic
+aspect: "9:16"
+target_duration_s: [20, 38]
+wpm_range: [165, 195]
+word_range: [60, 120]
+hook_max_words: 12
+frame0_max_words: 5
+beats_range: [3, 5]
+min_short_punches: 2
+require_hook_number: false
+min_staged_openers: 3
+default_goal: trust
+default_formula: BAB
+preferred_hook_mechanisms:
+  - in_media_res
+  - transformation
+  - mistake_negativity
+  - identity_callout
+  - question
+closing_rule: >-
+  End naturally mid-routine with one candid personal verdict over the minimal_overlay
+  logo-and-line fade — zero glossy ad slogans, zero corporate CTAs ("shop now", "buy today").
+doctrine:
+  - >-
+    Start mid-action with real hands holding, opening, pouring, testing, or reacting to the
+    physical product in everyday daylight — never start with a sterile product announcement.
+  - >-
+    Write in raw first-person friend-to-friend speech (60-120 words, <= 12-word opening line)
+    using specific sensory observations and honest caveats that earn real buyer trust.
+  - >-
+    Keep Frame-0 text intentionally informal and native-app-like (<= 5 words) adding candid
+    context that complements rather than duplicates the first spoken line.
+  - >-
+    Preserve real-room and tactile product acoustics (click, pour, rustle, ambient room tone)
+    with zero stock whooshes, chimes, or agency sound-design clichés.
+  - >-
+    Alternate arm's-length handheld selfie reactions with high-angle POV hands-on-product
+    demonstrations at brisk jump-cut rhythm (every 1.5-3.5 s).
+  - >-
+    Deliver 3-5 genuinely distinct staged phone openers (different room spot, physical hand
+    action, or candid before-state — never 3 script rewrites on the same selfie shot) and
+    keep every claim strictly factual to the brief.
+beat_schema:
+  - beat: 1
+    name: in_media_res_hook
+    role: Immediate candid reaction or physical product action interrupting a real daily moment.
+    visual_cue: Handheld phone POV or arm's-length selfie mid-action with native <= 5-word note.
+  - beat: 2
+    name: honest_before_skepticism
+    role: Name the specific everyday annoyance or skepticism the creator had before trying it.
+    visual_cue: Quick jump-cut showing the old problem, messy counter, or candid reaction close-up.
+  - beat: 3
+    name: hands_on_proof_demo
+    role: Demonstrate one tangible sensory or functional difference in real time.
+    visual_cue: High-angle daylight shot of real hands using the product with preserved tactile audio.
+  - beat: 4
+    name: casual_verdict_overlay
+    role: Land one unforced personal verdict and let the minimal_overlay fade over the closing action.
+    visual_cue: Relaxed closing handheld shot with subtle logo and one honest brand line.
+judge_axes:
+  - hook_stop_power
+  - truth_and_proof
+  - visual_staging
+  - spoken_rhythm_and_cadence
+  - payoff_and_retention
+  - zero_ai_slop
+  - ugc_believability
+judge_axis_rubrics:
+  hook_stop_power: Does the first 2 seconds feel like an unscripted real-person interruption that stops a fast thumb?
+  truth_and_proof: Are every product detail, texture, and outcome faithful to the brief with zero exaggerated claims?
+  visual_staging: Are the 3+ staged openers genuinely different handheld physical setups and actions?
+  spoken_rhythm_and_cadence: Does it flow like natural off-the-cuff voice memo speech with crisp jump-cut phrasing?
+  payoff_and_retention: Does the before -> hands-on -> verdict arc pay off cleanly inside 20-38 seconds?
+  zero_ai_slop: Completely free of polished ad copy, stock CTAs, and synthetic marketing adjectives?
+  ugc_believability: Would a skeptical viewer believe a real customer filmed this on their phone rather than an ad agency?

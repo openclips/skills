@@ -1,0 +1,28 @@
+version: "2.2.0"
+slug: cinematic-showcase
+title: Cinematic Showcase
+summary: Vertical and widescreen architectural and hospitality cinema filmed as measured multi-scale glides and tactile inserts in motivated golden-hour and blue-hour light, with warm practical lamps glowing against cool dusk skies (vehicles and performing objects cut at performance pace, with an event in the first second); preserved diegetic foley and natural ambience, zero stock sound effects, bare editorial serif captions, and a minimal logo-and-line overlay faded cleanly over the closing moving shot.
+channels:
+  - short-vertical
+  - long-horizontal
+  - static-social
+production_grammar: cinematic_film
+look:
+  accent: "#f2c274"
+  ink: "#0d1420"
+  paper: "#f4ede1"
+  feel: poised warm architectural cinema
+  end_frame: minimal_overlay
+  captions:
+    words: 3
+    ground: none
+    stress: accent
+    font: baskervville-italic
+    weight: 600
+  panel:
+    corner: 6
+defaults:
+  aspect: "9:16"
+  presenter_mode: footage_only
+  realism_tier: editorial_cinema
+  production_grammar: cinematic_film

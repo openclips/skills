@@ -1,0 +1,28 @@
+version: "2.2.0"
+slug: saas-product-demo
+title: SaaS Product Demo
+summary: Vertical software demo in which a presenter in a low-key studio and the product, rebuilt in code, alternate or share a split frame. One idea per screen; a cursor performs one clear action per beat on the spoken stress word with one soft real-material sound per action, music only when the reference has it, and muted B-roll stems, three-word boxed captions carry one signal-green chip, one proven result and ask land inside 35 s, and a rising end sheet closes; 16:9 walkthroughs use avatar-right.
+channels:
+  - short-vertical
+  - long-horizontal
+  - static-social
+production_grammar: explainer_ui
+look:
+  accent: "#52e88a"
+  ink: "#0b0f1a"
+  paper: "#f8fafc"
+  feel: crisp hands-on technical
+  end_frame: sheet
+  captions:
+    words: 3
+    ground: box
+    stress: chip
+    font: inter-variable
+    weight: 760
+  panel:
+    corner: 32
+defaults:
+  aspect: "9:16"
+  presenter_mode: real_person
+  realism_tier: documentary_studio
+  production_grammar: explainer_ui

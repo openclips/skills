@@ -1,0 +1,27 @@
+version: "1.0.0"
+slug: self-assembly-reel
+title: Self-Assembly Reel
+summary: Vertical keyframe-locked self-assembly timelapse reel where buildings, rooms, fixtures, landscapes, or setups build themselves cleanly step by step with zero people or hands, paired with an instant Frame-0 TikTok stacked rounded-box hook, seamless boundary-trimmed First+Last Frame motion clips, upbeat rhythmic instrumental music, and a minimal brand overlay over the held finished hero frame.
+channels:
+  - short-vertical
+  - static-social
+production_grammar: cinematic_film
+look:
+  accent: "#10b981"
+  ink: "#0b0d10"
+  paper: "#ffffff"
+  feel: crisp kinetic natural daylight
+  end_frame: minimal_overlay
+  captions:
+    words: 3
+    ground: none
+    stress: none
+    font: tiktok-sans
+    weight: 600
+  panel:
+    corner: 16
+defaults:
+  aspect: "9:16"
+  presenter_mode: footage_only
+  realism_tier: documentary_studio
+  production_grammar: cinematic_film
