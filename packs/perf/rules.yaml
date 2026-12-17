@@ -1,0 +1,304 @@
+# Declarative Post-Publish Performance Schema, Duration Bands, Diagnostic Funnel Rules,
+# 1-Variable Re-Cut Policy, and OpenClips Reflection Attribution Policy (`packs/perf/rules.yaml`).
+version: 1
+
+# Duration bands used for apples-to-apples median benchmarking (`min_s <= duration_s < max_s`,
+# with the final band capturing all longer durations).
+duration_bands:
+  - name: micro
+    min_s: 0
+    max_s: 15
+  - name: short
+    min_s: 15
+    max_s: 35
+  - name: mid
+    min_s: 35
+    max_s: 65
+  - name: long
+    min_s: 65
+    max_s: 999999
+
+# Quantitative decision thresholds read by `core/perf.py`.
+thresholds:
+  min_band_sample: 3
+  low_ratio: 0.75
+  high_cost_ratio: 1.33
+  strong_body_retention_ratio: 1.0
+  strong_body_retention_floor: 0.55
+  retention_cliff_drop_pct: 0.20
+  mid_drop_max_t_pct: 0.50
+  fatigue_freq_delta_pct: 0.15
+  fatigue_ctr_delta_pct: -0.20
+  min_attribution_samples: 2
+  attribution_lift_threshold: 1.25
+  attribution_drag_threshold: 0.75
+
+# Ten funnel-ordered diagnostic rules evaluated from scroll-stop hook through unit economics.
+diagnostic_rules:
+  - id: low_hook
+    order: 1
+    stage: hook
+    label: Weak 0-3s Hook / Scroll-Stop
+    metric: hook_3s_rate
+    alt_metric: viewed_vs_swiped
+    direction: low
+    severity: high
+    description: Opening 0-3s hold rate or viewed-vs-swiped ratio is below 0.75x the duration-band median.
+    action: Replace only the 0-3s visual and verbal pattern interrupt; test a stronger hook mechanism while keeping the body unchanged if body retention held.
+
+  - id: mid_drop
+    order: 2
+    stage: retention_mid
+    label: Mid-Video Retention Drop
+    metric: avg_pct_viewed
+    direction: low
+    severity: high
+    description: Retention curve drops by >= 20 percentage points in the first 50% of runtime or average percent viewed falls below 0.75x the band median.
+    action: Tighten pacing before the drop timestamp, remove slow exposition, and add a visual state change every 3-4 seconds.
+
+  - id: end_drop
+    order: 3
+    stage: retention_end
+    label: Late-Video Completion Drop
+    metric: completion_rate
+    direction: low
+    severity: medium
+    description: Completion rate is below 0.75x the band median even though mid-video retention held.
+    action: Trim the closing transition, deliver the payoff closer to the final beat, and eliminate pre-close filler before the end card.
+
+  - id: low_sends_shares
+    order: 4
+    stage: engagement
+    label: Low Sends / Share Rate
+    metric: share_rate
+    direction: low
+    severity: medium
+    description: Share rate (shares / views) is below 0.75x the band median.
+    action: Sharpen the relatable truth, contrarian reframe, or punchy takeaway viewers want to forward to a peer.
+
+  - id: low_saves
+    order: 5
+    stage: engagement
+    label: Low Save Rate
+    metric: save_rate
+    direction: low
+    severity: medium
+    description: Save rate (saves / views) is below 0.75x the band median.
+    action: Anchor one concrete framework, checklist, or visual reference worth bookmarking for later recall.
+
+  - id: low_follows
+    order: 6
+    stage: conversion_organic
+    label: Low Follow Conversion Rate
+    metric: follow_rate
+    direction: low
+    severity: medium
+    goal_focus: follows
+    description: Follow rate (follows / views) is below 0.75x the band median.
+    action: Clarify the recurring series promise and tie the closing ask to what viewers get by following the account.
+
+  - id: low_ctr
+    order: 7
+    stage: acquisition
+    label: Low Click-Through Rate
+    metric: ctr
+    direction: low
+    severity: high
+    description: Click-through rate is below 0.75x the band median on a post with recorded impressions or paid spend.
+    action: Make the offer payoff concrete, align the CTA directly to the landing action, and test higher-contrast offer framing.
+
+  - id: high_cpa
+    order: 8
+    stage: efficiency
+    label: High Acquisition Cost (CPA / CPL)
+    metric: cpa
+    alt_metric: cpl
+    direction: high
+    severity: high
+    description: CPA or CPL exceeds 1.33x the band median or breaches the configured max_cpa / max_cpl guardrail.
+    action: Audit offer-to-creative fit, pause high-CPA creative variants, and isolate hook vs. offer clarity in the next test.
+
+  - id: creative_fatigue
+    order: 9
+    stage: longevity
+    label: Creative Fatigue Across Snapshots
+    metric: frequency
+    direction: drift
+    severity: high
+    description: Frequency rose by >= +15% while CTR dropped by >= -20% compared with the prior snapshot.
+    action: Rotate in fresh opening visuals and hook variations before frequency further degrades click efficiency.
+
+  - id: unit_econ_breach
+    order: 10
+    stage: unit_economics
+    label: Unit Economics Breach
+    metric: roas
+    direction: breach
+    severity: critical
+    description: Post breaches break_even_roas, max_cpa, or max_cpl unit-economics guardrails.
+    action: Pause or cap spend immediately and re-cut creative around the highest-converting proof angle.
+
+# Four static, carousel, and thread diagnostic rules (orders 11..14, scoped via `applies_to`).
+# Kept alongside the 10 video `diagnostic_rules` so existing video funnel contracts remain exact.
+static_diagnostic_rules:
+  - id: low_carousel_swipe_completion
+    order: 11
+    stage: carousel_retention
+    label: Low Carousel Swipe Completion
+    metric: swipe_completion_rate
+    direction: low
+    severity: high
+    applies_to: [carousel]
+    description: Carousel swipe completion rate (last-slide views / carousel swipes or reach) is below 0.75x the carousel median.
+    action: Sharpen slide 1's hook promise and slide 2's payoff bridge; cut redundant middle slides so every swipe earns the next tap.
+
+  - id: low_static_save_per_reach
+    order: 12
+    stage: engagement_static
+    label: Low Static Save-Per-Reach Rate
+    metric: save_per_reach
+    direction: low
+    severity: medium
+    applies_to: [static, carousel]
+    description: Save-per-reach rate ((saves + bookmarks) / reach) is below 0.75x the static/carousel median.
+    action: Increase reference utility with a clearer comparison table, benchmark stat, or reusable checklist worth bookmarking.
+
+  - id: low_caption_engagement
+    order: 13
+    stage: engagement_copy
+    label: Low Caption / Reply Engagement
+    metric: comment_rate
+    direction: low
+    severity: medium
+    applies_to: [static, carousel, thread]
+    description: Comment/reply rate (comments / reach or impressions) is below 0.75x the static/carousel/thread median.
+    action: Strengthen the above-the-fold opening line, take a clearer point of view, and close with one specific question rather than a generic CTA.
+
+  - id: low_link_ctr_split_url
+    order: 14
+    stage: acquisition_static
+    label: Low Link CTR / Split-URL Placement
+    metric: ctr
+    alt_metric: link_clicks
+    direction: low
+    severity: high
+    applies_to: [static, carousel, thread]
+    description: Link click-through rate is below 0.75x the static/carousel/thread median on a post carrying an external link.
+    action: Move external links to `first_comment` on split-URL platforms to protect reach, state the click payoff clearly, and align the visual CTA with the destination.
+
+# Complete canonical KPI field list covering organic + paid performance records.
+canonical_kpis:
+  - post_id
+  - channel
+  - run_id
+  - board_id
+  - style_pack
+  - output_format
+  - hook_mechanism
+  - goal
+  - topic
+  - published_at
+  - duration_s
+  - views
+  - reach
+  - impressions
+  - hook_3s_rate
+  - viewed_vs_swiped
+  - avg_watch_s
+  - avg_pct_viewed
+  - completion_rate
+  - likes
+  - comments
+  - shares
+  - saves
+  - follows
+  - profile_visits
+  - clicks
+  - ctr
+  - cpc
+  - cpm
+  - spend
+  - leads
+  - conversions
+  - cvr
+  - cpa
+  - cpl
+  - revenue
+  - roas
+  - frequency
+  - retention_curve
+  - snapshot_at
+  - post_kind
+  - preset_id
+  - layout_id
+  - archetype
+  - carousel_swipes
+  - carousel_last_slide_views
+  - link_clicks
+  - bookmarks
+  - reposts
+
+# Derived rate metrics automatically computed when numerator and denominator are present.
+derived_rates:
+  - share_rate
+  - save_rate
+  - follow_rate
+  - ctr
+  - cvr
+  - cpc
+  - cpm
+  - cpa
+  - cpl
+  - roas
+  - avg_pct_viewed
+  - swipe_completion_rate
+  - save_per_reach
+  - comment_rate
+  - profile_visit_rate
+  - repost_rate
+
+# Single-variable hook re-cut discipline when the 0-3s hook lags while body retention holds.
+recut_policy:
+  variable: hook_0_3s
+  keep_body: true
+  guardrail_retention_ratio: 0.90
+  suggested_action: Re-cut only the opening 0-3s hook with a stronger pattern interrupt; preserve body shots, script, and pacing unchanged to isolate hook lift.
+
+# OpenClips Reflection proposal routing for statistically recurring hook / style winners & drags.
+reflection_policy:
+  dimensions:
+    - field: hook_mechanism
+      playbook_section: Hooks
+      label: Hook mechanism
+    - field: style_pack
+      playbook_section: Style
+      label: Style pack
+    - field: preset_id
+      playbook_section: Static Presets
+      label: Static preset
+    - field: layout_id
+      playbook_section: Static Layouts
+      label: Static layout
+
+# Declarative reference map of platform export source identifiers and default channels.
+platform_sources:
+  meta_ig:
+    default_channel: instagram
+  tiktok:
+    default_channel: tiktok
+  youtube_studio:
+    default_channel: youtube
+  meta_ads:
+    default_channel: meta_ads
+  tiktok_ads:
+    default_channel: tiktok_ads
+  linkedin:
+    default_channel: linkedin
+  x_twitter:
+    default_channel: x-twitter
+  postiz:
+    default_channel: ""
+  trypost:
+    default_channel: ""
+  generic:
+    default_channel: ""

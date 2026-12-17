@@ -1,0 +1,63 @@
+<style>
+.w-kinetic-type-swap {
+  width: 88%;
+  max-width: 92%;
+  margin: 0 auto;
+  padding: 4.5% 4.8%;
+  border-radius: 1.6rem;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  border: 0.14rem solid color-mix(in srgb, var(--ink) 14%, transparent);
+  color: var(--ink);
+  font-family: var(--display);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.9rem;
+  box-sizing: border-box;
+}
+.w-kinetic-type-swap .w-kts-kicker {
+  font-family: var(--carry);
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.w-kinetic-type-swap .w-kts-prefix,
+.w-kinetic-type-swap .w-kts-suffix {
+  font-family: var(--carry);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: color-mix(in srgb, var(--ink) 82%, transparent);
+}
+.w-kinetic-type-swap .w-kts-stack {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem;
+  width: 100%;
+}
+.w-kinetic-type-swap .w-kts-word {
+  display: inline-block;
+  padding: 0.35rem 0.9rem;
+  border-radius: 0.85rem;
+  font-family: var(--display);
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1.08;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  color: var(--ink);
+}
+.w-kinetic-type-swap .w-kts-word.is-accent {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+</style>
+<div class="w-kinetic-type-swap" data-widget="kinetic-type-swap">
+  {{kicker_html}}
+  {{prefix_html}}
+  <div class="w-kts-stack">{{words_html}}</div>
+  {{suffix_html}}
+</div>

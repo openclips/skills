@@ -1,0 +1,27 @@
+version: "2.3.0"
+slug: product-commercial
+title: Product Commercial
+summary: Clean studio tabletop product cinema under one hard side key on colour-blocked matte surfaces (strictly zero behind-the-scenes cardstock/filming hacks), pairing macro texture inserts and real hands with brisk hard cuts on action, preserved diegetic product foley, bare three-word Baskervville-italic/Inter captions, and a subject-aware split_top_bottom minimal overlay keeping the hero product unobstructed in center frame.
+channels:
+  - short-vertical
+  - static-social
+production_grammar: cinematic_film
+look:
+  accent: "#ffbe3d"
+  ink: "#141213"
+  paper: "#f6f4f1"
+  feel: crisp tactile premium
+  end_frame: minimal_subject_aware
+  captions:
+    words: 3
+    ground: none
+    stress: accent
+    font: baskervville-italic
+    weight: 600
+  panel:
+    corner: 12
+defaults:
+  aspect: "9:16"
+  presenter_mode: footage_only
+  realism_tier: editorial_cinema
+  production_grammar: cinematic_film

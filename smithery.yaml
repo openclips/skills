@@ -1,0 +1,23 @@
+# Smithery configuration: https://smithery.ai/docs/config#smitheryyaml
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      openclipsApiKey:
+        type: string
+        description: "Optional openclips.ai API key for paid image, video, voice, music, and SFX generation (spends OpenClips Credits; leave empty for free local planning and rendering)."
+    required: []
+  commandFunction: |-
+    (config) => {
+      const env = {};
+      if (config && config.openclipsApiKey) {
+        env.OPENCLIPS_API_KEY = config.openclipsApiKey;
+      }
+      return {
+        command: "uvx",
+        args: ["--from", "openclips-core[mcp]", "openclips-mcp"],
+        env,
+      };
+    }
+  exampleConfig: {}

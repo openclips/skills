@@ -1,0 +1,27 @@
+version: "2.2.0"
+slug: podcast-interview-clip
+title: "Podcast & Interview Clip"
+summary: Vertical clip cut from a real podcast or interview lit by one warm tungsten key in a dark room, holding unhurried takes in a rounded 4:5 card (or full frame from 4K/vertical footage) with preserved original microphone audio and zero stock sound effects, two-word outlined captions with lemon-yellow stress, two-line speaker name titles as lower-thirds inside the picture under a headline that holds the upper band alone, and a minimal overlay sending viewers to the full episode; 16:9 episodes use avatar-right.
+channels:
+  - short-vertical
+  - long-horizontal
+production_grammar: talking_clip
+look:
+  accent: "#fdf346"
+  ink: "#0c0908"
+  paper: "#f8f2ec"
+  feel: intimate warm credible
+  end_frame: minimal_overlay
+  captions:
+    words: 2
+    ground: outline
+    stress: accent
+    font: inter-variable
+    weight: 800
+  panel:
+    corner: 128
+defaults:
+  aspect: "9:16"
+  presenter_mode: real_person
+  realism_tier: ugc_raw
+  production_grammar: talking_clip

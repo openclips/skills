@@ -1,0 +1,115 @@
+{
+  "version": 2,
+  "slug": "youtube-editorial",
+  "source": "catalog_recipe",
+  "accepted_count": 1,
+  "clone_mode": "talking_head_edit_clone",
+  "framing_mode": "widescreen_investigative_16x9",
+  "target_wpm": 154,
+  "avg_cut_interval_s": 2.73,
+  "hook_window_s": 3.0,
+  "hook_style": "how-did-it-happen cold open with visual payoff preview on 16:9 widescreen",
+  "visual_look": {
+    "frames": 1,
+    "surface_polarity": "dark",
+    "luma": 48.0,
+    "contrast": 54.0,
+    "warmth": 4.0,
+    "dominant_hexes": [
+      "#f2eee4",
+      "#0f1517",
+      "#f0503c"
+    ]
+  },
+  "caption_band": {
+    "detected": false,
+    "region": "lower",
+    "y_top_pct": 80.0,
+    "y_bottom_pct": 90.0,
+    "median_line_height_px": 44
+  },
+  "audio_dna": {
+    "integrated_lufs": -14.0,
+    "voice_to_bgm_db": 18.0,
+    "bpm": 96,
+    "archetype": "documentary_voice_plus_subtle_score",
+    "sfx_policy": "minimal",
+    "native_audio": "mute"
+  },
+  "blueprint": {
+    "clone_mode": "talking_head_edit_clone",
+    "framing_mode": "widescreen_investigative_16x9",
+    "spoken_wpm_estimate": 154,
+    "avg_cut_interval_s": 2.73,
+    "hook_window_s": 3.0,
+    "hook_mechanic": "how-did-it-happen cold open with visual payoff preview on 16:9 widescreen",
+    "beat_map": [
+      {
+        "t0_s": 0.0,
+        "t1_s": 3.0,
+        "role": "hook",
+        "visual": "16:9 visual payoff preview + central investigative question"
+      },
+      {
+        "t0_s": 3.0,
+        "t1_s": 18.0,
+        "role": "chapter_1",
+        "visual": "avatar-right presenter + animated evidence charts / glass-title chapters"
+      },
+      {
+        "t0_s": 18.0,
+        "t1_s": 42.0,
+        "role": "chapter_2",
+        "visual": "Full-frame B-roll & interactive comparison graphics paced every 3-6s"
+      },
+      {
+        "t0_s": 42.0,
+        "t1_s": 55.0,
+        "role": "payoff_cta",
+        "visual": "Synthesis conclusion + kinetic_poster_close next-watch ask"
+      }
+    ]
+  },
+  "swappable_slots": [
+    {
+      "slot_id": "slot_thesis",
+      "t_start": 0.0,
+      "t_end": 3.0,
+      "label": "Central investigative question + visual payoff tease",
+      "kind": "hook_copy",
+      "default_mode": "ai_writes"
+    },
+    {
+      "slot_id": "slot_host",
+      "t_start": 3.0,
+      "t_end": 50.0,
+      "label": "Widescreen host take (real footage or 16:9 Cast presenter)",
+      "kind": "presenter",
+      "default_mode": "mine"
+    },
+    {
+      "slot_id": "slot_evidence",
+      "t_start": 6.0,
+      "t_end": 42.0,
+      "label": "Verified facts, charts, and B-roll proof chapters",
+      "kind": "chart_data",
+      "default_mode": "mine"
+    },
+    {
+      "slot_id": "slot_cta",
+      "t_start": 48.0,
+      "t_end": 55.0,
+      "label": "Closing synthesis + subscribe/next-step CTA",
+      "kind": "cta",
+      "default_mode": "ai_writes"
+    }
+  ],
+  "stays_behind": [
+    "Any third-party brand logos, trademarks, watermarks, or copyrighted music beds",
+    "Any unconsented third-party faces, voices, or private customer data",
+    "Unverified claims or metrics not backed by the Account knowledge base"
+  ],
+  "steal_for_brand": {
+    "reusable_skeleton": "0-3s visual payoff question -> 3-18s avatar-right evidence setup -> 18-42s chaptered proof & graphics -> 42-55s synthesis + kinetic close."
+  }
+}

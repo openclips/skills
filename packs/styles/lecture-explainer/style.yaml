@@ -1,0 +1,30 @@
+version: "1.0.0"
+slug: lecture-explainer
+title: Lecture Explainer
+summary: Warm archival paper editorial explainer reel pairing a crisp visual stage or recurring illustrated presenter with semantic-anchor timed cards, hand-drawn accent circles, metric counters, rubber-stamp verdicts, and calm authoritative pacing.
+channels:
+  - short-vertical
+  - long-horizontal
+  - static-social
+production_grammar: explainer_reel
+look:
+  accent: "#d7372c"
+  ink: "#1e1c1a"
+  paper: "#ebe7e1"
+  feel: warm editorial lecture paper
+  surface: light
+  end_frame: minimal_overlay
+  captions:
+    words: 4
+    ground: none
+    stress: accent
+    motion: editorial
+    font: inter-variable
+    weight: 700
+  panel:
+    corner: 16
+defaults:
+  aspect: "9:16"
+  presenter_mode: faceless_narrator
+  realism_tier: none
+  production_grammar: explainer_reel

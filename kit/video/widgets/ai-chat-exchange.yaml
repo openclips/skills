@@ -1,0 +1,18 @@
+widget: ai-chat-exchange
+title: AI Chat Exchange
+what: Interactive prompt-and-answer message bubbles with timed turn reveals for software or workflow demos.
+when: Use to illustrate AI assistant workflows, prompt engineering before/afters, or customer support chats.
+evidence: Viral Clone P2 — brand-neutral offline video widget catalog using Board CSS tokens and Semantic Anchors.
+vars:
+  title:
+    type: string
+    required: false
+    description: Optional top bar label (e.g. Assistant Session).
+  model_label:
+    type: string
+    required: false
+    description: Optional small badge in the chat header.
+  messages:
+    type: array
+    required: true
+    description: "Ordered turns ({role: user|assistant, text, at?})."

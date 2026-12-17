@@ -1,0 +1,22 @@
+widget: glass-title
+title: Glass Title
+what: Frosted high-contrast editorial title card floating cleanly over moving footage.
+when: Use for chapter openers, key thesis statements, or premium frosted title overlays over live B-roll.
+evidence: Viral Clone P2 — brand-neutral offline video widget catalog using Board CSS tokens and Semantic Anchors.
+vars:
+  kicker:
+    type: string
+    required: false
+    description: Optional compact eyebrow label above the headline.
+  headline:
+    type: string
+    required: true
+    description: Primary headline copy (2-6 words recommended for mobile readability).
+  subline:
+    type: string
+    required: false
+    description: Optional concise supporting line below the headline.
+  badge:
+    type: string
+    required: false
+    description: Optional corner pill tag (e.g. Step 01).

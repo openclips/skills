@@ -1,0 +1,115 @@
+{
+  "version": 2,
+  "slug": "data-news-breakdown",
+  "source": "catalog_recipe",
+  "accepted_count": 1,
+  "clone_mode": "motion_graphics_clone",
+  "framing_mode": "editorial_data_cards_9x16",
+  "target_wpm": 156,
+  "avg_cut_interval_s": 5.0,
+  "hook_window_s": 2.6,
+  "hook_style": "shock-number or then-vs-now animated bar chart opener",
+  "visual_look": {
+    "frames": 1,
+    "surface_polarity": "dark",
+    "luma": 36.0,
+    "contrast": 54.0,
+    "warmth": 4.0,
+    "dominant_hexes": [
+      "#edf1f7",
+      "#0c111d",
+      "#ff8c42"
+    ]
+  },
+  "caption_band": {
+    "detected": true,
+    "region": "lower",
+    "y_top_pct": 70.0,
+    "y_bottom_pct": 80.0,
+    "median_line_height_px": 50
+  },
+  "audio_dna": {
+    "integrated_lufs": -14.0,
+    "voice_to_bgm_db": 18.0,
+    "bpm": 100,
+    "archetype": "editorial_voice_plus_low_bed",
+    "sfx_policy": "minimal",
+    "native_audio": "mute"
+  },
+  "blueprint": {
+    "clone_mode": "motion_graphics_clone",
+    "framing_mode": "editorial_data_cards_9x16",
+    "spoken_wpm_estimate": 156,
+    "avg_cut_interval_s": 5.0,
+    "hook_window_s": 2.6,
+    "hook_mechanic": "shock-number or then-vs-now animated bar chart opener",
+    "beat_map": [
+      {
+        "t0_s": 0.0,
+        "t1_s": 2.6,
+        "role": "hook",
+        "visual": "Hero stat-counter-roll over dark editorial grid"
+      },
+      {
+        "t0_s": 2.6,
+        "t1_s": 10.0,
+        "role": "context",
+        "visual": "bar-chart-race comparing baseline vs new shift"
+      },
+      {
+        "t0_s": 10.0,
+        "t1_s": 22.0,
+        "role": "analysis",
+        "visual": "depth-card-stack + cited evidence callouts"
+      },
+      {
+        "t0_s": 22.0,
+        "t1_s": 28.0,
+        "role": "payoff_cta",
+        "visual": "kinetic_poster_close takeaway + brand mark"
+      }
+    ]
+  },
+  "swappable_slots": [
+    {
+      "slot_id": "slot_stat",
+      "t_start": 0.0,
+      "t_end": 2.6,
+      "label": "Verified shock number + source kicker",
+      "kind": "verified_stat",
+      "default_mode": "mine"
+    },
+    {
+      "slot_id": "slot_chart",
+      "t_start": 2.6,
+      "t_end": 10.0,
+      "label": "Comparison series for bar-chart-race",
+      "kind": "chart_data",
+      "default_mode": "mine"
+    },
+    {
+      "slot_id": "slot_cards",
+      "t_start": 10.0,
+      "t_end": 22.0,
+      "label": "3 evidence cards explaining why it matters",
+      "kind": "editorial_copy",
+      "default_mode": "ai_writes"
+    },
+    {
+      "slot_id": "slot_close",
+      "t_start": 22.0,
+      "t_end": 28.0,
+      "label": "Closing thesis + brand attribution",
+      "kind": "cta",
+      "default_mode": "ai_writes"
+    }
+  ],
+  "stays_behind": [
+    "Any third-party brand logos, trademarks, watermarks, or copyrighted music beds",
+    "Any unconsented third-party faces, voices, or private customer data",
+    "Unverified claims or metrics not backed by the Account knowledge base"
+  ],
+  "steal_for_brand": {
+    "reusable_skeleton": "0-2.6s verified stat hook -> 2.6-10s animated comparison chart -> 10-22s 3-step evidence stack -> 22-28s kinetic poster close."
+  }
+}

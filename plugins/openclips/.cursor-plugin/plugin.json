@@ -1,0 +1,37 @@
+{
+  "name": "openclips",
+  "displayName": "OpenClips",
+  "version": "0.5.8",
+  "description": "Produce brand-consistent videos, short-form reels, thumbnails, static posts, and carousels in any language via the 9-tool OpenClips MCP server with exact upfront Credit quotes and Brand Memory.",
+  "author": {
+    "name": "OpenClips",
+    "email": "support@openclips.ai"
+  },
+  "publisher": "OpenClips",
+  "homepage": "https://openclips.ai/skills/",
+  "repository": "https://github.com/openclips/skills",
+  "license": "MIT",
+  "logo": ".claude-plugin/icon.png",
+  "category": "media",
+  "keywords": [
+    "openclips",
+    "ai-video",
+    "video",
+    "reels",
+    "shorts",
+    "social-posts",
+    "carousels",
+    "thumbnails",
+    "mcp",
+    "ad-creative"
+  ],
+  "tags": [
+    "video",
+    "images",
+    "marketing",
+    "creative",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./mcp.json"
+}

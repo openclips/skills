@@ -1,0 +1,107 @@
+{
+  "version": 2,
+  "slug": "ui-morph-reel",
+  "source": "catalog_recipe",
+  "accepted_count": 1,
+  "clone_mode": "motion_graphics_clone",
+  "framing_mode": "light_studio_code_animation_9x16",
+  "target_wpm": 145,
+  "avg_cut_interval_s": 2.5,
+  "hook_window_s": 1.8,
+  "hook_style": "instant-transformation kinetic morph on bright tactile studio canvas",
+  "visual_look": {
+    "frames": 1,
+    "surface_polarity": "light",
+    "luma": 226.0,
+    "contrast": 54.0,
+    "warmth": 4.0,
+    "dominant_hexes": [
+      "#f2f1ee",
+      "#111214",
+      "#2563eb"
+    ]
+  },
+  "caption_band": {
+    "detected": false,
+    "region": "upper",
+    "y_top_pct": 14.0,
+    "y_bottom_pct": 24.0,
+    "median_line_height_px": 56
+  },
+  "audio_dna": {
+    "integrated_lufs": -14.0,
+    "voice_to_bgm_db": 12.0,
+    "bpm": 122,
+    "archetype": "rhythmic_beat_plus_tactile_sfx",
+    "sfx_policy": "kit_allowed",
+    "native_audio": "mute"
+  },
+  "blueprint": {
+    "clone_mode": "motion_graphics_clone",
+    "framing_mode": "light_studio_code_animation_9x16",
+    "spoken_wpm_estimate": 145,
+    "avg_cut_interval_s": 2.5,
+    "hook_window_s": 1.8,
+    "hook_mechanic": "instant-transformation kinetic morph on bright tactile studio canvas",
+    "beat_map": [
+      {
+        "t0_s": 0.0,
+        "t1_s": 1.8,
+        "role": "hook",
+        "visual": "kinetic-type-swap + hero UI card entering on power4.out"
+      },
+      {
+        "t0_s": 1.8,
+        "t1_s": 7.5,
+        "role": "morph_1",
+        "visual": "Continuous Vector-Law morph from prompt state into live layout"
+      },
+      {
+        "t0_s": 7.5,
+        "t1_s": 14.0,
+        "role": "morph_2",
+        "visual": "floating-notification-stack / micro-interaction payoff cascade"
+      },
+      {
+        "t0_s": 14.0,
+        "t1_s": 18.0,
+        "role": "payoff_cta",
+        "visual": "Minimal brand lockup + domain fade"
+      }
+    ]
+  },
+  "swappable_slots": [
+    {
+      "slot_id": "slot_headline",
+      "t_start": 0.0,
+      "t_end": 1.8,
+      "label": "3-word kinetic transformation headline",
+      "kind": "hook_copy",
+      "default_mode": "ai_writes"
+    },
+    {
+      "slot_id": "slot_ui_cards",
+      "t_start": 1.8,
+      "t_end": 14.0,
+      "label": "Brand UI screens and states morphing in code",
+      "kind": "html_ui_scene",
+      "default_mode": "ai_writes"
+    },
+    {
+      "slot_id": "slot_brand_end",
+      "t_start": 14.0,
+      "t_end": 18.0,
+      "label": "Brand logo + one-line promise + URL",
+      "kind": "cta",
+      "default_mode": "mine"
+    }
+  ],
+  "stays_behind": [
+    "Any third-party brand logos, trademarks, watermarks, or copyrighted music beds",
+    "Any unconsented third-party faces, voices, or private customer data",
+    "Unverified claims or metrics not backed by the Account knowledge base"
+  ],
+  "steal_for_brand": {
+    "reusable_skeleton": "0-1.8s kinetic headline + card snap -> 1.8-7.5s continuous UI morph -> 7.5-14s proof cascade -> 14-18s minimal light-ground lockup."
+  }
+}

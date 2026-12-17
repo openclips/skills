@@ -1,0 +1,9 @@
+# Classify bundled static assets and documentation cleanly for GitHub language stats
+docs/** linguist-documentation
+examples/** linguist-documentation
+packs/** linguist-documentation
+README*.md linguist-documentation
+kit/video/** linguist-vendored
+kit/static/** linguist-vendored
+kit/fonts/** linguist-vendored
+kit/sfx/** linguist-vendored

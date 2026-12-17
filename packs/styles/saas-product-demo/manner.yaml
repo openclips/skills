@@ -1,0 +1,29 @@
+version: 1
+production_grammar: explainer_ui
+pacing:
+  cuts_per_minute: 14
+  shot_seconds_min: 1.5
+  shot_seconds_max: 7.4
+  pause_max_s: 0.22
+captions:
+  enabled: true
+  words_per_block: 3
+  style: boxed-chip
+  position: seam-or-chin-safe
+transitions:
+  default: hard-cut
+  cover_rush_s: 0.3
+  cover_settle_s: 0.6
+sound:
+  music_energy: medium
+  duck_db: -16
+  master_lufs: -14
+  sfx_policy: kit_allowed
+  native_audio: mute
+hooks:
+  max_words: 8
+  preferred_kinds:
+    - tier-ranking
+    - concrete-result
+    - live-feature-reveal
+    - workflow-pain

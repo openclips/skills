@@ -1,0 +1,79 @@
+version: 1
+profile: creator-talking-reel
+title: Creator Talking Reel
+production_grammar: explainer_reel
+aspect: "9:16"
+target_duration_s: [28, 45]
+wpm_range: [170, 195]
+word_range: [80, 140]
+hook_max_words: 12
+frame0_max_words: 5
+beats_range: [3, 5]
+min_short_punches: 2
+require_hook_number: false
+min_staged_openers: 3
+default_goal: follows
+default_formula: PAS
+preferred_hook_mechanisms:
+  - contrarian
+  - mistake_negativity
+  - identity_callout
+  - specificity_numbers
+  - authority_proof
+closing_rule: >-
+  Deliver one memorable practical takeaway backed by proof, then land cleanly into the
+  clean_action_pill closing overlay with at most one natural next-step cue — never a
+  generic "like, follow, and subscribe" sign-off.
+doctrine:
+  - >-
+    Open direct-to-lens with zero warm-up greeting ("Hey everyone", "Welcome back"); finish
+    the first spoken tension clause inside 1.8 seconds (<= 12 words).
+  - >-
+    Pair the spoken hook with a distinct upper-band Frame-0 text hook (<= 5 words) that adds
+    contrast or stakes without repeating the spoken sentence verbatim.
+  - >-
+    Write like a sharp practitioner talking to one smart peer across a table — concrete
+    mistakes, real numbers, and earned opinions instead of guru platitudes.
+  - >-
+    Pace visual proof cutaways every 2.2-4.0 seconds (eye-matched 1.0x <-> 1.18x punch-ins,
+    floating SVG metric cards, real artifacts) so the viewer never stares at a static face.
+  - >-
+    Use at least two crisp 2-7 word punches to separate problem, proof, and reframe beats,
+    keeping spoken pauses tight (<= 0.20 s) for high-retention delivery.
+  - >-
+    Ground every claim, benchmark, and case detail strictly in verified brief facts and
+    deliver 3-5 genuinely distinct performed/staged video openers (distinct posture, prop,
+    framing, or pattern interrupt — not 3 slogans on one talking-head shot).
+beat_schema:
+  - beat: 1
+    name: pattern_interrupt_hook
+    role: Direct-to-camera contrarian claim, costly mistake callout, or proof-first hook.
+    visual_cue: Full-frame presenter action or prop reveal with upper-band <= 5-word tension headline.
+  - beat: 2
+    name: friction_agitation
+    role: Show the exact real-world cost of the common mistake in concrete, relatable terms.
+    visual_cue: Eye-matched 1.18x punch-in cut paired with floating comparison callout or B-roll proof.
+  - beat: 3
+    name: mechanism_and_proof
+    role: Break down the single shift or method that solves it with one verified proof point.
+    visual_cue: Crisp graphic badge, step card, or real artifact cutaway timed to spoken stress words.
+  - beat: 4
+    name: reframe_and_pill_close
+    role: Compress the whole insight into one quotable takeaway and bridge into the action pill.
+    visual_cue: Return to presenter eye contact before smooth clean_action_pill overlay lands.
+judge_axes:
+  - hook_stop_power
+  - truth_and_proof
+  - visual_staging
+  - spoken_rhythm_and_cadence
+  - payoff_and_retention
+  - zero_ai_slop
+  - direct_to_camera_authenticity
+judge_axis_rubrics:
+  hook_stop_power: Does the <= 12-word opening hook create instant curiosity or contrarian pull in <2 s?
+  truth_and_proof: Are all claims, examples, and proof points grounded in verified brief facts without hype?
+  visual_staging: Do the 3+ staged openers differ in actual physical performance, prop, or camera staging rather than just wording?
+  spoken_rhythm_and_cadence: Does it sound effortless and punchy spoken aloud at 170-195 WPM with clean short punches?
+  payoff_and_retention: Does every beat earn the next second and close with a takeaway worth saving or following for?
+  zero_ai_slop: Free of LinkedIn-bro clichés, guru filler, and generic AI phrasing?
+  direct_to_camera_authenticity: Does the presenter sound like a credible real human expert rather than a teleprompter ad?

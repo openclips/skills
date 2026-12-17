@@ -1,0 +1,62 @@
+<style>
+.w-glass-title {
+  width: 86%;
+  max-width: 92%;
+  margin: 0 auto;
+  padding: 4.8% 5%;
+  border-radius: 1.8rem;
+  background: color-mix(in srgb, var(--paper) 76%, transparent);
+  backdrop-filter: blur(1.1rem);
+  -webkit-backdrop-filter: blur(1.1rem);
+  border: 0.14rem solid color-mix(in srgb, var(--ink) 20%, transparent);
+  color: var(--ink);
+  font-family: var(--carry);
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  box-sizing: border-box;
+}
+.w-glass-title .w-gt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.w-glass-title .w-gt-kicker {
+  font-family: var(--carry);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.w-glass-title .w-gt-badge {
+  padding: 0.25rem 0.72rem;
+  border-radius: 99rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--carry);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.w-glass-title .w-gt-headline {
+  font-family: var(--display);
+  font-size: 2.65rem;
+  font-weight: 800;
+  line-height: 1.08;
+  margin: 0;
+  color: var(--ink);
+}
+.w-glass-title .w-gt-subline {
+  font-family: var(--carry);
+  font-size: 1.28rem;
+  line-height: 1.32;
+  margin: 0;
+  color: color-mix(in srgb, var(--ink) 80%, transparent);
+}
+</style>
+<div class="w-glass-title" data-widget="glass-title">
+  {{top_html}}
+  <h2 class="w-gt-headline">{{headline}}</h2>
+  {{subline_html}}
+</div>

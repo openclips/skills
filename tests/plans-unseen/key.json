@@ -1,0 +1,32 @@
+[
+ {
+  "plan": "1.json",
+  "class": "format",
+  "field": "items[1].job",
+  "fault": "a picture of a static post asked of the clip model"
+ },
+ {
+  "plan": "2.json",
+  "class": "reference",
+  "field": "items[2].refs[1]",
+  "fault": "a panel names an item that the plan does not hold"
+ },
+ {
+  "plan": "3.json",
+  "class": "layout",
+  "field": "items[2].words[0].text",
+  "fault": "a headline longer than its slot"
+ },
+ {
+  "plan": "4.json",
+  "class": "shape",
+  "field": "sizes[2]",
+  "fault": "a size named twice"
+ },
+ {
+  "plan": "5.json",
+  "class": "reference",
+  "field": "items[0].model",
+  "fault": "a model that the registry does not hold"
+ }
+]

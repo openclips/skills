@@ -1,0 +1,115 @@
+{
+  "version": 2,
+  "slug": "saas-product-demo",
+  "source": "catalog_recipe",
+  "accepted_count": 1,
+  "clone_mode": "motion_graphics_clone",
+  "framing_mode": "product_ui_walkthrough_9x16",
+  "target_wpm": 162,
+  "avg_cut_interval_s": 4.29,
+  "hook_window_s": 2.2,
+  "hook_style": "workflow-pain hook cutting straight into rebuilt interactive UI action",
+  "visual_look": {
+    "frames": 1,
+    "surface_polarity": "dark",
+    "luma": 44.0,
+    "contrast": 54.0,
+    "warmth": 4.0,
+    "dominant_hexes": [
+      "#f8fafc",
+      "#0b0f1a",
+      "#52e88a"
+    ]
+  },
+  "caption_band": {
+    "detected": true,
+    "region": "lower-center",
+    "y_top_pct": 68.0,
+    "y_bottom_pct": 78.0,
+    "median_line_height_px": 52
+  },
+  "audio_dna": {
+    "integrated_lufs": -14.0,
+    "voice_to_bgm_db": 16.0,
+    "bpm": 114,
+    "archetype": "crisp_voice_plus_ui_clicks_and_bed",
+    "sfx_policy": "kit_allowed",
+    "native_audio": "mute"
+  },
+  "blueprint": {
+    "clone_mode": "motion_graphics_clone",
+    "framing_mode": "product_ui_walkthrough_9x16",
+    "spoken_wpm_estimate": 162,
+    "avg_cut_interval_s": 4.29,
+    "hook_window_s": 2.2,
+    "hook_mechanic": "workflow-pain hook cutting straight into rebuilt interactive UI action",
+    "beat_map": [
+      {
+        "t0_s": 0.0,
+        "t1_s": 2.2,
+        "role": "hook",
+        "visual": "split-before-after workflow pain vs instant result"
+      },
+      {
+        "t0_s": 2.2,
+        "t1_s": 11.0,
+        "role": "demo_step_1",
+        "visual": "Rebuilt interactive HTML product UI / ai-chat-exchange timed to speech"
+      },
+      {
+        "t0_s": 11.0,
+        "t1_s": 21.0,
+        "role": "demo_step_2",
+        "visual": "code-diff-highlight or live metric output confirmation"
+      },
+      {
+        "t0_s": 21.0,
+        "t1_s": 26.0,
+        "role": "payoff_cta",
+        "visual": "Cohesive sheet end card with product ask + domain"
+      }
+    ]
+  },
+  "swappable_slots": [
+    {
+      "slot_id": "slot_pain",
+      "t_start": 0.0,
+      "t_end": 2.2,
+      "label": "Old-way vs new-way workflow hook",
+      "kind": "hook_copy",
+      "default_mode": "ai_writes"
+    },
+    {
+      "slot_id": "slot_ui_flow",
+      "t_start": 2.2,
+      "t_end": 18.0,
+      "label": "Brand product feature actions rebuilt as interactive HTML UI",
+      "kind": "html_ui_scene",
+      "default_mode": "ai_writes"
+    },
+    {
+      "slot_id": "slot_proof_metric",
+      "t_start": 18.0,
+      "t_end": 21.0,
+      "label": "Verified time/cost outcome metric",
+      "kind": "verified_stat",
+      "default_mode": "mine"
+    },
+    {
+      "slot_id": "slot_endcard",
+      "t_start": 21.0,
+      "t_end": 26.0,
+      "label": "Brand logo + CTA + URL",
+      "kind": "cta",
+      "default_mode": "mine"
+    }
+  ],
+  "stays_behind": [
+    "Any third-party brand logos, trademarks, watermarks, or copyrighted music beds",
+    "Any unconsented third-party faces, voices, or private customer data",
+    "Unverified claims or metrics not backed by the Account knowledge base"
+  ],
+  "steal_for_brand": {
+    "reusable_skeleton": "0-2.2s before/after pain hook -> 2.2-18s rebuilt interactive UI demonstration -> 18-21s verified outcome stat -> 21-26s structured end card."
+  }
+}

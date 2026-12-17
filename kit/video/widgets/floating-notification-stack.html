@@ -1,0 +1,78 @@
+<style>
+.w-floating-notification-stack {
+  width: 86%;
+  max-width: 92%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  font-family: var(--carry);
+  box-sizing: border-box;
+}
+.w-floating-notification-stack .w-fns-title {
+  font-family: var(--display);
+  font-size: 1.7rem;
+  line-height: 1.1;
+  margin: 0;
+  text-align: center;
+  color: var(--ink);
+}
+.w-floating-notification-stack .w-fns-card {
+  padding: 1rem 1.2rem;
+  border-radius: 1.35rem;
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  border: 0.12rem solid color-mix(in srgb, var(--ink) 14%, transparent);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  box-sizing: border-box;
+}
+.w-floating-notification-stack .w-fns-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.w-floating-notification-stack .w-fns-app {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--carry);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+.w-floating-notification-stack .w-fns-dot {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.w-floating-notification-stack .w-fns-time {
+  font-family: var(--carry);
+  font-size: 0.84rem;
+  opacity: 0.65;
+  color: var(--ink);
+}
+.w-floating-notification-stack .w-fns-headline {
+  font-family: var(--display);
+  font-size: 1.38rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--ink);
+}
+.w-floating-notification-stack .w-fns-body {
+  font-family: var(--carry);
+  font-size: 1.12rem;
+  line-height: 1.28;
+  opacity: 0.84;
+  color: var(--ink);
+}
+</style>
+<div class="w-floating-notification-stack" data-widget="floating-notification-stack">
+  {{title_html}}
+  {{items_html}}
+</div>
