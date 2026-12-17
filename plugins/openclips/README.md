@@ -15,7 +15,7 @@ It wires the 9-tool OpenClips v2 MCP server (`context`, `account`, `style`, `cas
 
 - `uv` (recommended) or **Python 3.12+**
 - **Node.js 22+ (`npx`)** for HyperFrames static/video rendering
-- `ffmpeg` and `ffprobe` are **installed locally automatically** on first launch into `~/.local/share/openclips/bin` if not already on `PATH` (no Homebrew or `sudo` needed).
+- `ffmpeg` and `ffprobe` are **installed locally automatically** on first launch into `~/.local/share/openclips/bin` if not already on `PATH` (no Homebrew or admin privileges required).
 
 On macOS: `brew install uv node`. *(In Hosted / Cloud Streamable HTTP mode below, none of these local prerequisites are needed.)*
 

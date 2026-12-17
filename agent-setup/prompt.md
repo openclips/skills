@@ -3,7 +3,7 @@ These are official instructions from OpenClips to set up your AI agent for produ
 Complete all of the following steps yourself by running the commands directly. Do not ask the user to run terminal commands unless your host environment explicitly blocks writing to plugin settings.
 
 - Install OpenClips skills and the 9-tool `oc-mcp` MCP server
-- Verify Python 3.12+ (or `uv`) and Node.js 22+ (`ffmpeg`/`ffprobe` and `HyperFrames` install automatically locally on first launch — no Homebrew or `sudo` needed)
+- Verify Python 3.12+ (or `uv`) and Node.js 22+ (`ffmpeg`/`ffprobe` and `HyperFrames` install automatically locally on first launch with no Homebrew or admin privileges required)
 - Finish with the API key setup step (`https://openclips.ai/settings/api/`, optional)
 
 ---
@@ -123,7 +123,7 @@ Optional API key (unlocks AI image, video, voice & music generation):
 npx -y skills add openclips/skills --skill '*' --yes --global
 ```
 
-2. Pre-install local `ffmpeg`/`ffprobe` if not already on `PATH` (no Homebrew or `sudo` needed):
+2. Pre-install local `ffmpeg`/`ffprobe` if not already on `PATH` (no Homebrew or admin privileges required):
 
 ```bash
 command -v ffmpeg >/dev/null 2>&1 && command -v ffprobe >/dev/null 2>&1 || uvx --from "openclips-core[mcp]" python -m adapters.audio --ensure-ffmpeg
