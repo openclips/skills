@@ -1,0 +1,23 @@
+join: aperture
+title: Aperture
+what: The picture closes to one point of the old shot, the frame is a single Board colour for an instant, and the next shot opens from a point of its own.
+when: The film goes into a detail and comes out somewhere else, such as from a screen to the place it shows. Close on what the viewer already looks at, and open from what they should see next.
+sound: zoom-in-1
+duration_s: 0.9
+color: ink
+evidence: Drawn for OpenClips on 2026-12-22 and checked frame by frame at 30 fps on 9:16 and 16:9, over drawn scenes and over footage.
+vars:
+  from:
+    type: array
+    default: [50, 50]
+    minItems: 2
+    maxItems: 2
+    items: {type: number}
+    description: "The point of the old shot that it closes on, as [across, down] in percent of the frame."
+  to:
+    type: array
+    default: [50, 50]
+    minItems: 2
+    maxItems: 2
+    items: {type: number}
+    description: "The point of the new shot that it opens from, as [across, down] in percent of the frame."

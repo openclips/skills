@@ -1,0 +1,39 @@
+version: 1
+production_grammar: code_animation
+split_y: 0.5
+pacing:
+  cuts_per_minute: 20.54
+  shot_seconds_min: 1.93
+  shot_seconds_max: 7.8
+  pause_max_s: 0.2
+captions:
+  enabled: false
+  words_per_block: 3
+  style: bare
+  position: upper-safe
+transitions:
+  default: hard-cut
+  cover_rush_s: 0
+  cover_settle_s: 0
+sound:
+  music_energy: high
+  duck_db: -14
+  master_lufs: -14
+  sfx_policy: kit_allowed
+  native_audio: mute
+hooks:
+  max_words: 7
+  preferred_kinds: [proof-in-frame, instant-transformation]
+script:
+  hook_mechanism: transformation
+  beats:
+    - {role: hook, end: 1.9333}
+    - {role: item, end: 3.9}
+    - {role: item, end: 5.8333}
+    - {role: item, end: 7.7667}
+    - {role: item, end: 9.7333}
+    - {role: item, end: 11.6667}
+    - {role: item, end: 13.6333}
+    - {role: item, end: 15.5667}
+    - {role: payoff, end: 19.4667}
+    - {role: payoff_cta, end: 23.3667}

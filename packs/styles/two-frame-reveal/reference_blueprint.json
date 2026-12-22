@@ -1,0 +1,237 @@
+{
+  "version": 2,
+  "slug": "two-frame-reveal",
+  "source": "catalog_recipe",
+  "accepted_count": 0,
+  "evidence": {
+    "measured": "One local Reference study on 2026-12-20. Visual, framing, motion and Audio DNA observations describe the Reference. Mixed audio gives no stem levels.",
+    "authored": "The Board palette, script rate, beat map and replacement slots describe the original edit. A panel change can occur within a shot.",
+    "duration_s": 22.55,
+    "fps_rational": "60/1",
+    "frame_count": 1352,
+    "automatic_cuts": {
+      "cut_count": 4,
+      "cuts_per_min": 10.6,
+      "cut_times_s": [
+        1.117,
+        1.783,
+        1.867,
+        4.483
+      ],
+      "median_shot_s": 1.12,
+      "avg_cut_interval_s": 4.51
+    }
+  },
+  "duration_s": 22.533,
+  "clone_mode": "talking_head_edit_clone",
+  "framing_mode": "split_to_full_brief_then_freeze_9x16",
+  "target_wpm": 162.4,
+  "avg_cut_interval_s": 4.51,
+  "hook_window_s": 2.72,
+  "hook_style": "Show the action before its cause, then expose the two frames that constrain it.",
+  "visual_look": {
+    "frames": 24,
+    "luma": 52.3,
+    "contrast": 52.6,
+    "saturation": 0.311,
+    "bw_share": 0.0,
+    "warmth": 6.1,
+    "surface_polarity": "dark",
+    "dominant_hexes": [
+      "#080808",
+      "#282828",
+      "#F8F8E8",
+      "#182858"
+    ]
+  },
+  "framing": {
+    "samples": 24,
+    "face_samples": 18,
+    "median_eye_y_pct": 68.4,
+    "mode": "split",
+    "split_y": 0.5012,
+    "face_side": "below",
+    "split_samples": 15
+  },
+  "caption_band": {
+    "detected": false
+  },
+  "motion_energy": {
+    "frames": 24,
+    "mean_energy": 19.51,
+    "p90_energy": 35.42,
+    "still_share": 0.0
+  },
+  "camera_motion": {
+    "sampled_pairs": 42,
+    "sample_interval_s": 0.5,
+    "sample_width_px": 240,
+    "mean_flow_px": 3.29,
+    "p90_flow_px": 6.53,
+    "jitter_index": 0.26,
+    "static_frame_pct": 7.1,
+    "whip_spikes": [
+      {
+        "t_s": 10.0,
+        "flow_px": 11.92
+      },
+      {
+        "t_s": 18.5,
+        "flow_px": 13.47
+      },
+      {
+        "t_s": 20.0,
+        "flow_px": 9.26
+      }
+    ],
+    "camera_style": "cinematic_controlled_motion"
+  },
+  "audio_dna": {
+    "has_audio": true,
+    "integrated_lufs": -14.1,
+    "lra": 1.3,
+    "relative_levels_db": [
+      0.2,
+      1.4,
+      0.7,
+      0.3,
+      -0.3,
+      0.1,
+      -0.1,
+      -4.0
+    ],
+    "bpm": 103.9,
+    "tempo_source": "spectral_estimate",
+    "archetype": "Voice over a steady instrumental pulse with a short tail after the last phrase."
+  },
+  "blueprint": {
+    "clone_mode": "talking_head_edit_clone",
+    "framing_mode": "split_to_full_brief_then_freeze_9x16",
+    "duration_s": 22.533,
+    "hook_mechanism": "curiosity_gap",
+    "hook_window_s": 2.72,
+    "hook_mechanic": "Show the action before its cause, then expose the two frames that constrain it.",
+    "beat_map": [
+      {
+        "t0_s": 0,
+        "t1_s": 2.72,
+        "role": "hook",
+        "visual": "Open on the result in motion. Keep its cause just outside the excerpt."
+      },
+      {
+        "t0_s": 2.72,
+        "t1_s": 4.48,
+        "role": "setup",
+        "visual": "Name the technique and show where it acts."
+      },
+      {
+        "t0_s": 4.48,
+        "t1_s": 6.1,
+        "role": "step",
+        "visual": "Isolate the decisive gesture in a close view."
+      },
+      {
+        "t0_s": 6.1,
+        "t1_s": 9.5,
+        "role": "stakes",
+        "visual": "Point out the detail that could slip, break or drift."
+      },
+      {
+        "t0_s": 9.5,
+        "t1_s": 13.15,
+        "role": "mechanism",
+        "visual": "Go full frame. Place the actual first and last inputs in order."
+      },
+      {
+        "t0_s": 13.15,
+        "t1_s": 14.9,
+        "role": "step",
+        "visual": "Show one verb connecting the frames, then begin playback."
+      },
+      {
+        "t0_s": 14.9,
+        "t1_s": 17.55,
+        "role": "proof",
+        "visual": "Restore the split and follow one detail through the result."
+      },
+      {
+        "t0_s": 17.55,
+        "t1_s": 18.3,
+        "role": "payoff",
+        "visual": "Pause on the evidence frame for 0.75 s."
+      },
+      {
+        "t0_s": 18.3,
+        "t1_s": 22.533,
+        "role": "cta",
+        "visual": "Let the action finish. Keep the proof visible while giving one step to try."
+      }
+    ]
+  },
+  "swappable_slots": [
+    {
+      "slot_id": "slot_excerpt",
+      "t_start": 0,
+      "t_end": 2.72,
+      "label": "Excerpt of the finished motion",
+      "kind": "widget_or_broll",
+      "default_mode": "mine"
+    },
+    {
+      "slot_id": "slot_speaker",
+      "t_start": 0,
+      "t_end": 18.3,
+      "label": "Presenter or hands demonstrating the move during split sections",
+      "kind": "presenter",
+      "default_mode": "mine"
+    },
+    {
+      "slot_id": "slot_method",
+      "t_start": 2.72,
+      "t_end": 9.5,
+      "label": "Close view of the technique and the detail at risk",
+      "kind": "widget_or_broll",
+      "default_mode": "mine"
+    },
+    {
+      "slot_id": "slot_ends",
+      "t_start": 9.5,
+      "t_end": 13.15,
+      "label": "Cleared start and end frames",
+      "kind": "picture",
+      "default_mode": "mine"
+    },
+    {
+      "slot_id": "slot_action",
+      "t_start": 13.15,
+      "t_end": 14.9,
+      "label": "One directed transformation",
+      "kind": "hook_copy",
+      "default_mode": "ai_writes"
+    },
+    {
+      "slot_id": "slot_proof",
+      "t_start": 14.9,
+      "t_end": 18.3,
+      "label": "Actual clip and its proof frame",
+      "kind": "widget_or_broll",
+      "default_mode": "mine"
+    },
+    {
+      "slot_id": "slot_close",
+      "t_start": 18.3,
+      "t_end": 22.533,
+      "label": "One practical next step over the final result",
+      "kind": "cta",
+      "default_mode": "mine"
+    }
+  ],
+  "stays_behind": [
+    "Reference footage, images, music and sound recordings",
+    "Identities, voices, marks and original wording",
+    "Claims, prices, promises and private data from the example"
+  ],
+  "steal_for_brand": {
+    "reusable_skeleton": "Tease the motion, show the technique and point out the detail at risk. Compare both endpoints, replay the move and pause where viewers can check the result."
+  }
+}

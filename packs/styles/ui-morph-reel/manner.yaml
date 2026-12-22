@@ -1,0 +1,29 @@
+version: 1
+production_grammar: code_animation
+pacing:
+  cuts_per_minute: 24
+  shot_seconds_min: 1.0
+  shot_seconds_max: 3.2
+  pause_max_s: 0.2
+captions:
+  enabled: false
+  words_per_block: 3
+  style: minimal-accent
+  position: upper-safe
+transitions:
+  default: shape-morph-bridge
+  cover_rush_s: 0.0
+  cover_settle_s: 1.2
+sound:
+  music_energy: medium
+  duck_db: -12
+  master_lufs: -14
+  sfx_policy: kit_allowed
+  native_audio: mute
+hooks:
+  max_words: 6
+  preferred_kinds:
+    - instant-transformation
+    - one-click-proof
+    - speed-demo
+    - visual-wow

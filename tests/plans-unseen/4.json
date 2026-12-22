@@ -1,0 +1,44 @@
+{
+ "version": 1,
+ "kind": "static",
+ "format": "social-post",
+ "board": "<board>",
+ "sizes": [
+  "instagram/reel",
+  "youtube/thumbnail",
+  "instagram/reel"
+ ],
+ "items": [
+  {
+   "id": "cup-tall",
+   "job": "image",
+   "shape": "9:16",
+   "seen": "A cup of coffee on a wooden table by a harbour window, morning light."
+  },
+  {
+   "id": "cup-wide",
+   "job": "image",
+   "shape": "16:9",
+   "seen": "A cup of coffee on a wooden table by a harbour window, morning light."
+  },
+  {
+   "id": "post",
+   "job": "panel",
+   "layout": "over-picture",
+   "refs": [
+    "cup-tall",
+    "cup-wide"
+   ],
+   "words": [
+    {
+     "as": "headline",
+     "text": "Coffee by the *sea*"
+    },
+    {
+     "as": "ask",
+     "text": "Visit us"
+    }
+   ]
+  }
+ ]
+}

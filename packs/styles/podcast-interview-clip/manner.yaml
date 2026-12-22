@@ -1,0 +1,29 @@
+version: 1
+production_grammar: talking_clip
+pacing:
+  cuts_per_minute: 5
+  shot_seconds_min: 2.3
+  shot_seconds_max: 13.8
+  pause_max_s: 0.30
+captions:
+  enabled: true
+  words_per_block: 2
+  style: outline-accent
+  position: seam-or-chin-safe
+transitions:
+  default: hard-cut
+  cover_rush_s: 0.4
+  cover_settle_s: 1.2
+sound:
+  music_energy: low
+  duck_db: -20
+  master_lufs: -14
+  sfx_policy: none
+  native_audio: preserve
+hooks:
+  max_words: 8
+  preferred_kinds:
+    - soundbite-cold-open
+    - host-question
+    - claim-title
+    - guest-credential

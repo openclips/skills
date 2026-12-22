@@ -1,0 +1,40 @@
+{
+  "pack": "prompts-kit",
+  "plan": {
+    "version": 1,
+    "kind": "video",
+    "format": "short-edit",
+    "sizes": ["instagram/reel"],
+    "items": [],
+    "edit": {
+      "fps": 30,
+      "auto_hook": false,
+      "captions_enabled": false,
+      "end_card": {"enabled": false},
+      "beats": [
+        {
+          "widget": "kinetic-type-swap", "start": 0, "end": 2.4,
+          "widget_vars": {
+            "mode": "spotlight", "kicker": "Rewrite a video hook",
+            "words": [{"text": "My portrait lighting tips.", "at": 0}, {"text": "What will I learn?", "at": 1.1, "highlight": true}]
+          }
+        },
+        {
+          "widget": "split-before-after", "start": 2.4, "end": 6.5,
+          "widget_vars": {
+            "before_label": "Just the topic", "before_value": "My portrait lighting tips.",
+            "after_label": "Lead with the result",
+            "after_value": "Soften shadows\nwith a white card."
+          }
+        },
+        {
+          "widget": "glass-title", "start": 6.5, "end": 9,
+          "widget_vars": {
+            "kicker": "OpenClips Skills", "headline": "Rewrite your\nopening hook",
+            "subline": "github.com/openclips/skills"
+          }
+        }
+      ]
+    }
+  }
+}

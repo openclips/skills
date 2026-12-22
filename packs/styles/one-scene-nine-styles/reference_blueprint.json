@@ -1,0 +1,168 @@
+{
+  "version": 2,
+  "slug": "one-scene-nine-styles",
+  "source": "catalog_recipe",
+  "accepted_count": 0,
+  "evidence": {
+    "measured": "The visual cue line changed nine times across 701 frames of a local 30 fps study. The last change updated the question.",
+    "authored": "Nine new executions share an action and a clock. The numbered comparison and the continued ninth shot are editorial choices for this Pack."
+  },
+  "duration_s": 23.3667,
+  "fps_rational": "30/1",
+  "clone_mode": "motion_graphics_clone",
+  "framing_mode": "portrait",
+  "treatment_starts": [
+    0,
+    58,
+    117,
+    175,
+    233,
+    292,
+    350,
+    409,
+    467
+  ],
+  "question_frame": 584,
+  "comparison": {
+    "rows": 3,
+    "columns": 3,
+    "entry": "question_frame",
+    "continue_treatment": "type",
+    "replay_previous": 8,
+    "settle_previous_s": 0.5,
+    "tile_audio": "mute",
+    "destination": "own_line"
+  },
+  "swappable_slots": [
+    {
+      "slot_id": "slot_action", "t_start": 0, "t_end": 23.3667,
+      "label": "A clear action, near miss and final reaction in nine original treatments",
+      "kind": "widget_or_broll", "default_mode": "mine"
+    },
+    {
+      "slot_id": "slot_directions", "t_start": 0, "t_end": 19.4667,
+      "label": "One short direction and material name per treatment",
+      "kind": "html_ui_scene", "default_mode": "ai_writes"
+    },
+    {
+      "slot_id": "slot_question", "t_start": 19.4667, "t_end": 23.3667,
+      "label": "Carry the ninth shot into a numbered 3 × 3 comparison with eight moving replays. Keep the destination on its own line.",
+      "kind": "html_ui_scene", "default_mode": "ai_writes"
+    }
+  ],
+  "stays_behind": [
+    "The original creator, subject, precise copy and brand marks",
+    "Source clips, illustration files, characters, voices and music"
+  ],
+  "directions": [
+    {
+      "id": "paper",
+      "title": "Cut paper",
+      "label": "Layer card. Offset every shadow.",
+      "prompt": "Make the subject from layered fibre paper. Hinge the moving parts at real folds. Let each raised edge change the gap and shadow beneath it. Animate in held poses."
+    },
+    {
+      "id": "chalk",
+      "title": "Chalk",
+      "label": "Draw the trail. Smudge it away.",
+      "prompt": "Draw the action on a worn slate with broken chalk lines. Erase the trail one pose late and leave dust at the point of contact."
+    },
+    {
+      "id": "clay",
+      "title": "Clay",
+      "label": "Leave thumbprints. Hold each pose.",
+      "prompt": "Build a tabletop stop-motion set. Leave thumbprints on soft clay. Compress the moving part before release, hold the reach for three source frames, then let the weight settle."
+    },
+    {
+      "id": "isometric",
+      "title": "Isometric",
+      "label": "Open the wall. Fix the camera.",
+      "prompt": "Open two sides of a miniature set. Lock a high orthographic camera. Keep the trigger and landing visible at opposite ends of the action."
+    },
+    {
+      "id": "collage",
+      "title": "Collage",
+      "label": "Tear the edges. Pin the joints.",
+      "prompt": "Cut halftone prints with rough white borders. Pivot the main joint around a brass pin. Let the heavier layer swing past it in uneven short steps."
+    },
+    {
+      "id": "lowpoly",
+      "title": "Low poly",
+      "label": "Turn one facet into the light.",
+      "prompt": "Build angular faces with flat normals. Turn the object so the key light catches one facet on impact. Keep the silhouette legible."
+    },
+    {
+      "id": "cel",
+      "title": "Cel animation",
+      "label": "Hold the pose. Streak the launch.",
+      "prompt": "Ink the silhouettes by hand. Use one hard shadow tone, a rim light and a held anticipation pose. Use a single smear at peak speed before a sharp reaction."
+    },
+    {
+      "id": "flat",
+      "title": "Flat motion",
+      "label": "Overshoot, then spring back.",
+      "prompt": "Build solid rounded shapes without outlines. Let the main shape land first and its smaller attachments settle late. Use one shorter rebound."
+    },
+    {
+      "id": "type",
+      "title": "Kinetic type",
+      "label": "Hit the verb on the downbeat.",
+      "prompt": "Choose a short verb from the new action. Trigger it on contact. Let the subject interrupt the word. Make the final letter move the object that started the action."
+    }
+  ],
+  "blueprint": {
+    "hook_window_s": 1.9333,
+    "beat_map": [
+      {
+        "role": "hook",
+        "t0_s": 0,
+        "t1_s": 1.9333
+      },
+      {
+        "role": "item",
+        "t0_s": 1.9333,
+        "t1_s": 3.9
+      },
+      {
+        "role": "item",
+        "t0_s": 3.9,
+        "t1_s": 5.8333
+      },
+      {
+        "role": "item",
+        "t0_s": 5.8333,
+        "t1_s": 7.7667
+      },
+      {
+        "role": "item",
+        "t0_s": 7.7667,
+        "t1_s": 9.7333
+      },
+      {
+        "role": "item",
+        "t0_s": 9.7333,
+        "t1_s": 11.6667
+      },
+      {
+        "role": "item",
+        "t0_s": 11.6667,
+        "t1_s": 13.6333
+      },
+      {
+        "role": "item",
+        "t0_s": 13.6333,
+        "t1_s": 15.5667
+      },
+      {
+        "role": "payoff",
+        "t0_s": 15.5667,
+        "t1_s": 19.4667
+      },
+      {
+        "role": "payoff_cta",
+        "t0_s": 19.4667,
+        "t1_s": 23.3667
+      }
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+version: 1
+production_grammar: explainer_ui
+split_y: 0.5
+script:
+  target_wpm: 162.4
+  hook_mechanism: curiosity_gap
+  beats:
+  - role: hook
+    end: 2.72
+  - role: setup
+    end: 4.48
+  - role: step
+    end: 6.1
+  - role: stakes
+    end: 9.5
+  - role: mechanism
+    end: 13.15
+  - role: step
+    end: 14.9
+  - role: proof
+    end: 17.55
+  - role: payoff
+    end: 18.3
+  - role: cta
+    end: 22.533
+pacing:
+  cuts_per_minute: 21.3
+  shot_seconds_min: 0.75
+  shot_seconds_max: 4.233
+  pause_max_s: 0.2
+captions:
+  enabled: true
+  words_per_block: 4
+  style: outline-accent
+  position: seam-or-chin-safe
+  center_y: 0.4458
+transitions:
+  default: hard-cut
+  cover_rush_s: 0.0
+  cover_settle_s: 0.0
+sound:
+  music_energy: medium
+  duck_db: -17
+  master_lufs: -14
+  sfx_policy: minimal
+  native_audio: preserve
+hooks:
+  max_words: 6
+  preferred_kinds:
+  - cold-open
+  - hidden-mechanism

@@ -1,0 +1,22 @@
+widget: glass-title
+title: Glass Title
+what: A full-frame portrait editorial title when shown alone, or a restrained title slate over footage.
+when: Use alone for a clean vertical opener/closing slate or grounded chapter title. Never use as floating glassmorphism buzzword pills, fake progress checkmarks, or synthetic SaaS badges over footage.
+evidence: Viral Clone P2 — brand-neutral offline video widget catalog using Board CSS tokens and Semantic Anchors.
+vars:
+  kicker:
+    type: string
+    required: false
+    description: Optional compact eyebrow label above the headline.
+  headline:
+    type: string
+    required: true
+    description: Two to six words. In a standalone portrait, use a newline to set the headline break.
+  subline:
+    type: string
+    required: false
+    description: Optional short supporting line or exact URL. Preserve capitalization.
+  badge:
+    type: string
+    required: false
+    description: Optional corner pill tag (e.g. Step 01).

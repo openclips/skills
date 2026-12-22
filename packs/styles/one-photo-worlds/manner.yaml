@@ -1,0 +1,65 @@
+version: 1
+production_grammar: explainer_ui
+split_y: 0.6875
+script:
+  target_wpm: 178.2
+  hook_mechanism: in_media_res
+  beats:
+  - role: hook
+    end: 5.15
+  - role: escalation
+    end: 10.3
+  - role: proof
+    end: 15.55
+  - role: mechanism
+    end: 18.7
+  - role: setup
+    end: 21.65
+  - role: step
+    end: 24.5
+  - role: stakes
+    end: 26.1
+  - role: step
+    end: 32.2
+  - role: step
+    end: 35.85
+  - role: proof
+    end: 39.03
+  - role: mechanism
+    end: 44.9
+  - role: reveal
+    end: 49.15
+  - role: step
+    end: 55
+  - role: payoff
+    end: 58.8
+  - role: mechanism
+    end: 62.13
+  - role: cta
+    end: 64.967
+pacing:
+  cuts_per_minute: 15.7
+  shot_seconds_min: 1.6
+  shot_seconds_max: 6.1
+  pause_max_s: 0.2
+captions:
+  enabled: true
+  words_per_block: 3
+  style: boxed-chip
+  position: seam-or-chin-safe
+  center_y: 0.6432
+transitions:
+  default: hard-cut
+  cover_rush_s: 0.0
+  cover_settle_s: 0.0
+sound:
+  music_energy: medium
+  duck_db: -17
+  master_lufs: -14
+  sfx_policy: kit_allowed
+  native_audio: preserve
+hooks:
+  max_words: 6
+  preferred_kinds:
+  - proof-in-frame
+  - instant-transformation

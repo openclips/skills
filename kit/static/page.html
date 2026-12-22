@@ -1,0 +1,199 @@
+<!doctype html>
+<!--page
+{"page": "static",
+ "what": "One still frame: one panel of a static output at one size, with one layout of `kit/static/layouts/` on it.",
+ "look": {"accent": "#2f62f5", "ink": "#10141c", "paper": "#fbfaf7"},
+ "type": {"display": "inter-variable", "carry": "baskervville-italic"},
+ "scripts": {"carry": {"latin": "baskervville-italic", "cyrillic": "cormorant-garamond-italic"}},
+ "bare": {"margin": 0.05, "min_cap": 0.0204},
+ "evidence": "The three colours are the kit's default dark studio palette when a board has no look colours on record. The two faces are the kit's standard pair: one display face for every word that is read large and a script-aware italic serif for the words that carry a line, paired across Latin and Cyrillic shelf records. A size given in bare pixels gets a plain margin of a twentieth of its short side, and capitals no lower than 0.0204 of it: 22 px at 1080, the kit's rule of 30 px type for a phone."}
+-->
+<!-- The kit's page for a static output. The platform core fills the double-percent slots (`core/frames.py`): the size,
+     the font faces of the kit's shelf, the board's three colours, one layout, and the words and files of one panel.
+     HyperFrames takes one still of it, and a second one in which every word is a flat bar from the foot to the top of
+     its capitals, in the colour of its slot, and the logo is a flat box: `verify` measures that second still. The third
+     still is the page's font report: one band for each face that it names, in the colour of what the browser says of
+     that face, so that `edit build` can refuse a frame whose words a font of the machine set.
+     The page holds no font of the machine: every face is a file of `fonts/`, loaded with the page, and the families
+     have no fallback. It holds no colour of its own either, but the flat ones of the second still.
+     A layout is style and markup only. The page sets every text slot as large as its box allows, from the size's
+     smallest type up, and sets the words that carry a line (between two asterisks) in the serif, with its capitals as
+     high as the display face's. -->
+<html lang="%%LANG%%">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=%%W%%, height=%%H%%" />
+    <!-- The page loads only what lies beside it: nothing from another machine can be drawn into a frame. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:" />
+    <script src="vendor/timeline.js"></script>
+    <style>
+%%FACES%%
+      :root {
+%%TOKENS%%
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: %%W%%px; height: %%H%%px; overflow: hidden; background: var(--surface, var(--ink)); }
+      #root {
+        position: relative; width: %%W%%px; height: %%H%%px; overflow: hidden; background: var(--surface, var(--ink)); color: var(--on-surface, var(--paper));
+        font-family: var(--display); font-synthesis: none; font-optical-sizing: auto; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision;
+      }
+      /* The safe box of the size: every word and every logo of a layout stands inside it. */
+      #safe { position: absolute; left: var(--safe-l); top: var(--safe-t); width: var(--safe-w); height: var(--safe-h); }
+      [data-slot] em { font-family: var(--carry); font-style: italic; }
+      [data-slot][hidden] { display: none !important; }
+      /* The second still: flat bars where the capitals stand, and nothing else. The third: the font report's bands. */
+      .gauge { position: absolute; display: none; z-index: 1000; }
+      #root[data-mode] { background: #000; }
+      #root[data-mode] > *:not(.gauge) { visibility: hidden !important; }
+      #root[data-mode] .gauge { display: block; }
+%%STYLE%%
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="1" data-width="%%W%%" data-height="%%H%%" data-frame="%%FRAME%%">
+%%BODY%%
+    </div>
+    <script>
+      (function () {
+        const DATA = %%DATA%%;
+        const root = document.getElementById("root");
+        const pen = document.createElement("canvas").getContext("2d");
+
+        /* The height of a capital and of the ascent in the face that an element is set in, as shares of its size. */
+        function metrics(el) {
+          const cs = getComputedStyle(el);
+          pen.font = `${cs.fontStyle} ${cs.fontWeight} 100px ${cs.fontFamily}`;
+          const m = pen.measureText("H");
+          return { cap: m.actualBoundingBoxAscent / 100, ascent: m.fontBoundingBoxAscent / 100 };
+        }
+
+        /* A text slot's words as spans, one for each word. A word between two asterisks carries the line. */
+        function words(el, text) {
+          el.textContent = "";
+          text.split(/(\*[^*]+\*)/).filter(Boolean).forEach((part) => {
+            const carried = part.length > 2 && part[0] === "*" && part[part.length - 1] === "*";
+            const home = carried ? el.appendChild(document.createElement("em")) : el;
+            (carried ? part.slice(1, -1) : part).split(/(\s+)/).forEach((piece) => {
+              if (!piece) return;
+              if (/^\s+$/.test(piece)) { home.appendChild(document.createTextNode(" ")); return; }
+              const w = home.appendChild(document.createElement("span"));
+              w.className = "w";
+              w.textContent = piece;
+            });
+            if (carried) el.appendChild(document.createTextNode(""));
+          });
+        }
+
+        function rows(el) {
+          const tops = new Set();
+          el.querySelectorAll(".w").forEach((w) => tops.add(Math.round(w.getBoundingClientRect().top)));
+          return tops.size;
+        }
+
+        /* Set a text slot as large as its box allows: no more rows than the slot takes, no word wider than the box, and
+           the block no higher than the box. It never goes under the size's smallest type: a line that does not fit at
+           that size stays too large, and the measured still shows it. */
+        function fit(el, slot) {
+          const cs = getComputedStyle(el);
+          const unit = DATA.unit;
+          const own = metrics(el);
+          el.querySelectorAll("em").forEach((em) => { em.style.fontSize = (own.cap / metrics(em).cap) + "em"; });
+          const minCap = DATA.min_cap * (slot.min_cap_scale || 1);
+          const floor = Math.ceil((minCap + 1) / Math.min(own.cap, 1));
+          const most = Math.max(floor, parseFloat(cs.getPropertyValue("--most")) * unit || floor);
+          const box = el.parentElement.getBoundingClientRect();
+          const tall = parseFloat(cs.getPropertyValue("--tall")) * unit || box.height;
+          const fits = (size) => {
+            el.style.fontSize = size + "px";
+            const r = el.getBoundingClientRect();
+            return rows(el) <= slot.rows && el.scrollWidth <= Math.ceil(el.clientWidth) && r.height <= tall + 0.5 && r.right <= box.right + 0.5;
+          };
+          let low = floor, high = most;
+          if (fits(high)) return;
+          if (!fits(low)) { el.style.fontSize = low + "px"; return; }
+          while (high - low > 0.5) { const mid = (low + high) / 2; if (fits(mid)) low = mid; else high = mid; }
+          el.style.fontSize = Math.floor(low) + "px";
+        }
+
+        function gauge(rect, colour) {
+          const base = root.getBoundingClientRect();
+          const bar = root.appendChild(document.createElement("div"));
+          bar.className = "gauge";
+          bar.style.cssText += `left:${rect.left - base.left}px;top:${rect.top - base.top}px;width:${rect.width}px;height:${rect.height}px;background:${colour};`;
+        }
+
+        function fill() {
+          document.querySelectorAll("[data-slot]").forEach((el) => {
+            const slot = DATA.slots[el.getAttribute("data-slot")];
+            if (!slot || (slot.type === "text" ? !slot.text : !slot.file)) { el.hidden = true; return; }
+            if (slot.type === "text") words(el, slot.text);
+            else el.src = slot.file;
+          });
+        }
+
+        /* Fit every text slot and lay the flat bars of the second still: one over each word, from the foot to the top
+           of its capitals, and one box over the logo. It runs again at every moment the page is asked for, so it reads
+           the fonts and the files as they are loaded then. */
+        function measure() {
+          root.querySelectorAll(".gauge").forEach((bar) => bar.remove());
+          document.querySelectorAll("[data-slot]").forEach((el) => {
+            const slot = DATA.slots[el.getAttribute("data-slot")];
+            if (el.hidden || !slot || !slot.colour) return;
+            if (slot.type === "text") {
+              fit(el, slot);
+              el.querySelectorAll(".w").forEach((w) => {
+                const m = metrics(w), size = parseFloat(getComputedStyle(w).fontSize), r = w.getBoundingClientRect();
+                const foot = r.top + m.ascent * size;
+                gauge({ left: r.left, top: foot - m.cap * size, width: r.width, height: m.cap * size }, slot.colour);
+              });
+            } else if (slot.type === "logo") {
+              gauge(el.getBoundingClientRect(), slot.colour);
+            }
+          });
+        }
+
+        /* The font report: for each face that the page names, one band across the frame, in the order of DATA.faces. Its
+           colour is what the browser says of that face: loaded from its file, failed, or anything else. A face that is
+           not loaded is set in a font of the machine, and the core refuses the frame. */
+        function report() {
+          root.querySelectorAll(".gauge").forEach((bar) => bar.remove());
+          const plain = (name) => name.replace(/^["']+|["']+$/g, "");
+          const high = DATA.faces.length ? root.clientHeight / DATA.faces.length : 0;
+          DATA.faces.forEach((face, i) => {
+            let said = "other";
+            document.fonts.forEach((f) => {
+              if (plain(f.family) !== face.family || f.style !== face.style || said === "loaded") return;
+              said = f.status === "loaded" ? "loaded" : f.status === "error" ? "error" : said;
+            });
+            const bar = root.appendChild(document.createElement("div"));
+            bar.className = "gauge";
+            bar.style.cssText += `left:0;top:${i * high}px;width:100%;height:${high}px;background:${DATA.report[said]};`;
+          });
+        }
+
+        /* The page has three moments: before its middle the frame as it is, after it the measured still, and at its end
+           the font report. The moment is a value that the timeline writes, so every seek lays the page out again and shows
+           the right one. */
+        const moment = {
+          at: 0,
+          get t() { return this.at; },
+          set t(value) {
+            this.at = value;
+            root.removeAttribute("data-mode");
+            measure();
+            if (value >= 0.9) { report(); root.setAttribute("data-mode", "fonts"); }
+            else if (value >= 0.5) root.setAttribute("data-mode", "measure");
+          },
+        };
+        fill();
+        const tl = OpenClipsTimeline.timeline({ paused: true });
+        tl.to(moment, { t: 1, duration: 1, ease: "none" }, 0);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+        DATA.faces.forEach((face) => document.fonts.load(`${face.style} ${face.weight} 40px "${face.family}"`));
+        document.fonts.ready.then(measure);
+        document.querySelectorAll("img[data-slot]").forEach((img) => img.addEventListener("load", measure));
+      })();
+    </script>
+  </body>
+</html>

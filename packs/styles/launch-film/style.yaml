@@ -1,0 +1,28 @@
+version: "1.0.0"
+slug: launch-film
+title: Launch Film
+summary: A 12 to 45 second launch film drawn around one object that lives from the first frame to the last and changes for good at the turn. The hardest second is built first, the music is chosen before the edit, and joins hand the object from shot to shot.
+channels:
+  - long-horizontal
+  - short-vertical
+production_grammar: code_animation
+look:
+  accent: "#ff6a2b"
+  ink: "#16241d"
+  paper: "#f2ead9"
+  feel: bold flat shapes with weight and one hot accent
+  surface: light
+  end_frame: minimal_overlay
+  captions:
+    words: 4
+    ground: none
+    stress: accent
+    font: inter-variable
+    weight: 700
+  panel:
+    corner: 20
+defaults:
+  aspect: "16:9"
+  presenter_mode: footage_only
+  realism_tier: none
+  production_grammar: code_animation

@@ -1,0 +1,25 @@
+version: 1
+pacing:
+  cuts_per_minute: 12
+  shot_seconds_min: 3.0
+  shot_seconds_max: 7.0
+  pause_max_s: 0.35
+captions:
+  enabled: true
+  words_per_block: 4
+  style: boxed-chip
+  position: lower-safe
+transitions:
+  default: hard-cut
+  cover_rush_s: 0.8
+  cover_settle_s: 2.0
+sound:
+  music_energy: low
+  duck_db: -18
+  master_lufs: -14
+hooks:
+  max_words: 12
+  preferred_kinds:
+    - direct-observation
+    - plain-question
+    - real-moment
