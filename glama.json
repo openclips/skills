@@ -1,6 +1,8 @@
 {
   "$schema": "https://glama.ai/mcp/schemas/server.json",
   "maintainers": [
-    "danpetkovic"
+    "danpetkovic",
+    "jovan-kovacevic",
+    "nikola-coinis"
   ]
 }
