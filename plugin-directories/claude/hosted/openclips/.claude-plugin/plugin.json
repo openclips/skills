@@ -1,0 +1,25 @@
+{
+  "name": "openclips",
+  "version": "0.8.0",
+  "description": "Make ad creative from your product catalogue with OpenClips: image ads, marketing videos and creator clips, through the hosted OpenClips MCP server.",
+  "author": {
+    "name": "OpenClips",
+    "url": "https://openclips.ai"
+  },
+  "homepage": "https://openclips.ai",
+  "privacyPolicyUrl": "https://openclips.ai/legal/privacy",
+  "termsOfServiceUrl": "https://openclips.ai/legal/terms",
+  "repository": "https://github.com/openclips/skills",
+  "license": "MIT",
+  "keywords": [
+    "openclips",
+    "mcp",
+    "advertising",
+    "ad-creative",
+    "image-generation",
+    "video-generation",
+    "ugc",
+    "skills"
+  ],
+  "mcpServers": "./.mcp.json"
+}

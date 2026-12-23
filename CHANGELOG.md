@@ -4,6 +4,10 @@ All notable changes to **OpenClips** are documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- `plugin-directories/claude/hosted/openclips/` holds the small OpenClips plugin for the Claude plugin directory: eleven skills in Markdown and the hosted server at `https://mcp.openclips.ai/mcp`. It runs nothing on your computer. The full plugin in `plugins/openclips` is unchanged.
+
 ## [0.7.1] - 2026-12-22
 
 OpenClips asks for money once and keeps to it: your ceiling now covers your picks and your edits, a clip that is already paid is never offered for sale again, and the first price of a caption transcript holds. The numbers in brackets are issues on github.com/openclips/skills.
