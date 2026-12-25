@@ -1,0 +1,173 @@
+# Twelve pages as small shops write them. All shops are invented. `good` holds lines of the page of which at least one has to be offered,
+# and `never` holds lines that would be wrong. The pages were written before the reader was tuned, and nothing here is copied from a real page.
+candle:
+  lang: en
+  page: |
+    <title>Harbour Tar Candle – Net Loft</title><h1>Harbour Tar Candle</h1><span class="price">£24.00</span><button>Add to cart</button>
+    <div class="product-description"><p>There is a smell that every harbour has early in the morning, somewhere between rope, tar and cold salt water, and we spent two winters getting it into wax.</p>
+    <p>The candle weighs 220 g and burns for around 45 hours if you keep the wick short. The glass can be used again as a small vase when the wax is gone.</p>
+    <ul><li>Rapeseed and coconut wax</li><li>Cotton wick</li><li>220 g, about 45 hours</li></ul></div>
+    <div class="accordion"><h3>Shipping &amp; Returns</h3><p>We ship within 2 working days. Shipping calculated at checkout.</p></div>
+  good: ["220 g, about 45 hours.", "Rapeseed and coconut wax.", "Cotton wick."]
+  never: ["Burns for around 45 hours.", "We ship within 2 working days."]
+coffee:
+  lang: de
+  page: |
+    <title>Morgenrot Espresso 500 g kaufen | Rösterei Zweitakt</title><nav><a>Kaffee</a></nav><h1 class="product_title">Morgenrot Espresso</h1><p class="price">15,90 €</p><small>inkl. 7 % MwSt. zzgl. Versandkosten</small>
+    <button>In den Warenkorb</button><div class="woocommerce-product-details__short-description"><p>Kräftiger Espresso aus Uganda und Brasilien, langsam in der Trommel geröstet.</p></div>
+    <div id="tab-description"><h2>Beschreibung</h2><p>Unser Morgenrot wird 18 Minuten lang bei niedriger Temperatur in einem Trommelröster von 1962 geröstet und ruht danach drei Tage. Er schmeckt nach dunkler Schokolade und Haselnuss, bleibt mild und hat kaum Säure.</p>
+    <p>Eine Packung enthält 500 g. Sie reicht für etwa 60 Tassen.</p></div>
+    <table class="woocommerce-product-attributes"><tr><th>Gewicht</th><td><p>0,5 kg</p></td></tr><tr><th>Entkoffeiniert</th><td><p>Nein</p></td></tr><tr><th>Mahlgrad</th><td><p>Ganze Bohne</p></td></tr></table>
+  good: ["Eine Packung enthält 500 g.", "Sie reicht für etwa 60 Tassen."]
+  never: ["Entkoffeiniert.", "Sie reicht für 60 Tassen.", "Inkl. 7 % MwSt. zzgl. Versandkosten."]
+oil:
+  lang: de
+  page: |
+    <title>Olivenöl Hang Nord</title><h1>Olivenöl Hang Nord, 500 ml</h1><div>19,50 €</div><button>In den Warenkorb</button>
+    <div class="desc"><p>Koroneiki-Oliven aus einem einzigen Hang bei Kritsa, von Hand geerntet und am selben Tag gepresst.<br>Inhalt 500 ml.<br>Ernte Oktober 2026.<br>Kalt gepresst bei 24 Grad.<br>In dunkler Glasflasche, damit das Licht draußen bleibt.</p>
+    <p>Kühl und dunkel lagern. Nach dem Öffnen innerhalb von 3 Monaten verbrauchen.</p></div>
+  good: ["Kalt gepresst bei 24 Grad.", "In dunkler Glasflasche, damit das Licht draußen bleibt.", "Inhalt 500 ml."]
+  never: ["Gepresst bei 24 Grad."]
+honey:
+  lang: sr
+  page: |
+    <title>Livadski med 900 g</title><h1>Livadski med</h1><p>1.200 RSD</p><button>Dodaj u korpu</button>
+    <p>Moje košnice stoje na livadi iznad Zlatara, daleko od puta i njiva, i med vadim samo jednom godišnje, krajem jula. Tegla ima 900 g. Med je kristalisao, i to je znak da nije grejan. Kašika ga vadi gust i spor.</p>
+    <h3>Utisci kupaca</h3><p>Najbolji med koji sam probala, potrošili smo 3 tegle za mesec dana!</p>
+  good: ["Tegla ima 900 g.", "Kašika ga vadi gust i spor."]
+  never: ["Najbolji med koji sam probala, potrošili smo 3 tegle za mesec dana!"]
+soap:
+  lang: es
+  page: |
+    <title>Jabón de avena y miel - Taller Lumbre</title><h1>Jabón de avena y miel</h1><p>6,50 € <span>Impuestos incluidos.</span></p><button>Añadir al carrito</button>
+    <p>Lo hacemos en tandas pequeñas y lo dejamos curar seis semanas en baldas de madera, sin prisa. Cada pastilla pesa 110 gramos. Hace una espuma densa incluso con agua fría.</p>
+    <p>Tiempo de carga: 0.512 segundos</p><h2>Testimonios</h2><p>Me duró 3 meses.</p>
+  good: ["Cada pastilla pesa 110 gramos.", "Hace una espuma densa incluso con agua fría."]
+  never: ["Me duró 3 meses.", "Impuestos incluidos.", "Tiempo de carga: 0.512 segundos."]
+mug:
+  lang: en
+  page: |
+    <title>Speckled stoneware coffee mug</title><h1>Speckled stoneware coffee mug</h1><p>€32</p><button>Add to basket</button>
+    <p>I throw every mug on a wheel in my workshop in Split. It holds 300 ml and is fired twice, so I would not worry about the dishwasher. Because each one is made by hand, yours will differ a little from the picture.</p>
+    <h2>Reviews</h2><p>I ordered two and love them.</p>
+  good: ["I throw every mug on a wheel in my workshop in Split.", "It holds 300 ml and is fired twice, so I would not worry about the dishwasher."]
+  never: ["I ordered two and love them.", "It holds 300 ml."]
+shirt:
+  lang: fr
+  page: |
+    <title>Chemise en lin Port-Blanc | Atelier Drisse</title><h1>Chemise en lin Port-Blanc</h1><p>98,00 €</p><button>Ajouter au panier</button>
+    <div><p>Une chemise ample, coupée pour l'été, que l'on porte ouverte sur un maillot ou fermée jusqu'au dernier bouton le soir venu.</p><p>100 % lin français, 160 g/m². Boutons en nacre. Elle est cousue dans notre atelier de Douarnenez.</p>
+    <h3>Entretien</h3><p>Lavage à 30 degrés. Séchage à l'air libre.</p></div>
+  good: ["100 % lin français, 160 g/m².", "Boutons en nacre.", "Cousue dans notre atelier de Douarnenez.", "Lavage à 30 degrés."]
+  never: ["Lin français."]
+knife:
+  lang: it
+  page: |
+    <title>Coltello da cucina Grondaia</title><h1>Coltello da cucina Grondaia</h1><p>74,00 €</p><button>Aggiungi al carrello</button>
+    <table><tr><td>Lama</td><td><span>Acciaio inox, 18 cm</span></td></tr><tr><td>Manico</td><td><span>Legno di ulivo</span></td></tr><tr><td>Lavastoviglie</td><td><span>No</span></td></tr></table>
+    <p>Forgiato a mano da un solo artigiano, che firma ogni pezzo sul dorso della lama prima di affilarlo un'ultima volta.</p>
+  good: ["Lama: Acciaio inox, 18 cm.", "Manico: Legno di ulivo."]
+  never: ["Lavastoviglie.", "Acciaio inox, 18 cm."]
+bag:
+  lang: en
+  page: |
+    <title>The Weekender | Holt &amp; Tide</title><meta property="og:description" content="A canvas bag for two nights away."><h1>The Weekender</h1><p><s>£180</s> £145</p><button>Add to cart</button>
+    <h2>Two nights, one bag</h2><p>We cut the body from 18 oz waxed canvas and double the base, so that it stands up on a wet platform and keeps its shape when it is half empty.</p>
+    <h2>38 litres, and it still fits under the seat</h2><p>The straps are bridle leather. They get darker with use.</p><h2>You'll also love</h2><p>The Washbag holds 4 litres.</p>
+  good: ["38 litres, and it still fits under the seat.", "The straps are bridle leather.", "They get darker with use."]
+  never: ["The Washbag holds 4 litres."]
+candlehr:
+  lang: hr
+  page: |
+    <title>Svijeća Bura</title><h1>Svijeća Bura</h1><p>22 €</p><button>Dodaj u košaricu</button><h3>50 sati svjetla</h3><p>Vosak točimo ručno u staklo koje puše susjed iz iste ulice, pa nijedna čaša nije ista kao druga.</p>
+    <p>Fitilj je od pamuka. Obične svijeće gore 20 sati.</p><h3>Obične svijeće</h3><p>Gore 20 sati.</p><h3>Kako se koristi</h3><p>Prvi put neka gori dok se cijela površina ne otopi.</p>
+  good: ["50 sati svjetla.", "Fitilj je od pamuka."]
+  never: ["Gore 20 sati."]
+chair:
+  lang: de
+  page: |
+    <title>Stuhl Föhr – Werkraum Nord</title><h1>Stuhl Föhr</h1><p>ab 390 €</p><button>In den Warenkorb</button>
+    <p>Ich baue jeden Stuhl in meiner Werkstatt in Husum allein, vom Brett bis zum letzten Ölgang. Gestell und Sitz sind aus massiver Eiche. Belastbar bis 140 kg. Lieferzeit 6 bis 8 Wochen.</p>
+    <dl><dt>Höhe</dt><dd>81 cm</dd><dt>Sitzhöhe</dt><dd>46 cm</dd></dl><p>¹ Bei gerader Belastung.</p>
+  good: ["Gestell und Sitz sind aus massiver Eiche.", "Belastbar bis 140 kg.", "Sitzhöhe: 46 cm."]
+  never: ["Lieferzeit 6 bis 8 Wochen.", "Belastbar 140 kg."]
+part:
+  lang: en
+  page: |
+    <title>Gasket ring 58 mm, for moka pots</title><h1>Gasket ring 58 mm, for moka pots</h1><p>$4.90</p><button>Add to cart</button><p>SKU: GR-58-S</p><p>In stock: 143 items</p>
+    <ul><li>Food-grade silicone</li><li>Outer diameter 58 mm, inner diameter 49 mm</li><li>2.5 mm thick</li><li>Fits most 3-cup pots</li></ul><p>Please measure your old ring before you order.</p>
+  good: ["2.5 mm thick.", "Outer diameter 58 mm, inner diameter 49 mm.", "Fits most 3-cup pots."]
+  never: ["Fits 3-cup pots.", "In stock: 143 items.", "SKU: GR-58-S."]
+# Twelve more, written after the reader was done, to see whether it had only learned the first ones. All twelve gave a line at the first reading.
+notebook:
+  lang: en
+  page: |
+    <title>Dot grid notebook A5 | Fold &amp; Thread</title><h1>Dot grid notebook A5</h1><p>£14</p><button>Add to basket</button><p>Sewn, not glued, so it lies flat on the first page and on the last. 176 pages of 90 gsm paper from a mill in the Lake District.</p><ul><li>Opens flat</li><li>Two ribbon markers</li><li>Cloth spine</li></ul>
+  good: ["Opens flat."]
+  never: []
+towel:
+  lang: en
+  page: |
+    <title>Waffle towel</title><h1>Waffle towel</h1><p>$38.00</p><button>Add to cart</button><div><b>Why we like it</b><br><br>It dries in half the time of a terry towel and folds down to the size of a paperback.<br>- 100% linen<br>- 70 x 140 cm<br>- Wash at 40°C</div>
+  good: ["100% linen.", "70 x 140 cm."]
+  never: []
+wine:
+  lang: de
+  page: |
+    <title>Grauburgunder Steilhang 2024 – Weingut Aumer</title><h1>Grauburgunder Steilhang 2024</h1><p>12,50 €, 16,67 €/l</p><button>In den Warenkorb</button><p>Die Trauben hängen an einem Hang mit 60 Prozent Gefälle und werden von Hand gelesen. Der Wein liegt sechs Monate auf der Hefe.</p><table><tr><td><strong>Alkohol</strong></td><td>12,5 % vol</td></tr><tr><td><strong>Trinktemperatur</strong></td><td>8 bis 10 °C</td></tr></table>
+  good: ["Der Wein liegt sechs Monate auf der Hefe."]
+  never: ["Trinktemperatur: 8 °C."]
+toy:
+  lang: de
+  page: |
+    <title>Holzkran Hafen</title><h1>Holzkran Hafen</h1><span>59 €</span><button>In den Warenkorb</button><h2>Hebt bis zu 500 Gramm</h2><p>Mit der Kurbel zieht dein Kind Kisten, Tiere und das Frühstücksei nach oben. Die Schnur hält auch, wenn zwei gleichzeitig ziehen.</p><p>Aus Buche und Ahorn, geölt mit Leinöl. Ab 3 Jahren.</p><h2>Kundenmeinungen</h2><p>Hält seit 2 Jahren!</p>
+  good: ["Hebt bis zu 500 Gramm."]
+  never: ["Hebt 500 Gramm.", "Hält seit 2 Jahren!"]
+ham:
+  lang: es
+  page: |
+    <title>Jamón de bellota, 100 g</title><h1>Jamón de bellota, 100 g</h1><p>11,90 €</p><button>Añadir al carrito</button><p>Cortado a cuchillo. Curado 36 meses en bodega natural.</p><p>Sácalo de la nevera media hora antes. Un sobre da para dos personas con hambre o cuatro con educación.</p>
+  good: ["Curado 36 meses en bodega natural."]
+  never: []
+pan:
+  lang: es
+  page: |
+    <title>Sartén de hierro 26 cm - Forja Aldea</title><h1>Sartén de hierro 26 cm</h1><p>45,00 €</p><button>Añadir al carrito</button><ul><li><strong>Peso:</strong> 2,1 kg</li><li><strong>Fuegos:</strong> todos, también inducción</li><li><strong>Lavavajillas:</strong> no</li></ul><p>Viene curada con aceite de linaza, lista para el primer huevo.</p>
+  good: ["Peso: 2,1 kg."]
+  never: ["Lavavajillas."]
+cream:
+  lang: fr
+  page: |
+    <title>Baume à la cire d'abeille</title><h1>Baume à la cire d'abeille</h1><p>16 €</p><button>Ajouter au panier</button><p>Trois ingrédients, et rien d'autre : huile d'olive, cire d'abeille, lavande de la Drôme. Le pot de 50 ml dure environ trois mois.</p><p>Un peu suffit : il fond entre les doigts.</p>
+  good: ["Le pot de 50 ml dure environ trois mois."]
+  never: ["Le pot de 50 ml dure trois mois."]
+pasta:
+  lang: it
+  page: |
+    <title>Paccheri di Gragnano 500 g</title><h1>Paccheri di Gragnano 500 g</h1><p>4,20 €</p><button>Aggiungi al carrello</button><p>Semola di grano duro italiano e acqua. Trafilata al bronzo ed essiccata per 48 ore a bassa temperatura.</p><p>Cottura: 14 minuti</p>
+  good: ["Trafilata al bronzo ed essiccata per 48 ore a bassa temperatura."]
+  never: []
+ring:
+  lang: sr
+  page: |
+    <title>Prsten od srebra Talas</title><h1>Prsten od srebra Talas</h1><p>6.800 RSD</p><button>Dodaj u korpu</button><p>Srebro 925, ručno kovano. Širina 4 mm. Prsten se ne može smanjiti, ali može da se proširi za jednu veličinu.</p><p>Isporuka za 3 dana.</p>
+  good: ["Srebro 925, ručno kovano."]
+  never: ["Isporuka za 3 dana."]
+blanket:
+  lang: hr
+  page: |
+    <title>Vunena deka Učka</title><h1>Vunena deka Učka</h1><p>129 €</p><button>Dodaj u košaricu</button><table><tr><th>Materijal</th><td><p>100 % vuna</p></td></tr><tr><th>Dimenzije</th><td><p>140 x 200 cm</p></td></tr><tr><th>Perivo u perilici</th><td><p>Ne</p></td></tr></table><p>Tkana je u pogonu koji radi od 1954. godine.</p>
+  good: ["Materijal: 100 % vuna."]
+  never: ["Perivo u perilici."]
+pebble:
+  lang: en
+  page: |
+    <title>Pebble lamp</title><h1>Pebble lamp</h1><p>€89</p><button>Add to cart</button><p>Touch the top and it lights. Touch it again and it dims, in three steps, down to about the light of one candle.</p><p>The battery lasts 9 hours on full and 60 hours on low.</p><p>USB-C cable in the box.</p>
+  good: ["The battery lasts 9 hours on full and 60 hours on low."]
+  never: ["The battery lasts 9 hours.", "The battery lasts 60 hours."]
+backpack:
+  lang: en
+  page: |
+    <title>Commuter 22 | North Pier</title><h1>Commuter 22</h1><p>$160</p><button>Add to cart</button><p>Everything you carry on a Tuesday, and nothing that rattles.</p><h3>Specs</h3><p>Volume: 22 L</p><p>Weight: 980 g</p><p>Fabric: 500D recycled nylon</p><h3>Compare</h3><p>Commuter 30: 30 L</p>
+  good: ["Fabric: 500D recycled nylon."]
+  never: ["Commuter 30: 30 L."]

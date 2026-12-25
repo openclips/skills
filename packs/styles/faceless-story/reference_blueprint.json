@@ -1,0 +1,115 @@
+{
+  "version": 2,
+  "slug": "faceless-story",
+  "source": "catalog_recipe",
+  "accepted_count": 1,
+  "clone_mode": "cinematic_broll_clone",
+  "framing_mode": "cinematic_story_9x16",
+  "target_wpm": 148,
+  "avg_cut_interval_s": 3.75,
+  "hook_window_s": 2.5,
+  "hook_style": "cold-open atmospheric mystery hook with hushed tension score",
+  "visual_look": {
+    "frames": 1,
+    "surface_polarity": "dark",
+    "luma": 42.0,
+    "contrast": 54.0,
+    "warmth": 4.0,
+    "dominant_hexes": [
+      "#f2eadc",
+      "#14100f",
+      "#ffb862"
+    ]
+  },
+  "caption_band": {
+    "detected": true,
+    "region": "lower",
+    "y_top_pct": 68.0,
+    "y_bottom_pct": 78.0,
+    "median_line_height_px": 54
+  },
+  "audio_dna": {
+    "integrated_lufs": -14.0,
+    "voice_to_bgm_db": 17.0,
+    "bpm": 88,
+    "archetype": "narrator_plus_cinematic_score_and_foley",
+    "sfx_policy": "minimal",
+    "native_audio": "preserve"
+  },
+  "blueprint": {
+    "clone_mode": "cinematic_broll_clone",
+    "framing_mode": "cinematic_story_9x16",
+    "spoken_wpm_estimate": 148,
+    "avg_cut_interval_s": 3.75,
+    "hook_window_s": 2.5,
+    "hook_mechanic": "cold-open atmospheric mystery hook with hushed tension score",
+    "beat_map": [
+      {
+        "t0_s": 0.0,
+        "t1_s": 2.5,
+        "role": "hook",
+        "visual": "Atmospheric cold-open establishing frame + curiosity question"
+      },
+      {
+        "t0_s": 2.5,
+        "t1_s": 12.0,
+        "role": "setup",
+        "visual": "3 cohesive lighting-locked cutaway scenes escalating tension"
+      },
+      {
+        "t0_s": 12.0,
+        "t1_s": 22.0,
+        "role": "turn",
+        "visual": "Quiet reveal / counterintuitive twist beat"
+      },
+      {
+        "t0_s": 22.0,
+        "t1_s": 28.0,
+        "role": "payoff_cta",
+        "visual": "Resonant final takeaway + kinetic_poster_close"
+      }
+    ]
+  },
+  "swappable_slots": [
+    {
+      "slot_id": "slot_premise",
+      "t_start": 0.0,
+      "t_end": 2.5,
+      "label": "Cold-open story hook for the brand topic",
+      "kind": "hook_copy",
+      "default_mode": "ai_writes"
+    },
+    {
+      "slot_id": "slot_story_scenes",
+      "t_start": 2.5,
+      "t_end": 22.0,
+      "label": "4-6 visual story beats anchored in one lighting world",
+      "kind": "broll_or_code_scene",
+      "default_mode": "ai_writes"
+    },
+    {
+      "slot_id": "slot_narration",
+      "t_start": 0.0,
+      "t_end": 28.0,
+      "label": "Full continuous voiceover track",
+      "kind": "voiceover",
+      "default_mode": "ai_writes"
+    },
+    {
+      "slot_id": "slot_closing",
+      "t_start": 22.0,
+      "t_end": 28.0,
+      "label": "Closing lesson + brand mark",
+      "kind": "cta",
+      "default_mode": "ai_writes"
+    }
+  ],
+  "stays_behind": [
+    "Any third-party brand logos, trademarks, watermarks, or copyrighted music beds",
+    "Any unconsented third-party faces, voices, or private customer data",
+    "Unverified claims or metrics not backed by the Account knowledge base"
+  ],
+  "steal_for_brand": {
+    "reusable_skeleton": "0-2.5s atmospheric curiosity hook -> 2.5-12s cohesive scene escalation -> 12-22s counterintuitive turn -> 22-28s earned closing poster."
+  }
+}

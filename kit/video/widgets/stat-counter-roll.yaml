@@ -1,0 +1,26 @@
+widget: stat-counter-roll
+title: Stat Counter Roll
+what: Hero numeric proof card with oversized verified stat callout, unit, delta badge, and explicit source caption.
+when: Use strictly to spotlight one verified KPI, benchmark, or real measured delta supplied in the Account brief with an explicit source. Never invent placeholder metrics, unverified ROI multipliers, or fake credit/price popups.
+evidence: Viral Clone P2 — brand-neutral offline video widget catalog using Board CSS tokens and Semantic Anchors.
+vars:
+  kicker:
+    type: string
+    required: false
+    description: Optional eyebrow metric label (e.g. Render Time Saved).
+  value:
+    type: string
+    required: true
+    description: Primary headline metric figure (e.g. 92%, 4.8x, $0.18).
+  unit:
+    type: string
+    required: false
+    description: Optional suffix unit shown beside the hero figure.
+  delta:
+    type: string
+    required: false
+    description: Optional delta badge (e.g. +64% vs baseline).
+  caption:
+    type: string
+    required: false
+    description: Optional concise supporting proof note beneath the stat.

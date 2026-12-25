@@ -1,0 +1,29 @@
+join: carry
+title: Carry
+what: One block of colour that both shots share grows out of its box, fills the frame on the cut, and settles into its box in the next shot.
+when: The same object lives on in the next scene, such as a button that becomes a page or a bar that becomes a card. Draw the object in both shots at these exact boxes, or it will seem to come from nowhere.
+sound: whoosh-2
+duration_s: 0.8
+color: accent
+evidence: Drawn for OpenClips on 2026-12-22 and checked frame by frame at 30 fps on 9:16 and 16:9, over drawn scenes and over footage.
+vars:
+  from:
+    type: array
+    required: true
+    minItems: 4
+    maxItems: 4
+    items: {type: number}
+    description: "The block's box in the old shot as [left, top, width, height] in percent of the frame."
+  to:
+    type: array
+    required: true
+    minItems: 4
+    maxItems: 4
+    items: {type: number}
+    description: "The block's box in the new shot as [left, top, width, height] in percent of the frame."
+  round:
+    type: number
+    default: 2
+    minimum: 0
+    maximum: 50
+    description: Corner radius at rest, in percent of the short side of the frame.

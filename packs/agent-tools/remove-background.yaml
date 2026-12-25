@@ -1,0 +1,152 @@
+# One Agent Tool (ADR-0017). Everything that is said about it anywhere is made from this file:
+# the command, SKILL.md, tools.generated.json and the page. A price never stands here.
+slug: remove-background
+mcp_name: remove_background
+order: 1                 # the place in every list
+status: tested           # draft | held | tested. "live" is the site's word and is kept there
+accepted: >-
+  Known faults, 25 December 2026: in the last live test two of 96 openings of a red basket kept a strip of the floor, which shows
+  on a color and hardly on white. The rule behind it is repaired since, and was not tried on a new photo. Slivers of a few pixels
+  can stay in narrow slots. An ear tuft, whiskers and the soft tip of a tail were lost without a warning.
+
+title:
+  en: Remove background
+  es: Quitar fondo
+does:
+  en: Takes a photo and the name of one thing in it, and returns that thing alone as a PNG with a transparent background, or on white or a color you name.
+  es: Toma una foto y el nombre de una cosa que se ve en ella, y devuelve solo esa cosa en un PNG con fondo transparente, o sobre blanco o el color que indiques.
+user_says:
+  en: Cut out this product.
+  es: Recorta este producto.
+
+use_when:
+  - A product, a person or an animal has to stand alone, for a shop listing, an ad, a slide or a video.
+  - The thing stands on or among other things, such as a bag on a sideboard, and only the bag should stay.
+  - The same photo is needed on white or on a brand color.
+not_for:
+  - want: A new scene behind the subject
+    use: an image editor, because it draws a background and this only takes one away
+  - want: A video without its background
+    use: a video tool, because this takes one still picture
+
+input:
+  - name: input
+    type: file
+    required: true
+    accepts: [jpg, png, webp, heic]
+    what: The photo. The subject should be whole in it.
+options:
+  - name: subject
+    type: string
+    required: true
+    what: The one thing that stays, named as you see it in the photo, with all that belongs to it, such as "the black handbag with its handle". Everything that is not named goes. Another subject is new work with a new price.
+  - name: ground
+    type: string
+    required: false
+    default: transparent
+    allowed: [transparent, white, RRGGBB]
+    what: What stands behind the subject. A color is six hex digits, such as E9C46A. Another ground for the same photo and subject costs nothing more.
+  - name: shadow
+    type: string
+    required: false
+    default: soft
+    allowed: [soft, none]
+    what: A soft shadow under the subject, drawn only on white or a color, and only when everything that touches the ground lies on one line. The answer says whether it was drawn. Use none for something that hangs or lies flat.
+  - name: output
+    type: path
+    required: false
+    what: Where the file goes. Without it, beside the photo.
+output:
+  type: file
+  format: png
+  names: photo-no-background.png, photo-on-white.png or photo-on-e9c46a.png, with -no-shadow at the end when that was asked for
+  what: A PNG of the one thing that was named. It has the photo's own pixel size, and the subject keeps the photo's own pixels. No model draws any of it.
+limits:
+  source: https://api.openclips.ai/api/workspaces/{workspace_id}/catalog/ (enhanceModels, sourceLimits)
+  with_price: Where an opening shows partly the thing itself and partly the room, a strip of the room can stay. Look at each opening when the ground is a color. Clear glass keeps what was seen through it. A part that is hidden behind something else stays missing. When several things of the same kind stand close together, look whether the right one was kept.
+  said:
+    - Now and then the two models do not agree on what the subject is. Then no finished file is made, you get the plain cut-out with everything that stood out in the photo, and the work is paid for all the same.
+    - One photo and one subject for each run. Two things that belong together can be named as one, such as "the pair of slippers".
+    - A thin part in the same tone as the background, such as a wire or a strap, can be lost. The answer names the place when a larger part seems to be missing, or was taken away as not named.
+    - Where a dark thing stands on a dark floor and the photo shows no line between them, the edge there is a guess.
+    - Fur, wool and hair keep most of their tufts and lose the fine ends, such as whiskers, single hairs, the tuft of an ear and the soft tip of a tail. No warning names these. At web size it looks clean, and in a large print it does not.
+    - Through the holes of a colander or a basket its own back wall often shows. That wall stays, and a hole with the room behind it is opened. Where both have the same color, as with a white rack before a white wall or a white inside behind green holes, it can go wrong. The answer says how many openings to compare.
+    - The finest gaps, such as those of a mesh, a cane seat or the two blades of a bicycle fork, can keep what was seen through them.
+    - A thing that lies flat gets a shadow at its lower edge on white or a color, as if it stood there. Ask for it without a shadow.
+  for_agents:
+    - Open the finished file on white and on a strong color before you hand it over. Compare it with the photo, first at every place that a warning names.
+    - A photo of 48 megapixels needs about 5 GB of memory. On a small computer, make it smaller first.
+    - Look at the photo before you name the subject. Name its color, its material and its parts. "The product" is too little when several things stand in the photo.
+
+how:
+  - Open the photo and name what you see, not what the person calls it at home. "The black leather handbag with its handle" works better than "my bag".
+  - Name every part that has to stay, such as a lid, a strap, a paper tag or a stand. What is not named can go.
+  - For several things that belong together, name them all, such as "the two drinking glasses".
+  - Use --shadow none for something that hangs or lies flat, such as a shirt.
+
+command:
+  run: openclips remove-background --input photo.jpg --subject "the black handbag with its handle"
+  approve: openclips remove-background --input photo.jpg --subject "the black handbag with its handle" --approve <estimate> --said "<the person's own words>"
+  example: openclips remove-background --input photo.jpg --subject "the black handbag with its handle" --ground white --output shop/photo.png
+hosted:
+  status: none           # today: generic names | named: the tool has its own name on the hosted server | none: no hosted call does this work
+  server: https://mcp.openclips.ai
+  steps: []
+  marked: false
+  differs: The two models give two pictures, and only the command, on the person's own computer, can lay one over the other and keep the one thing that was named.
+
+models:
+  first: recraft-remove-background
+  fallback: null
+  reasons:
+    recraft-remove-background: It finds the edges. It cut between the spokes of a wheel, where the other model left the whole wall inside, and it kept a white teapot on white whole. Alone it kept a sideboard under a handbag, because it does not know what is meant.
+    gemini-3-pro-image-1k: It shows which thing is meant, by painting all the rest in one flat color. Nothing that it draws reaches the file. At its larger size it left the room standing under a green glow in two of two pictures, so it draws at the smaller one.
+    topaz-matting: Compared on five photos and not used. It kept more single hairs, but it filled the wheel and left see-through patches in the teapot.
+steps:
+  - id: mark
+    does: image
+    model: gemini-3-pro-image-1k
+    needs: []
+    what: the picture that shows which thing is meant
+  - id: cut
+    does: cutout
+    model: recraft-remove-background
+    needs: []
+    what: the cut-out
+price:                   # `body` asks for the first of the two requests. The plain cut-out (family enhance_proxy, body {model: recraft-remove-background}) is added to it
+  source: preview_cost
+  body: {family: marketplace_proxy, body: {model: gemini-3-pro-image, prompt: <which thing stays>, images: [https://openclips.ai/photo-not-sent-yet], params: {imageSize: 1K, aspectRatio: "4:3"}}}
+  basis: per photo and subject, for two requests together. It costs several times what a plain cut-out costs, because a second model has to look at the photo first and show which thing you mean.
+consent: none
+work: cutout             # the module in adapters/ that prepares the photo and finishes the file
+paid_options: [subject]  # the options that change what is paid for. Any other one is free to change
+
+checks:
+  - id: png_alpha
+    what: On transparency, the file is a PNG in which some pixels are wholly clear and some wholly solid
+  - id: same_size
+    what: Width and height equal the photo's
+  - id: subject_found
+    what: Between 1 and 95 percent of the picture is subject
+  - id: pixels_kept
+    what: Where the subject is solid, its pixels equal the photo's
+  - id: ground_exact
+    what: On white or a color, everything outside the subject and its shadow is exactly that color
+  - id: right_thing
+    what: At least three quarters of the outline of the marked picture lie on an edge of the photo or of the cut-out. When they do not, the command hands over no finished file
+errors:
+  - when: The answer says that nobody can tell which part is the subject
+    do: Both requests are paid. Open the plain cut-out in `files`. If only the right thing is on it, use it and say that it is the plain one. If not, name the subject in other words, show the new price and wait for a new yes.
+  - when: No key is set
+    do: Ask the person to make a key at https://openclips.ai/settings/api and to set OPENCLIPS_API_KEY themselves. Never ask for it in the chat. There is no way without a key.
+  - when: The credits are not enough
+    do: An API key spends top-up credits only. Say that, and let the person decide.
+  - when: The picture is transparent already, or is a video
+    do: Nothing was paid. Do what `fix` says.
+  - when: The file named in --output is there already
+    do: Name another file. The command never replaces a file that it did not make.
+  - when: The exit code is 3 after a yes
+    do: The work still runs, often for two or three minutes. Make the same call again. It is not paid twice.
+  - when: A step made no file, such as when the service was busy
+    do: The answer says what was paid. Make the call without its yes to see a price for the rest, and wait for a new yes. What is made is not paid again.
+related: [upscale-image, video-ad-from-product-link, translate-image-ad]

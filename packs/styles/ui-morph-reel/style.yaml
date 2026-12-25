@@ -1,0 +1,30 @@
+version: "1.0.0"
+slug: ui-morph-reel
+title: UI Morph Reel
+summary: High-craft deterministic product-UI motion showcase where one persistent geometric container morphs fluidly between states via physically damped spring motion, cursor direct manipulation, and seamless loop closure on a clean warm-stone studio canvas.
+channels:
+  - short-vertical
+  - long-horizontal
+  - static-social
+production_grammar: code_animation
+look:
+  accent: "#2563eb"
+  ink: "#111214"
+  paper: "#f2f1ee"
+  feel: precision tactile software studio
+  surface: light
+  end_frame: minimal_overlay
+  captions:
+    words: 3
+    ground: none
+    stress: accent
+    motion: kinetic
+    font: inter-variable
+    weight: 600
+  panel:
+    corner: 24
+defaults:
+  aspect: "9:16"
+  presenter_mode: footage_only
+  realism_tier: none
+  production_grammar: code_animation

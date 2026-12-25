@@ -1,0 +1,135 @@
+<template>
+<div data-composition-id="opener" data-width="1080" data-height="1920" data-duration="8">
+  <style>
+    @font-face{font-family:Inter;src:url("fonts/inter-variable.ttf");font-weight:100 900}
+    @font-face{font-family:Baskervville;src:url("fonts/baskervville-italic.ttf");font-style:italic}
+    .bakery-signature {position:absolute;top:265px;left:133px;width:814px;display:flex;align-items:center;
+      gap:17px;font:750 52px/1 Inter;letter-spacing:-.04em;color:#f3f4f8}
+    .bakery-signature span {margin-left:auto;color:#fde68a;font-size:42px}
+  </style>
+  <canvas width="1080" height="1920" id="bakery-hook"></canvas>
+  <div class="bakery-signature"><!-- icon -->OpenClips Skills<span>Local Kit · $0.00</span></div>
+  <script>
+  (() => {
+    const id="opener",offer=/* offer */;
+    const c=document.getElementById("bakery-hook").getContext("2d");
+    const signature=document.querySelector(".bakery-signature");
+    /* art */
+    /* shop */
+    /* ticket */
+
+    function challenge(t){
+      const rush=ease(t,-.4,1.92),exit=ease(t,1.66,2.03);
+      group(540,590-146*exit,.951+.092*rush,-.018+.023*rush,()=>{
+        c.scale(1,1-exit);
+        text(offer.count+" "+offer.product+" left.",0,-149,112,paper,772,530,"center",true);
+        text(offer.minutes+" min to close.",0,0,149,gradient(0,-56,0,59,"#ffeb99",gold),785,855);
+        text("What would you post?",0,141+26*(1-lift(t,.13,.6)),86,paper,775,688);
+      });
+    }
+
+    function draft(t){
+      text("The first draft",0,101,58,"#7d411b",699,685);
+      line(-348,160,348,160,"#cca580",3);
+      const words=offer.draft.split(/\s+/);
+      let cut=1,best=Infinity;
+      for(let i=1;i<words.length;i++){
+        const diff=Math.abs(words.slice(0,i).join(" ").length-words.slice(i).join(" ").length);
+        if(diff<best){cut=i;best=diff}
+      }
+      const lines=words.length===1?words:[words.slice(0,cut).join(" "),words.slice(cut).join(" ")];
+      lines.forEach((str,i)=>{
+        const y=285+147*i+(lines.length===1?72:0);
+        text(str,0,y,110,ink,704,768);
+        const mark=ease(t,3.04+.26*i,3.31+.26*i);
+        if(mark>0){
+          const xx=-363+722*mark,yy=y+35-68*mark;
+          c.beginPath();c.moveTo(-363,y+35);c.quadraticCurveTo(-363+326*mark,y+35-51*mark,xx,yy);
+          edge("#be2b32",16);
+          line(-358,y+45,xx,yy+11,"#bc283b95",4);
+        }
+      });
+    }
+
+    function facts(t){
+      text(offer.shop,0,96,72,ink,679,770);
+      c.save();c.setLineDash([16,12]);line(-349,171,349,171,"#bca683",4);c.restore();
+      const data=[["Stock",offer.count+" "+offer.product],["Offer",offer.deal],["Until",offer.deadline]];
+      data.forEach(([key,value],i)=>{
+        const y=259+163*i;
+        text(key,-348,y,49,"#75471f",150,633,"left");
+        text(value,349,y,78,ink,499,818,"right");
+        if(i<2)line(-344,y+81,344,y+81,"#ceb88d",3);
+      });
+    }
+
+    function play(t){
+      const enter=ease(t,6.1,6.57),press=ring(t,7.29,18,9);
+      if(!enter||t>7.6)return;
+      group(540,1381+97*(1-enter),enter*(1-.093*press),-.012,()=>{
+        c.scale(1,1-ease(t,7.34,7.6));
+        box(-324,-62,648,142,32,"#844117");
+        box(-324,-70,648,138,32,gradient(0,-70,0,68,"#ffe794","#f5b942"));
+        shape("M-263 -30L-263 30L-215 0Z",ink);
+        text("Play the 8s ad",27,0,66,ink,442,785);
+        const move=ease(t,6.54,7.3),out=ease(t,7.38,7.7);
+        group(270+401*(1-move)+337*out,24+318*(1-move)+523*out,1-.22*press,-.17,()=>{
+          shape("M0 0L9 99L34 75L61 122L83 111L58 66L96 64Z",ink,paper,7);
+        });
+      });
+    }
+
+    function printer(t){
+      const arrive=ease(t,1.98,2.28),change=ease(t,3.86,4.53),leave=ease(t,7.44,7.96);
+      const x=540+11*sin(t*2.72),y=443+151*change-1351*leave;
+      const z=.938+.054*arrive+.029*sin(t*2.03);
+      const tilt=-.029*sin(t*1.74)+.12*(1-arrive)+.097*leave;
+      const draftOut=ease(t,3.80,4.17);
+      const strokes=[4.17,4.57,5.17,5.77].map(at=>ease(t,at,at+.43));
+      const length=t<4.18?563*ease(t,2.04,2.46)*(1-draftOut)
+                         :strokes.reduce((sum,p,i)=>sum+p*(i===0?189:163),0);
+      const curl=t<4.18?sin(PI*arrive)+sin(PI*draftOut):strokes.reduce((sum,p)=>sum+sin(PI*p),0);
+      if(t>4.33){
+        // Lift the whole heading clear of the paper slot. Keep all the letters visible.
+        const reveal=ease(t,4.33,4.61);
+        c.save();
+        c.globalAlpha*=reveal;
+        text("Use three facts.",540,435+19*(1-reveal)-1351*leave,112,paper,790,820);
+        c.restore();
+      }
+      group(x,y,z*arrive,tilt,()=>ticket(length,curl,()=>t<4.18?draft(t):facts(t)));
+      if(t<4.21){
+        const show=lift(t,2.29,2.75),hide=ease(t,3.78,4.18);
+        clip(95,1026,890,241,()=>{
+          text("Why come in now?",540,1115+215*(1-show)-239*hide+17*sin(t*2.5),89,gold,779,740);
+        });
+      }
+      group(0,-1351*leave,1,0,()=>play(t));
+    }
+
+    run(t=>{
+      // The same physical tray crosses the cut into the clean eight-second shop shot.
+      const liftOff=ease(t,7.26,7.88),change=ease(t,1.7,2.45),feed=ease(t,4,5.72);
+      const pose={x:540-36*sin(t*2.4)-92*(1-lift(t,-.11,.66)),
+                  y:1176+64*(1-lift(t,-.08,.61))+417*change+196*feed+22*sin(3*t),
+                  z:1.085-.148*ease(t,-.19,1.73)+.068*change-.055*feed+.034*sin(t*2),
+                  tilt:-.14*cos(t*2.04)+.03};
+      studio(t);
+      if(liftOff>0)shopWindow(t-8,offer,liftOff);
+      signature.style.transform="translateY("+(-407*ease(t,7.24,7.62))+"px)";
+      if(t<2.03)challenge(t);
+      if(t<7.26)tray(pose.x,pose.y,pose.z,t,pose.tilt,offer,.32);
+      else shopTray(t-8,offer,pose);
+      if(t<2.4){
+        group(541-38*cos(t*1.72),1511+611*change,.987+.03*sin(t*2),.052*sin(t*2.32),()=>{
+          box(-226,-62,452,124,56,gradient(0,-65,0,64,"#fff4db","#ffcf7c"),"#a6672e",4);
+          text(offer.time,54,0,71,ink,276,784);
+          group(-163,0,.365,0,()=>dial(offer,0,.82+t*.37));
+        });
+      }
+      if(t>1.98&&t<7.98)printer(t);
+    },8);
+  })();
+  </script>
+</div>
+</template>

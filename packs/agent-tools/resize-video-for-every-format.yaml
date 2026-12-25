@@ -1,0 +1,149 @@
+# One Agent Tool (ADR-0017). Everything that is said about it anywhere is made from this file. A price never stands here.
+slug: resize-video-for-every-format
+mcp_name: reframe_media
+order: 12
+status: tested           # draft | held | tested. "live" is the site's word and is kept there
+accepted: >-
+  Known faults, 25 December 2026: of 15 files in the live test 11 were right at once, three after one more free call, and one
+  not. A wide film whose words and product fill it is small in 9:16, small things at the edge can be cut, and small, dark
+  figures far away are not found.
+
+title:
+  en: Resize a video for every format
+  es: Adaptar un video a cada formato
+does:
+  en: Takes one finished video and returns it in 9:16, 4:5, 1:1 and 16:9, one file for each, with the person or product kept in the frame and no words cut off.
+  es: Toma un video terminado y lo devuelve en 9:16, 4:5, 1:1 y 16:9, un archivo por formato, sin que la persona o el producto se salga del cuadro y sin cortar los textos.
+user_says:
+  en: I need this in 9:16, 1:1 and 4:5.
+  es: Necesito este video en 9:16, 1:1 y 4:5.
+
+use_when:
+  - One finished video has to run in places with another shape, such as a wide film as a Reel, a TikTok or a feed post.
+  - A plain cut out of the middle loses the person, the product or a caption.
+not_for:
+  - want: A picture in other shapes
+    use: the free resizer at https://openclips.ai/tools/ad-aspect-ratio-resizer, because this takes films only
+  - want: A smaller file for email or WhatsApp
+    use: a video compressor, because this changes the shape and not the weight
+  - want: A shorter or longer video
+    use: a video editor to shorten it, or extend-video to add seconds, because this keeps the length
+  - want: A cut to an exact box that the person names in pixels
+    use: ffmpeg with its crop filter, because this chooses the place itself
+
+input:
+  - name: input
+    type: file
+    required: true
+    accepts: [mp4, mov, webm]
+    what: The finished video, in any shape.
+options:
+  - name: formats
+    type: string
+    required: false
+    default: all
+    what: The shapes that are needed, with commas between, such as "9:16, 1:1, 4:5". Known are 9:16, 4:5, 1:1 and 16:9. All means every one but the video's own.
+  - name: fit
+    type: string
+    required: false
+    default: auto
+    allowed: [auto, crop, whole]
+    what: Auto fills the frame, and shows more of the picture over a soft ground in the shots where words, a product or two people would be cut. Crop always fills the frame. Whole shows the whole picture everywhere.
+  - name: focus
+    type: string
+    required: false
+    default: auto
+    what: Where the frame stands when it chose wrong. One place for the whole video, such as right or 30%, or one for each shot by a second in it, such as "0=left, 4.5=70%". Left and right count where the picture is cut at the sides, top and bottom where it is cut above and below, and center or a share for both. The frame is then filled in those shots.
+  - name: output
+    type: folder
+    required: false
+    what: The folder for the files. It has to exist. Without it, they lie beside the original.
+output:
+  type: files
+  format: mp4
+  names: clip-9x16.mp4, clip-4x5.mp4, clip-1x1.mp4 and clip-16x9.mp4 for a clip.mp4
+  what: One MP4 for each format, 1080 x 1920, 1080 x 1350, 1080 x 1080 or 1920 x 1080 pixels, with the video's own length, frames and sound.
+limits:
+  source: The command itself. It says what it takes before it starts
+  with_price: The command chose the frame by itself. Look at each file once, and where it stands wrong, name the place with `--focus`. It costs nothing.
+  longest: {seconds: 600, of: the video}   # a test holds it against the command
+  for_agents:
+    - Look at a few frames of each file before you hand it over. The answer says for each format and shot what was done and why, and `measured` has the seconds of every shot.
+    - When something important stands outside the frame, make the same call with `--formats` for that one format and `--focus` for that one shot. It costs nothing, so ask for no price and no yes.
+    - Ask which formats are needed only when the person named none and four files would be too many. Otherwise make them.
+    - It takes about five times as long as a video in 1080p, and three times that for one in 4K. After 100 seconds the call answers that it is still at work. Make the same call again.
+  said:
+    - When a wide video becomes upright, two thirds of its width have to go. The frame follows whoever is in front, so what happens at the other side is not seen.
+    - Where words, a wide product or two people need more room, the picture stands smaller and the space beside it goes on in the colors of its own edge. The command says in which shots.
+    - It finds words that lie still on the picture or belong to the thing in front, faces, and what stands in front. It cannot know that a small thing at the edge matters to you. Name the place then.
+    - A sign in the background counts as words when nothing in the shot moves.
+    - When words and a wide product fill a wide film, the upright version shows it small. That is honest, and seldom pretty. A film that was made for upright is better then.
+    - A video has at most ten minutes in 1080p, and two and a half in 4K.
+    - The picture is enlarged when the video is small. From 1280 x 720 pixels an upright film comes out soft, and the command says how much it was enlarged.
+    - Black bars and lines at the edges of the video are taken off. HDR videos come back in standard colors. A video with an uneven rate, as phones film it, comes back even, with its length and sound. Slow motion above 60 pictures a second loses some of them there, and the command says how many.
+
+command:
+  run: openclips resize-video-for-every-format --input clip.mp4 --formats "9:16, 1:1, 4:5"
+  example: openclips resize-video-for-every-format --input clip.mp4 --formats "9:16" --focus "4.5=right" --output ads
+hosted:
+  status: today          # today: generic names | named: the tool has its own name on the hosted server
+  server: https://mcp.openclips.ai
+  steps:
+    - tool: upload_media
+      when: The video is on the person's device.
+      send: {workspace_id: 1234, slots: [{key: video, label: The video to resize, accept: video}]}
+      gives: uploadSlot. The person picks the file in the panel.
+    - tool: await_media_upload
+      when: After upload_media.
+      send: {workspace_id: 1234, upload_slot: <uploadSlot>}
+      gives: The creative id of the video.
+    - tool: preview_cost
+      when: Once for each format, before anything is paid.
+      send: {workspace_id: 1234, family: media_tools_reframe, body: {creativeId: 5678, aspectRatio: "9:16", fit: fill, follow: true}}
+      gives: tokenCost for one format. Show the sum for all of them and wait for one yes to it.
+    - tool: reframe_media
+      when: After the yes, once for each format.
+      send: {workspace_id: 1234, creativeId: 5678, aspectRatio: "9:16", fit: fill, follow: true, expectedCredits: 10}
+      gives: The id of the new video and a job for wait_for_job. Where words or a product would be cut, send fit blur and leave follow out. That has another price, so ask preview_cost for it first.
+    - tool: wait_for_job
+      when: Until each one is done.
+      send: {workspace_id: 1234, job: <job>, waitS: 20}
+      gives: The link to the finished video.
+  marked: true           # an account that never bought anything gets the file with a watermark
+  quote: {action: media_tool_reframe, credits: 1, per: 1, unit: seconds, least: 5, "on": "2026-12-25"}   # one format
+  also: {action: media_tool_reframe_follow, credits: 1, per: 1, unit: seconds, least: 5, "on": "2026-12-25"}   # on top of it, for `follow`
+  differs: "The hosted route costs credits for each format and makes one format in a call. With follow it keeps a person in the frame, also one who walks or rides by, much as the command does. But it uses one way for the whole video: it fills the frame, or it shows everything over a blurred copy. It does not look for words that would be cut, and does not decide shot by shot. The command does both, for nothing, on the person's computer."
+
+models:
+  first: null
+  fallback: null
+  reasons:
+    local: Three small open models from the package look for faces, words and what stands in front. They run on this computer, so nothing is sent and nothing is paid.
+price:
+  free: true               # no model of the service, no key and no yes
+  basis: the work is done on this computer
+consent: none
+work: reshape_clip       # the module in adapters/ that does the work
+paid_options: []
+
+checks:
+  - id: right_sizes
+    what: One file for each format, with exactly its pixels
+  - id: frames_and_sound_kept
+    what: Every file has the original's number of frames, its rate and its own sound
+  - id: faces_kept
+    what: The face of the person in front is whole in every file
+  - id: words_kept
+    what: No words that lie on the picture are cut in any file
+errors:
+  - when: The answer says running
+    do: The computer is still at work. Make the same call again. It costs nothing.
+  - when: The person or the product is not in the frame
+    do: Name the place for that shot with `--focus`, by a second in it, and make only that format again.
+  - when: The picture stands smaller and the person wants it to fill the frame
+    do: Run the command from `also`, with `--fit crop`. Say what is cut off then.
+  - when: The file is longer than the command takes
+    do: Give a shorter part of it.
+  - when: The folder of `--output` does not exist
+    do: Make it, then make the same call again.
+related: [add-captions-to-video, extend-video, change-anything-in-a-video]   # other tools that are released

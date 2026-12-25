@@ -1,0 +1,23 @@
+<style>
+  /* A sheet slides over the old shot and on, off the new one. A thinner sheet runs ahead of it and leaves after it. */
+  .oc-join[data-dir="left"] { --dx: 1; --dy: 0; --lean: 1; }
+  .oc-join[data-dir="right"] { --dx: -1; --dy: 0; --lean: -1; }
+  .oc-join[data-dir="up"] { --dx: 0; --dy: 1; --lean: .5; }
+  .oc-join[data-dir="down"] { --dx: 0; --dy: -1; --lean: -.5; }
+  .j-page {
+    --way: calc(1 - var(--in) - var(--out));
+    position: absolute;
+    inset: -8%;
+    transform:
+      translate(calc(var(--dx) * var(--way) * var(--far)), calc(var(--dy) * var(--way) * var(--far)))
+      rotate(calc(var(--lean) * var(--way) * 4deg));
+  }
+  .j-page.is-under { --far: 100%; background: color-mix(in srgb, var(--c) 72%, var(--ink)); }
+  .j-page.is-sheet {
+    --far: 111%;
+    background: var(--c);
+    box-shadow: 0 0 calc(var(--short) * .05) color-mix(in srgb, var(--ink) 38%, transparent);
+  }
+</style>
+<div class="j-page is-under"></div>
+<div class="j-page is-sheet"></div>

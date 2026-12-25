@@ -1,0 +1,28 @@
+version: 1
+production_grammar: code_animation
+pacing:
+  cuts_per_minute: 22
+  shot_seconds_min: 1.0
+  shot_seconds_max: 4.5
+  pause_max_s: 0.3
+captions:
+  enabled: false
+  words_per_block: 4
+  style: minimal-accent
+  position: lower-safe
+transitions:
+  default: hard-cut
+  cover_rush_s: 0.0
+  cover_settle_s: 0.8
+sound:
+  music_energy: medium
+  duck_db: -12
+  master_lufs: -14
+  sfx_policy: kit_allowed
+  native_audio: mute
+hooks:
+  max_words: 6
+  preferred_kinds:
+    - instant-transformation
+    - visual-wow
+    - bold-claim

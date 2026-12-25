@@ -1,0 +1,33 @@
+widget: product-stage
+title: Product Stage (placeholder art)
+# `placeholder: true` marks a generic drawing that stands in for the real subject. `plan check` and
+# `render verify` warn on every beat that mounts it (`taste_placeholder_art`) until real media replaces it.
+placeholder: true
+what: Placeholder art. Keep one generic illustrated package on screen as the camera, studio lighting and headline move together, until the real product photo or footage replaces it.
+when: Use one beat to time a sequence before the real product picture exists. Before delivery, replace it with the kept Cast photo or footage of the exact product. Never deliver it as a customer's product.
+evidence: ADR-0014. One offline drawing persists across the timed headlines and inherits Board colours and type. Drawn packages read as machine-made (launch review, 2026-12-21), so the record marks itself as placeholder art.
+vars:
+  words:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      required: [text]
+      properties:
+        text: {type: string, minLength: 1}
+        at: {type: number, minimum: 0}
+        at_moment: {type: string, minLength: 1}
+        during_selection: {type: string, minLength: 1}
+    required: true
+    description: Short headlines in order. Use strings for even timing or {text, at?, at_moment?, during_selection?} for exact changes. Start the first at the beat opening.
+  silhouette:
+    type: string
+    enum: [can, bottle, box]
+    default: can
+    description: Package shape to keep in view.
+  label:
+    type: string
+    description: Optional short name printed on the package, ideally one word.
+  kicker:
+    type: string
+    description: Optional short line above the changing headline.

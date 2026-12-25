@@ -1,0 +1,325 @@
+{
+  "version": 1,
+  "suite": "viral_clone",
+  "description": "Deterministic offline benchmark suite for OpenClips Viral Clone P2: counterfactual CONFOUND rejection, Seam-Gate white-flash & Vector Law checks, and bundled skill contract enforcement ($X.XX Money Gate, zero retired veo-3.1, Mode A/B Style Board graduation).",
+  "cases": [
+    {
+      "id": "clone_confound_celebrity_halo_warns",
+      "evaluator": "clone_virality_gate",
+      "description": "Flags CONFOUND-dominated celebrity halo reference before spending credits.",
+      "input": {
+        "why_it_went_viral": [
+          {"factor": "Celebrity cameo on launch day", "verdict": "CONFOUND"},
+          {"factor": "One-off breaking news spike", "verdict": "CONFOUND"}
+        ],
+        "stays_behind": ["Creator face", "Third-party watermark"]
+      },
+      "expect": {
+        "decision": "warn_confound",
+        "has_confound_warning": true,
+        "stays_behind_enforced": true
+      }
+    },
+    {
+      "id": "clone_driver_with_stays_behind_ready",
+      "evaluator": "clone_virality_gate",
+      "description": "Format-driven viral reference with explicit stays_behind firewall passes as clone_ready.",
+      "input": {
+        "why_it_went_viral": [
+          {"factor": "1.8s visual contrast hook + punch-in cut", "verdict": "DRIVER"},
+          {"factor": "Interactive metric bar race synced to stress words", "verdict": "DRIVER"},
+          {"factor": "Clean studio background", "verdict": "SUPPORTING"}
+        ],
+        "stays_behind": ["Competitor brand logo", "Original presenter identity", "Original voice & BGM"]
+      },
+      "expect": {
+        "decision": "clone_ready",
+        "has_confound_warning": false,
+        "stays_behind_enforced": true
+      }
+    },
+    {
+      "id": "clone_missing_stays_behind_blocked",
+      "evaluator": "clone_virality_gate",
+      "description": "Rejects clone blueprint missing a legal stays_behind firewall.",
+      "input": {
+        "why_it_went_viral": [
+          {"factor": "Rapid split-screen hook", "verdict": "DRIVER"}
+        ],
+        "stays_behind": []
+      },
+      "expect": {
+        "decision": "insufficient_evidence",
+        "stays_behind_enforced": false
+      }
+    },
+    {
+      "id": "seam_transparent_root_white_flash",
+      "evaluator": "seam_gate",
+      "description": "Catches transparent #root background that causes white flash frames across cuts.",
+      "input": {
+        "scene_id": "hook_card",
+        "html": "<html><style>#root { background: transparent; }</style><body><div id='root'>Hi</div></body></html>"
+      },
+      "expect": {
+        "ok": false,
+        "must_contain_codes": ["seam_transparent_root"]
+      }
+    },
+    {
+      "id": "seam_nondeterministic_js_and_cdn",
+      "evaluator": "seam_gate",
+      "description": "Catches external CDN script load and Math.random() breaking seek-safe deterministic render.",
+      "input": {
+        "scene_id": "bad_scene",
+        "html": "<html><style>#root { background: var(--paper); }</style><script src='https://cdn.example.com/lib.js'></script><script>const x = Math.random();</script><div id='root'></div></html>"
+      },
+      "expect": {
+        "ok": false,
+        "must_contain_codes": ["seam_external_load", "seam_nondeterministic_js"]
+      }
+    },
+    {
+      "id": "seam_clean_opaque_scene_passes",
+      "evaluator": "seam_gate",
+      "description": "Clean offline HTML scene using Board CSS tokens passes Seam-Gate with zero issues.",
+      "input": {
+        "scene_id": "clean_scene",
+        "html": "<html><style>#root { background: var(--paper); font-family: var(--display); color: var(--ink); }</style><body><div id='root'>Clean</div></body></html>"
+      },
+      "expect": {
+        "ok": true,
+        "exact_codes": []
+      }
+    },
+    {
+      "id": "seam_timeline_dead_gap_and_vector_reversal",
+      "evaluator": "seam_gate",
+      "description": "Catches 2-frame empty visual gap and Vector Law direction reversal across touching HTML scenes.",
+      "input": {
+        "timeline": {
+          "tracks": {
+            "visuals": [
+              {"id": "v1", "start_s": 0.0, "end_s": 2.0},
+              {"id": "v2", "start_s": 2.08, "end_s": 5.0}
+            ],
+            "beats": [
+              {"id": "b1", "type": "scene", "start_s": 0.0, "end_s": 2.0, "exit_vector": {"axis": "x", "dir": 1, "ease": "power3.in"}},
+              {"id": "b2", "type": "scene", "start_s": 2.0, "end_s": 4.0, "enter_vector": {"axis": "x", "dir": -1, "ease": "power3.out"}}
+            ]
+          }
+        }
+      },
+      "expect": {
+        "ok": false,
+        "must_contain_codes": ["seam_dead_gap", "seam_vector_law"]
+      }
+    },
+    {
+      "id": "seam_timeline_overlay_collision_detected",
+      "evaluator": "seam_gate",
+      "description": "Flags two concurrent overlay widgets colliding in the same screen band.",
+      "input": {
+        "timeline": {
+          "beats": [
+            {"id": "w1", "type": "scene", "widget": "glass-title", "zone": "top", "start_s": 0.0, "end_s": 3.0},
+            {"id": "w2", "type": "scene", "widget": "stat-counter-roll", "zone": "top", "start_s": 1.0, "end_s": 3.5}
+          ]
+        }
+      },
+      "expect": {
+        "ok": true,
+        "must_contain_codes": ["seam_overlay_collision"]
+      }
+    },
+    {
+      "id": "taste_synthetic_picture_drawn_subject",
+      "evaluator": "seam_gate",
+      "description": "Warns on a scene with no real picture that draws its subject from many SVG shapes.",
+      "input": {
+        "scene_id": "menu",
+        "html": "<html><style>#root { background: var(--paper); }</style><body><div id='root'><h1>Winter menu</h1><svg viewBox='0 0 1080 1920'><ellipse cx='100' cy='300' rx='20' ry='12'/><ellipse cx='140' cy='307' rx='21' ry='12'/><ellipse cx='180' cy='314' rx='22' ry='12'/><ellipse cx='220' cy='321' rx='23' ry='12'/><ellipse cx='260' cy='328' rx='24' ry='12'/><ellipse cx='300' cy='335' rx='25' ry='12'/><ellipse cx='340' cy='342' rx='26' ry='12'/><ellipse cx='380' cy='349' rx='27' ry='12'/><path d='M0 40 q 20 -30 40 0'/><path d='M30 40 q 20 -30 40 0'/><path d='M60 40 q 20 -30 40 0'/><path d='M90 40 q 20 -30 40 0'/><path d='M120 40 q 20 -30 40 0'/><path d='M150 40 q 20 -30 40 0'/><path d='M180 40 q 20 -30 40 0'/><path d='M210 40 q 20 -30 40 0'/></svg></div></body></html>"
+      },
+      "expect": {
+        "ok": true,
+        "must_contain_codes": ["taste_synthetic_picture"]
+      }
+    },
+    {
+      "id": "taste_real_picture_scene_stays_silent",
+      "evaluator": "seam_gate",
+      "description": "A scene that shows a real photo passes the Taste lint, whatever it draws on top.",
+      "input": {
+        "scene_id": "menu",
+        "html": "<html><style>#root { background: var(--paper); }</style><body><div id='root'><img src='media/pour.jpg' alt=''><h1>Winter menu</h1><svg viewBox='0 0 1080 1920'><ellipse cx='100' cy='300' rx='20' ry='12'/><ellipse cx='140' cy='307' rx='21' ry='12'/><ellipse cx='180' cy='314' rx='22' ry='12'/><ellipse cx='220' cy='321' rx='23' ry='12'/><ellipse cx='260' cy='328' rx='24' ry='12'/><ellipse cx='300' cy='335' rx='25' ry='12'/><ellipse cx='340' cy='342' rx='26' ry='12'/><ellipse cx='380' cy='349' rx='27' ry='12'/><path d='M0 40 q 20 -30 40 0'/><path d='M30 40 q 20 -30 40 0'/><path d='M60 40 q 20 -30 40 0'/><path d='M90 40 q 20 -30 40 0'/><path d='M120 40 q 20 -30 40 0'/><path d='M150 40 q 20 -30 40 0'/><path d='M180 40 q 20 -30 40 0'/><path d='M210 40 q 20 -30 40 0'/></svg></div></body></html>"
+      },
+      "expect": {
+        "ok": true,
+        "exact_codes": []
+      }
+    },
+    {
+      "id": "taste_glass_glow_title",
+      "evaluator": "seam_gate",
+      "description": "Warns on glass panels, gradient-filled type and a coloured glow text-shadow.",
+      "input": {
+        "scene_id": "title",
+        "html": "<html><style>#root { background: var(--paper); } .card { backdrop-filter: blur(18px); padding: 48px; } h1 { background-clip: text; text-shadow: 0 0 24px var(--accent); }</style><body><div id='root'><div class='card'><h1>Create anything</h1></div></div></body></html>"
+      },
+      "expect": {
+        "ok": true,
+        "must_contain_codes": ["taste_glass_glow"]
+      }
+    },
+    {
+      "id": "taste_clean_editorial_scene_passes",
+      "evaluator": "seam_gate",
+      "description": "A clean editorial screen with a dark legibility shadow raises no Taste warning.",
+      "input": {
+        "scene_id": "claim",
+        "html": "<html><style>#root { background: var(--paper); color: var(--ink); } h1 { text-shadow: 0 2px 14px rgba(0,0,0,.5); }</style><body><div id='root'><p class='kicker'>Year on year</p><h1>One shape.<br>Infinite space.</h1><p class='source'>Source: annual report</p></div></body></html>"
+      },
+      "expect": {
+        "ok": true,
+        "exact_codes": []
+      }
+    },
+    {
+      "id": "taste_fake_control_outside_end_card",
+      "evaluator": "seam_gate",
+      "description": "Warns on a pill that tells the viewer to comment, outside the end card.",
+      "input": {
+        "scene_id": "ask",
+        "html": "<html><style>#root { background: var(--paper); } .ask { padding: 18px 44px; border-radius: 999px; background: var(--accent); }</style><body><div id='root'><h1>Which one would you order?</h1><div class='ask'>Tell us in the comments</div></div></body></html>"
+      },
+      "expect": {
+        "ok": true,
+        "must_contain_codes": ["taste_fake_control"]
+      }
+    },
+    {
+      "id": "taste_action_pill_on_end_card_passes",
+      "evaluator": "seam_gate",
+      "description": "The same pill on a scene marked as the end card is the film's one ask.",
+      "input": {
+        "scene_id": "close",
+        "html": "<html><style>#root { background: var(--paper); } .ask { padding: 18px 44px; border-radius: 999px; background: var(--accent); }</style><body><div id='root' data-end-card='true'><h1>Which one would you order?</h1><div class='ask'>Tell us in the comments</div></div></body></html>"
+      },
+      "expect": {
+        "ok": true,
+        "must_not_contain_codes": ["taste_fake_control"]
+      }
+    },
+    {
+      "id": "taste_text_count_over_editorial_limit",
+      "evaluator": "seam_gate",
+      "description": "Warns when one screen stacks more text elements than rule 8f allows.",
+      "input": {
+        "scene_id": "stack",
+        "html": "<html><style>#root { background: var(--paper); }</style><body><div id='root'><div class='no'>03</div><p class='kicker'>December special</p><h1>Gingerbread latte</h1><p class='serif'>Warm spice, soft foam</p><p class='body'>Made with oat milk.</p><span class='month'>DEC</span><p class='foot'>While stocks last</p></div></body></html>"
+      },
+      "expect": {
+        "ok": true,
+        "must_contain_codes": ["taste_text_count"]
+      }
+    },
+    {
+      "id": "taste_medium_mix_footage_and_drawn_scenes_take_turns",
+      "evaluator": "seam_gate",
+      "description": "Warns when a film goes back and forth between full-screen footage and full-screen drawn scenes more than twice.",
+      "input": {
+        "timeline": {
+          "visuals": [
+            {"id": "pour", "source": "clips/pour.mp4", "start": 0.0, "end": 3.0},
+            {"id": "hands", "source": "clips/hands.mp4", "start": 6.0, "end": 9.0},
+            {"id": "door", "source": "clips/door.mp4", "start": 12.0, "end": 15.0}
+          ],
+          "beats": [
+            {"id": "diagram-1", "html": "<div id='root' style='background: var(--paper)'><h1>How it works</h1></div>", "start": 3.0, "end": 6.0},
+            {"id": "diagram-2", "html": "<div id='root' style='background: var(--paper)'><h1>Why it matters</h1></div>", "start": 9.0, "end": 12.0}
+          ]
+        }
+      },
+      "expect": {
+        "ok": true,
+        "must_contain_codes": ["taste_medium_mix"]
+      }
+    },
+    {
+      "id": "taste_one_drawn_passage_between_footage_passes",
+      "evaluator": "seam_gate",
+      "description": "A film may leave its footage for one drawn passage without a Taste warning.",
+      "input": {
+        "timeline": {
+          "visuals": [
+            {"id": "pour", "source": "clips/pour.mp4", "start": 0.0, "end": 3.0},
+            {"id": "hands", "source": "clips/hands.mp4", "start": 6.0, "end": 9.0}
+          ],
+          "beats": [
+            {"id": "diagram-1", "html": "<div id='root' style='background: var(--paper)'><h1>How it works</h1></div>", "start": 3.0, "end": 6.0}
+          ]
+        }
+      },
+      "expect": {
+        "ok": true,
+        "exact_codes": []
+      }
+    },
+    {
+      "id": "skill_viral_clone_triggers_and_money_gate",
+      "evaluator": "skill_contract",
+      "description": "Verifies openclips-viral-clone SKILL.md documents Mode A/B graduation, $X.XX Money Gate, and zero retired veo-3.1.",
+      "input": {
+        "skill": "openclips-viral-clone"
+      },
+      "expect": {
+        "exists": true,
+        "must_contain": ["Mode A", "Mode B", "Style Board", "verdict", "plan"],
+        "zero_retired_models": true,
+        "money_gate_two_decimals": true
+      }
+    },
+    {
+      "id": "skill_slot_swap_contract_money_gate",
+      "evaluator": "skill_contract",
+      "description": "Verifies slot-swap-contract.md enforces two-decimal $X.XX estimates and stays_behind firewall.",
+      "input": {
+        "skill": "openclips-viral-clone",
+        "reference": "slot-swap-contract.md"
+      },
+      "expect": {
+        "exists": true,
+        "must_contain": ["stays_behind", "ai_writes"],
+        "zero_retired_models": true,
+        "money_gate_two_decimals": true
+      }
+    },
+    {
+      "id": "skill_openclips_core_no_retired_veo",
+      "evaluator": "skill_contract",
+      "description": "Verifies primary openclips SKILL.md routes viral clones and contains zero retired veo-3.1 recommendations.",
+      "input": {
+        "skill": "openclips"
+      },
+      "expect": {
+        "exists": true,
+        "must_contain": ["openclips-viral-clone", "reuse_from"],
+        "zero_retired_models": true,
+        "money_gate_two_decimals": true
+      }
+    },
+    {
+      "id": "skill_openclips_setup_no_retired_veo",
+      "evaluator": "skill_contract",
+      "description": "Verifies openclips-setup SKILL.md contains zero retired veo-3.1 recommendations.",
+      "input": {
+        "skill": "openclips-setup"
+      },
+      "expect": {
+        "exists": true,
+        "must_contain": ["openclips-viral-clone", "ACCOUNT.md"],
+        "zero_retired_models": true
+      }
+    }
+  ]
+}

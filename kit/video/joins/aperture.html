@@ -1,0 +1,21 @@
+<style>
+  /* A round opening closes on one point of the old shot and opens from a point of the new one. */
+  .j-aperture {
+    --x: calc(var(--from-0) * (1 - var(--after)) + var(--to-0) * var(--after));
+    --y: calc(var(--from-1) * (1 - var(--after)) + var(--to-1) * var(--after));
+    /* Wide open, the edge stands just outside the corner that is farthest from the point. */
+    --open: calc(hypot(max(var(--x), 100 - var(--x)) * var(--wide) / 100, max(var(--y), 100 - var(--y)) * var(--high) / 100) * 1.03);
+    --r: calc(var(--open) * (1 - var(--in) + var(--out)));
+    --rim: calc(var(--short) * .05 * (var(--in) * (1 - var(--in)) + var(--out) * (1 - var(--out))));
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      circle at calc(var(--x) * 1%) calc(var(--y) * 1%),
+      transparent calc(var(--r) - 1px),
+      var(--rim-c) var(--r),
+      var(--rim-c) calc(var(--r) + var(--rim)),
+      var(--c) calc(var(--r) + var(--rim) + 1px)
+    );
+  }
+</style>
+<div class="j-aperture"></div>

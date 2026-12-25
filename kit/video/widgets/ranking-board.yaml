@@ -1,0 +1,25 @@
+widget: ranking-board
+title: Ranking Board
+what: Brand-neutral editorial ranking list / top-N / tier board with synchronized item reveals.
+when: Use for top-3 lists, feature rankings, tier comparisons, or numbered proof breakdowns timed to speech.
+evidence: ADR-0014 — brand-neutral offline video widget catalog using Board CSS tokens and Semantic Anchors.
+presets: [top3, tier, column, podium]
+vars:
+  title:
+    type: string
+    required: false
+    description: Optional header title above the ranking rows.
+  subtitle:
+    type: string
+    required: false
+    description: Optional kicker or subtitle line.
+  preset:
+    type: string
+    required: false
+    default: top3
+    enum: [top3, tier, column, podium]
+    description: Layout preset for the board.
+  items:
+    type: array
+    required: true
+    description: Ordered rows ({rank?, label, sub?, tier?, badge?, at?, at_moment?, during_selection?}).

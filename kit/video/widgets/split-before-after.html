@@ -1,0 +1,360 @@
+<style>
+.w-split-before-after {
+  width: 88%;
+  max-width: 92%;
+  margin: 0 auto;
+  padding: 4% 4.2%;
+  border-radius: 1.6rem;
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  border: 0.14rem solid color-mix(in srgb, var(--ink) 14%, transparent);
+  color: var(--ink);
+  font-family: var(--carry);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  box-sizing: border-box;
+}
+.w-split-before-after .w-sba-title {
+  font-family: var(--display);
+  font-size: 2rem;
+  line-height: 1.1;
+  margin: 0;
+  text-align: center;
+  color: var(--ink);
+}
+.w-split-before-after .w-sba-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+}
+.w-split-before-after .w-sba-pane {
+  padding: 1.15rem 1.05rem;
+  border-radius: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  box-sizing: border-box;
+}
+.w-split-before-after .w-sba-pane.is-before {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  border: 0.1rem solid color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.w-split-before-after .w-sba-pane.is-after {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.w-split-before-after .w-sba-tag {
+  font-family: var(--carry);
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.78;
+}
+.w-split-before-after .w-sba-val {
+  font-family: var(--display);
+  font-size: 2.05rem;
+  font-weight: 800;
+  line-height: 1.08;
+}
+.w-split-before-after .w-sba-note {
+  font-family: var(--carry);
+  font-size: 1.04rem;
+  line-height: 1.28;
+  opacity: 0.86;
+}
+.w-split-before-after .w-sba-verdict {
+  align-self: center;
+  padding: 0.32rem 0.9rem;
+  border-radius: 99rem;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+  font-family: var(--carry);
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+/* A moving seam separates two full-bleed fields when the comparison is the shot. */
+.w-sba-stage { display: contents; }
+.w-sba-turn { display: none; }
+.oc-solo .w-split-before-after {
+  container-type: size;
+  font-optical-sizing: none;
+  word-spacing: .035em;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--paper);
+  --handoff: 1;
+  --drift: 0;
+}
+.oc-solo .w-sba-stage {
+  position: absolute;
+  inset: var(--story-top) var(--story-right) var(--story-bottom) var(--story-left);
+  display: flex;
+  flex-direction: column;
+  gap: 1.7cqmin;
+  text-align: start;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.oc-solo .w-sba-title,
+.oc-solo .w-sba-verdict {
+  z-index: 1;
+  font-size: max(var(--story-min), 5.8cqmin);
+  font-weight: 680;
+  line-height: 1.08;
+  letter-spacing: -.035em;
+  text-align: start;
+  background: none;
+  padding: 0;
+  border-radius: 0;
+}
+.oc-solo .w-sba-verdict {
+  align-self: flex-start;
+  color: var(--on-accent);
+}
+.oc-solo .w-sba-grid {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 0;
+}
+.oc-solo .w-sba-pane.is-before,
+.oc-solo .w-sba-pane.is-after {
+  position: relative;
+  justify-content: center;
+  gap: calc(1.75cqmin * var(--fit, 1));
+  border: 0;
+  border-radius: 0;
+  padding: 1cqmin 0;
+  background: none;
+}
+.oc-solo .w-sba-pane.is-before {
+  transform: translateY(calc((1 - var(--handoff)) * 7%));
+}
+.oc-solo .w-sba-pane.is-after {
+  transform: translateY(calc((1 - var(--handoff)) * 13%));
+}
+.oc-solo .w-sba-pane.is-after::before {
+  content: "";
+  position: absolute;
+  inset: 0 -100cqw -100cqh;
+  background: var(--accent);
+  z-index: -1;
+}
+/* Off-centre engraving moves in opposite directions across the two fields. */
+.oc-solo .w-sba-pane::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 110cqmin;
+  aspect-ratio: 1;
+  top: 0;
+  left: 100%;
+  border-radius: 50%;
+  background: repeating-radial-gradient(closest-side, currentColor 0 .25cqmin, transparent .33cqmin 3cqmin);
+  mask-image: radial-gradient(closest-side, transparent 18%, currentColor 66%, transparent);
+  opacity: .12;
+  transform: translate(calc(-32% - 9% * var(--drift)), -78%);
+}
+.oc-solo .w-sba-pane.is-after::after {
+  top: 100%;
+  transform: translate(calc(-68% + 12% * var(--drift)), -28%);
+}
+.oc-solo .w-sba-tag {
+  display: flex;
+  align-items: center;
+  font-size: max(var(--story-min), calc(5.2cqmin * var(--fit, 1)));
+  font-weight: 680;
+  letter-spacing: -.005em;
+  line-height: 1.1;
+  text-transform: none;
+  opacity: 1;
+}
+.oc-solo .w-sba-tag::before {
+  content: "";
+  flex: none;
+  display: inline-block;
+  height: .105em;
+  width: 1.45em;
+  background: currentColor;
+  margin-inline-end: .48em;
+  vertical-align: .26em;
+}
+.oc-solo .w-sba-val {
+  font-size: max(var(--story-min), calc(20cqmin * var(--fit, 1)));
+  font-weight: 790;
+  line-height: 1;
+  letter-spacing: -.05em;
+  overflow-wrap: normal;
+}
+.oc-solo .w-sba-note {
+  font-size: max(var(--story-min), calc(5.85cqmin * var(--fit, 1)));
+  font-weight: 540;
+  letter-spacing: -.035em;
+  line-height: 1.13;
+  opacity: .92;
+}
+.oc-solo .is-after .w-sba-val,
+.oc-solo .is-after .w-sba-note,
+.oc-solo .w-sba-verdict {
+  clip-path: inset(-10% -3% calc(110% - var(--handoff) * 120%) -3%);
+}
+.oc-solo .w-sba-turn {
+  position: absolute;
+  display: block;
+  width: 13cqmin;
+  aspect-ratio: 1;
+  top: calc(50% + (1 - var(--handoff)) * 6.5%);
+  right: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  border: .45cqmin solid var(--paper);
+  transform: translateY(-50%) rotate(calc(-90deg + 90deg * var(--handoff)));
+}
+.oc-solo .w-sba-turn::before,
+.oc-solo .w-sba-turn::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+}
+.oc-solo .w-sba-turn::before {
+  width: 7%;
+  top: 24%;
+  height: 50%;
+  background: currentColor;
+  transform: translateX(-50%);
+}
+.oc-solo .w-sba-turn::after {
+  width: 26%;
+  aspect-ratio: 1;
+  bottom: 25%;
+  border: solid currentColor;
+  border-width: 0 .85cqmin .85cqmin 0;
+  transform: translateX(-50%) rotate(45deg);
+}
+@container (min-aspect-ratio: 5/4) {
+  .oc-solo .w-sba-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .oc-solo .w-sba-pane.is-before {
+    padding-right: 8cqmin;
+    transform: translateX(calc((1 - var(--handoff)) * 7%));
+  }
+  .oc-solo .w-sba-pane.is-after {
+    padding-left: 8cqmin;
+    transform: translateX(calc((1 - var(--handoff)) * 13%));
+  }
+  .oc-solo .w-sba-pane.is-after::before { inset: -100cqh -100cqw -100cqh 0; }
+  .oc-solo .w-sba-pane.is-before::after { left: 0; }
+  .oc-solo .w-sba-turn {
+    top: 50%;
+    left: calc(50% + (1 - var(--handoff)) * 6.5%);
+    right: auto;
+    transform: translate(-50%, -50%) rotate(calc(-90deg * var(--handoff)));
+  }
+  .oc-solo .w-sba-title { width: 44%; }
+  .oc-solo .w-sba-verdict { width: 44%; align-self: flex-end; }
+}
+
+/* In an uninterrupted portrait sequence the moving field belongs to the
+   whole story. Let the draft recede as the new line takes its place. */
+.beat[data-sequence] .w-split-before-after {
+  --sba-draft: max(0, 1 - 1.8 * var(--handoff));
+  --sba-answer: clamp(0, 2 * var(--handoff) - .48, 1);
+  --sba-accent: color-mix(in srgb, var(--hi-dark) 82%, var(--paper));
+  padding: var(--story-top) var(--story-right) var(--story-bottom) var(--story-left);
+  color: var(--paper);
+}
+.beat[data-sequence] .w-sba-stage {
+  position: relative;
+  inset: auto;
+  height: 100%;
+  padding-block: 2.7cqmin;
+}
+.beat[data-sequence] .w-sba-title,
+.beat[data-sequence] .w-sba-verdict { color: var(--paper); }
+.beat[data-sequence] .w-sba-grid {
+  grid-template-rows: minmax(0, 35fr) minmax(0, 65fr);
+}
+.beat[data-sequence] .w-sba-pane::after,
+.beat[data-sequence] .w-sba-pane.is-after::before,
+.beat[data-sequence] .w-sba-turn::before,
+.beat[data-sequence] .w-sba-turn::after,
+.beat[data-sequence] .w-sba-tag::before { display: none; }
+.beat[data-sequence] .w-sba-pane.is-before {
+  --sba-min: calc(var(--story-min) / .88);
+  color: var(--paper);
+  opacity: calc(.78 + var(--sba-draft) * .22);
+  transform-origin: left center;
+  transform: translateY(calc(var(--sba-draft) * 65% - var(--drift) * 2.5cqmin))
+    scale(calc(.88 + var(--sba-draft) * .12));
+  clip-path: inset(0 -.2em calc(100% * var(--retire, 0)) -.2em);
+}
+.beat[data-sequence] .is-before .w-sba-val {
+  font-size: max(var(--sba-min), calc(11.8cqmin * var(--fit, 1)));
+  letter-spacing: -.035em;
+}
+.beat[data-sequence] .w-sba-pane.is-after {
+  color: var(--paper);
+  transform: translateY(calc((1 - var(--sba-answer)) * 2% + (.5 - var(--drift)) * 4cqmin - var(--retire, 0) * 10%));
+  clip-path: inset(0 -.2em calc(100% - var(--sba-answer) * 100%) -.2em);
+}
+.beat[data-sequence] .is-after .w-sba-val,
+.beat[data-sequence] .is-after .w-sba-note { clip-path: none; }
+.beat[data-sequence] .is-after .w-sba-val {
+  font-size: max(calc(var(--story-min) / .93), calc(15cqmin * var(--fit, 1)));
+  color: var(--sba-accent);
+  line-height: 1.06;
+  transform-origin: left center;
+  transform: scale(calc(.93 + .07 * var(--drift)));
+}
+.beat[data-sequence] .w-sba-val { white-space: pre-line; }
+.beat[data-sequence] .is-after .w-sba-val::first-line { color: var(--paper); }
+.beat[data-sequence] .w-sba-tag,
+.beat[data-sequence] .w-sba-note {
+  font-size: max(var(--sba-min, var(--story-min)), calc(5.5cqmin * var(--fit, 1)));
+}
+.beat[data-sequence] .is-after .w-sba-tag { font-size: max(var(--story-min), 5.7cqmin); color: var(--sba-accent); }
+.beat[data-sequence] .w-sba-turn {
+  top: 35%;
+  left: 0;
+  width: 100%;
+  height: .39cqmin;
+  border: none;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--sba-accent) 65%, transparent);
+  transform-origin: left;
+  transform: scaleX(calc(clamp(0, 3 * var(--handoff) - 1.4, 1) * (1 - var(--retire, 0))));
+}
+</style>
+<div class="w-split-before-after" data-widget="split-before-after">
+  <div class="w-sba-stage">
+    {{title_html}}
+    <div class="w-sba-grid">
+      <div class="w-sba-pane is-before">
+        <div class="w-sba-tag">{{before_label}}</div>
+        <div class="w-sba-val">{{before_value}}</div>
+        {{before_note_html}}
+      </div>
+      <div class="w-sba-pane is-after" data-reveal-at="{{after_at}}">
+        <div class="w-sba-tag">{{after_label}}</div>
+        <div class="w-sba-val">{{after_value}}</div>
+        {{after_note_html}}
+      </div>
+      <i class="w-sba-turn" aria-hidden="true"></i>
+    </div>
+    {{verdict_html}}
+  </div>
+</div>

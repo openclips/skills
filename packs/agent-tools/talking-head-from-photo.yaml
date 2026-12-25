@@ -1,0 +1,236 @@
+# One Agent Tool (ADR-0017). Everything that is said about it anywhere is made from this file. A price never stands here.
+slug: talking-head-from-photo
+mcp_name: generate_talking_head
+order: 5
+status: tested           # draft | held | tested. "live" is the site's word and is kept there
+accepted: >-
+  Second build, 25 December 2026. The line that was fixed before the test was not met in the first look: a fresh tester believed
+  two of the three films, and in the third one closed white teeth looked false for moments. A second film of the same woman had the same fault and a smeared mouth for a fifth of a second. The owner watched and heard the
+  films and released the tool all the same. Known besides: fingers are cut off at the edge for moments, the lips missed one m, and
+  a film can begin with a slightly open mouth. Every word of the three scripts was in the transcripts.
+
+title:
+  en: Make a person in a photo speak
+  es: Hacer hablar a la persona de una foto
+does:
+  en: Takes a photo of one person and a script, and returns a finished film in which that person says every word of it, with the voice, the lips and a picture for the cover.
+  es: Toma la foto de una persona y un guion, y devuelve un video terminado en el que esa persona dice cada palabra, con la voz, los labios y una imagen para la portada.
+user_says:
+  en: Make our founder say this text in German.
+  es: Haz que la persona de esta foto diga este texto.
+
+use_when:
+  - A founder, a seller or a presenter should speak to the camera, and nobody can film it.
+  - A text is needed as a spoken video in another language than the person speaks.
+  - A finished voice recording needs a face.
+not_for:
+  - want: A finished video in another language
+    use: a tool that translates a video, because this one starts from a still photo and makes a new film
+  - want: An ad for a product from the link of its page
+    use: video-ad-from-product-link, because nobody holds or shows a product here
+  - want: Somebody who walks, points at things or uses a product, or two people who talk
+    use: the openclips skill, because this one keeps one person in the frame of the photo
+  - want: Work in another program that the person names, such as one they have bought
+    use: that program, and do not offer this as a second way
+
+input:
+  - name: input
+    type: file
+    required: true
+    accepts: [jpg, png, webp, heic]
+    what: The photo of one person who looks towards the camera, with closed lips. Look at it first. When a hand, a cup, a microphone or a mask covers the mouth, ask for another photo, because the command cannot see that. The best one is taken beside a window, so that one half of the face is brighter.
+options:
+  - name: script
+    type: string
+    required: false
+    what: The words that are said, exactly as the person gave them, or the path of a .txt file with them. Needed, unless there is a recording. Only what is said aloud, so no "[smiles]" and no "HOOK:". Never shorten it, translate it or correct it without asking.
+  - name: voice
+    type: string
+    required: false
+    what: Needed with a script. Look at the photo and take the one that fits, woman, man, older-woman, older-man, young-woman or young-man. For another one, give a voice of the model by its name, such as George. A wrong name lists them all.
+  - name: language
+    type: string
+    required: false
+    what: Needed with a script. The language it is written in, en, es, fr, de, it, pt, ja, ko or hi. Nothing is translated here. For any other language, take a recording.
+  - name: say
+    type: string
+    required: false
+    what: How a name, a price or an address is said, when the voice could get it wrong, such as "Quiroga=Kee-ROH-gah; 9:30=half past nine". Left what the script has, right how it sounds, a semicolon between two.
+  - name: delivery
+    type: string
+    required: false
+    default: natural
+    allowed: [natural, calm, explaining, selling, lively]
+    what: How it is spoken. Only natural was tried.
+  - name: recording
+    type: path
+    required: false
+    what: A finished recording of a voice, in the place of the script. The lips follow it, in any language, and it has to be the only voice in the file. Then leave voice, language, say and delivery out.
+  - name: shape
+    type: string
+    required: false
+    default: own
+    allowed: [own, "9:16", "4:5", "1:1", "16:9"]
+    what: Own keeps the whole photo. The others cut it around the head and never squeeze it. Ask where the film goes. Reels, TikTok, Shorts and Stories want 9:16.
+  - name: quality
+    type: string
+    required: false
+    default: 1080p
+    allowed: [draft, 1080p, 2k]
+    what: 1080p is for the film that people see. 2k costs almost half more, and on a phone nobody sees the difference. A draft costs less than half and comes from a simpler model. Its face looks less real, so take it only to try a text.
+  - name: light
+    type: string
+    required: false
+    default: own
+    allowed: [own, side]
+    what: Side puts daylight from one side on the photo before the film, for one picture more. The person stays the same, and sees the picture first. Offer it when the command says that the light is flat.
+  - name: proof
+    type: string
+    required: false
+    allowed: [good, again]
+    what: The person's word on the voice, or on the photo in its new light, when the command has stopped for it. `good` goes on, and `again` has it made once more under the same yes.
+  - name: because
+    type: string
+    required: false
+    what: What is wrong, beside `--proof again`. Beside `good` it is needed only when the command had a doubt.
+  - name: output
+    type: path
+    required: false
+    what: Where the film goes, as .mp4. The picture for the cover gets the same name. Without it, both lie beside the photo.
+output:
+  type: file
+  format: mp4 and jpg
+  names: anna-speaks.mp4 and anna-speaks.jpg
+  what: One MP4 that plays everywhere, in the photo's shape and colors, at the loudness of a phone video, and a JPG for its cover.
+limits:
+  source: https://api.openclips.ai/api/workspaces/{workspace_id}/catalog/ (models, fields and agentNotes of the model)
+  with_price: >-
+    No machine can judge a voice, so listen to it yourself. Watch the film to the end before you publish it, above all the teeth and the hands.
+  longest: {seconds: 120, of: the film}   # what the model makes. A test holds it against the model's record
+  # The site prints `said` to a person, and `for_agents` only where agents read
+  for_agents:
+    - Settle each warning before you ask for the yes. When the person says how something sounds, put it into --say, such as --say "9:30=half past nine", and ask for the price again.
+    - When the light is flat, tell the person what that means and offer both ways, a photo beside a window for nothing, or --light side for one picture more.
+    - After the yes it stops at the voice, and with --light side at the photo before that. Give the person the file. When they said that you should go straight on, listen or look yourself as far as you can, and go on.
+    - The words are checked in the voice, before the film is paid. When some are missing or wrong, do not go on without the person.
+    - When teeth look false, do not offer to film the same words again. We did that once, and they came back at the same words.
+    - Give the JPG as the cover when you post the film. The parts of the price stand in `estimate`, and it is the most that it can cost. A shorter voice costs less.
+  said:
+    - Each change to the words, the voice or the photo after the film is made is a new film with its own price.
+    - Before you pay you see the length as a range, because the voice decides how long it takes. The film costs by its whole seconds. With the command you never pay more than you said yes to. In the chat, the voice and the film have a price and a yes each.
+    - The photo decides how real the film looks. Take it beside a window, with closed lips and without a filter.
+    - We have tried films of up to ten seconds, in English, Spanish and German, at 1080p and from a script. Nobody has run the command yet with a recording of your own, in 2k, as a draft or for longer films, and it says so before the price. The service allows two minutes.
+    - The person moves the hands while talking, as people do, also when the photo shows none. The edge of the picture can cut a hand off for a moment.
+    - Closed teeth show for moments while somebody talks, in our seven films in about one frame of ten. With one woman it was one of five, and her teeth looked false. Look at the mouth before you publish.
+    - Writing in the photo can change while the film plays. Use a photo without writing, or look there before you publish.
+    - We have not tried drawings, paintings or animals.
+
+command:
+  run: openclips talking-head-from-photo --input anna.jpg --script "Hi, I am Anna. We bake every morning at five." --voice woman --language en --shape 9:16
+  approve: openclips talking-head-from-photo --input anna.jpg --script "Hi, I am Anna. We bake every morning at five." --voice woman --language en --shape 9:16 --approve <estimate> --said "<the person's own words>"
+  example: openclips talking-head-from-photo --input founder.jpg --script script.txt --voice older-man --language en --say "Kora Linen=KOH-rah Linnen"
+hosted:
+  status: today          # today: generic names | named: the tool has its own name on the hosted server
+  server: https://mcp.openclips.ai
+  steps:
+    - tool: upload_media
+      when: The photo is on the person's device.
+      send: {workspace_id: 1234, slots: [{key: photo, label: The photo of the person who speaks, accept: image}]}
+      gives: uploadSlot. The person picks the file in the panel.
+    - tool: await_media_upload
+      when: After upload_media.
+      send: {workspace_id: 1234, upload_slot: <uploadSlot>}
+      gives: The creative id of the photo. The film gets the photo's shape, so ask for an upright photo when it goes to Reels or TikTok.
+    - tool: preview_cost
+      when: Before the voice, with the final words. Show its price, say that the film comes after it with a price of its own for each second of the voice, and wait for the yes to the voice.
+      send: {workspace_id: 1234, family: marketplace_proxy, body: {model: eleven-v4, prompt: <the script word for word>, params: {voiceName: Sarah, languageCode: en, tone: testimonial, outputFormat: mp3_44100_192}}}
+      gives: tokenCost of the voice. A man is Chris, an older woman Alice, an older man Bill, a young woman Jessica, a young man Will.
+    - tool: generate_marketplace_audio
+      when: Once, after the yes to the voice.
+      send: {workspace_id: 1234, model: eleven-v4, prompt: <the same script>, params: {voiceName: Sarah, languageCode: en, tone: testimonial, outputFormat: mp3_44100_192}}
+      gives: The id of the voice. Wait for it with wait_for_creative, and give the person its link, so that they hear it before the film has a price.
+    - tool: preview_cost
+      when: Before the film, when the person likes the voice. Show the price, and wait for a second yes.
+      send: {workspace_id: 1234, family: marketplace_proxy, body: {model: heygen-avatar-6, prompt: "", images: [5678], audioUrls: [<the link of the voice>], params: {resolution: 1080p, motionExpressiveness: less}}}
+      gives: tokenCost of the film. Leave the prompt empty. In our test, words for the movement made the person turn away and keep the mouth shut.
+    - tool: generate_marketplace_video
+      when: Once, after the yes to the film.
+      send: {workspace_id: 1234, model: heygen-avatar-6, prompt: "", images: [5678], audioUrls: [<the link of the voice>], params: {resolution: 1080p, motionExpressiveness: less}}
+      gives: The id of the new creative.
+    - tool: wait_for_creative
+      when: Until it is no longer processing. It takes a minute or two.
+      send: {workspace_id: 1234, creative_id: 5679}
+      gives: The link to the film.
+  marked: true           # an account that never bought anything gets the file with a watermark
+  differs: The command cuts the photo to a shape, refuses a photo or a script that cannot work, measures the light on the face, checks every word of the voice with a transcript, gives the voice a short silence at both ends, brings the sound to the usual loudness, and adds a picture for the cover. The hosted film comes as the model makes it, and nobody has compared its words.
+
+models:
+  first: openclips-avatar-6
+  fallback: null
+  reasons:
+    openclips-avatar-6: It keeps the skin, the hair and the cloth of the photo. Beside it, the model that we used before looked painted, with red spots on the cheeks. At 1080p nobody can tell it from 2k on a phone.
+    openclips-voice: It speaks the script before the film is made, so the person hears it and a machine checks its words while a mistake still costs next to nothing.
+    openclips-scribe: Hears the voice, so that a missing word is found before the film is paid.
+    gpt-image-2.6-sunburst: Puts daylight from one side on a flat photo and leaves the person as they are. In our test each mole and each line stayed.
+    p-video-2-pro-avatar: Makes the draft, for less than half the price.
+price:
+  source: preview_cost
+  body: {family: marketplace_proxy, body: {model: heygen-avatar-6, prompt: "", images: [<address of the photo>], audioUrls: [<the link of the voice>], params: {resolution: 1080p, motionExpressiveness: less}}}
+  basis: by the size of the film and each started second of the voice. Before the voice is there, the price is the one of the longest that it can be, so it is the most that you pay. The voice, with one more reading if you do not like the first, and the transcript that checks its words come on top and cost very little. A new light on the photo is one picture, or two if the first is not right
+consent: none
+work: talking_head       # the module in adapters/ that checks the photo and the words and finishes the film
+steps:
+  - id: light
+    does: image
+    model: gpt-image-2.6-sunburst
+    needs: []
+    what: the photo in its new light
+    look: {most: 2, word: proof, why: because, person: true}   # the person sees it before anything else is paid
+  - id: voice
+    does: voice
+    model: openclips-voice
+    needs: []
+    what: the voice
+    look: {most: 2, word: proof, why: because, after: heard, person: true}   # the person hears it, with its words checked, before the film is paid
+  - {id: heard, does: speech, model: openclips-scribe, needs: [voice], what: the transcript that checks its words, may_fail: true}
+  - {id: film, does: presenter, model: openclips-avatar-6, needs: [light, voice], what: the film}
+  - {id: draft, does: talking_head, model: p-video-2-pro-avatar, needs: [light, voice], what: the draft of the film}
+paid_options: [script, voice, language, say, delivery, recording, shape, quality, light]   # every option but the place of the file changes the film
+
+checks:
+  - id: words_said
+    what: Every word of the script is in a transcript of the voice, in its order, none was added, and the film speaks with that voice
+  - id: length
+    what: The film is as long as its speech, with at most half a second of silence before it and one second after it
+  - id: loudness
+    what: The sound is at -14 LUFS, within one, and its peaks stay under -1 dB
+  - id: same_person
+    what: The face at the end of the film, and in the photo with the new light, is the face of the photo
+  - id: skin_color
+    what: The skin has the photo's color, and it does not flicker
+  - id: shape_kept
+    what: The film has the shape that was asked for, the head is whole and nothing is squeezed
+  - id: lips_in_time
+    what: The lips close within two pictures of an m, b or p
+  - id: plays_everywhere
+    what: H.264 with yuv420p and AAC, and the index at the start of the file
+errors:
+  - when: The photo shows no face, two faces, a face from the side, a small one, or one that is cut off
+    do: Nothing was paid. Do what `fix` says, or ask for another photo. With two faces, ask who should speak, and cut the photo to that person yourself.
+  - when: The script holds something that is not said, such as "[smiles]" or "HOOK:"
+    do: Nothing was paid. Take out what is plainly a direction and tell the person. When it could be meant to be said, ask.
+  - when: The command cannot check the language, such as Serbian, Croatian, Montenegrin, Dutch or Polish
+    do: Nothing was paid. Say so, and do not try a language that is near to it. With a recording in that language, use --recording.
+  - when: The script is too long
+    do: Nothing was paid, and nothing was cut. Tell the person how many words fit. Offer two films, or ask what may go.
+  - when: The answer names words that the transcript lacks or heard differently
+    do: The film is not paid yet. Tell the person the words and the seconds, and let them listen there. A name or a number in "another spelling" is often right. For a real mistake, take `--proof again`, or --say with a new price.
+  - when: No key is set
+    do: Ask the person to make a key at https://openclips.ai/settings/api and to set OPENCLIPS_API_KEY themselves. Never ask for it in the chat. Without a key, take the hosted route.
+  - when: The credits are not enough
+    do: An API key spends top-up credits only. Say that, and offer the hosted route, which also spends plan and sign-up credits.
+  - when: The exit code is 3 after a yes, and `state` is running
+    do: The film is still being made, or finished on this computer, which takes about as long as a long film plays. Make the same call again. It is not paid twice.
+  - when: The service made no film
+    do: Ask for the price again, with the command without its yes or with preview_cost, and wait for a new yes. The last one is used up.
+related: [add-captions-to-video, video-ad-from-product-link, extend-video]   # other tools that are released
