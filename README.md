@@ -14,6 +14,7 @@
   <a href="https://github.com/openclips/skills/blob/main/packs/README.md"><img src="https://img.shields.io/badge/style%20packs-24-0f766e.svg" alt="Style Packs" /></a>
   <a href="#the-9-tools"><img src="https://img.shields.io/badge/MCP%20tools-9-2f62f5.svg" alt="MCP Tools" /></a>
   <a href="https://glama.ai/mcp/servers/openclips/skills"><img src="https://glama.ai/mcp/servers/openclips/skills/badges/score.svg" alt="Glama MCP Server" /></a>
+  <a href="https://www.tensorblock.co/mcp/servers/openclips-ai-mcp-8576a008"><img src="https://mcp-index.tensorblock.co/v1/servers/openclips-ai-mcp-8576a008/badge.svg" alt="Indexed on TensorBlock MCP Index" /></a>
 </p>
 
 <p align="center">
