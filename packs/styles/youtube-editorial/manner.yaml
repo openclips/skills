@@ -1,0 +1,29 @@
+version: 1
+production_grammar: longform_presenter
+pacing:
+  cuts_per_minute: 22
+  shot_seconds_min: 0.6
+  shot_seconds_max: 8.0
+  pause_max_s: 0.35
+captions:
+  enabled: false
+  words_per_block: 4
+  style: boxed-chip
+  position: lower-safe
+transitions:
+  default: hard-cut
+  cover_rush_s: 0.5
+  cover_settle_s: 1.5
+sound:
+  music_energy: low
+  duck_db: -18
+  master_lufs: -14
+  sfx_policy: minimal
+  native_audio: mute
+hooks:
+  max_words: 12
+  preferred_kinds:
+    - how-did-it-happen
+    - either-or-question
+    - myth-correction
+    - visual-payoff-preview

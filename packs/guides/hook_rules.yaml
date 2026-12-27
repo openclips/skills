@@ -1,0 +1,205 @@
+# Declarative Video Hook, Script Craft, Copy-Test, and Shot Continuity Rules (`packs/guides/hook_rules.yaml`).
+# Read by `core/hooks.py` via `core/data.py:hook_rules()`.
+version: 1
+
+goals:
+  - views
+  - follows
+  - trust
+  - leads
+
+# 5 Eugene Schwartz buyer awareness stages (controls what enters Line 1 vs. body).
+awareness_stages:
+  - unaware
+  - problem_aware
+  - solution_aware
+  - product_aware
+  - most_aware
+
+formulas:
+  - PAS
+  - BAB
+  - AIDA
+  - paradox-payoff
+  - problem-proof-payoff
+
+# 11 canonical hook mechanisms.
+hook_mechanisms:
+  - curiosity_gap
+  - contrarian
+  - stakes_cost
+  - specificity_numbers
+  - identity_callout
+  - in_media_res
+  - mistake_negativity
+  - transformation
+  - question
+  - timeliness_fomo
+  - authority_proof
+
+# 7 STEPPS share triggers.
+share_triggers:
+  - identity
+  - high_arousal_emotion
+  - social_currency
+  - practical_value
+  - relatability
+  - triggers
+  - story
+
+# 6-axis hook rubric (0..2 per axis, max 12) with Truth and Pull hard gates.
+rubric_axes:
+  - gap
+  - specificity
+  - truth
+  - fit
+  - voice
+  - pull
+
+rubric_scale:
+  min: 0
+  max: 2
+
+hard_gates:
+  - truth
+  - pull
+
+hard_gate_min: 1
+
+# Copy-test guard: reject 4+ consecutive words copied verbatim from a reference transcript.
+copy_test:
+  min_overlap_words: 4
+
+# Frame-0 three-channel hook limits (visual + spoken + on-screen text).
+frame0:
+  max_on_screen_words: 6
+  max_spoken_hook_words: 16
+  max_overlap_ratio: 0.70
+
+banned_openers:
+  en:
+    - hey everyone
+    - hey guys
+    - welcome back
+    - welcome to
+    - in this video
+    - today we're going to
+    - today i want to
+    - have you ever wondered
+    - imagine
+    - once upon a time
+    - did you ever wonder
+    - let me tell you
+  es:
+    - hola a todos
+    - hola a todas
+    - hola amigos
+    - hola chicos
+    - bienvenidos
+    - bienvenidos a mi canal
+    - bienvenidos de nuevo
+    - en este video
+    - en este vídeo
+    - hoy les voy a
+    - hoy os voy a
+  bhs:
+    - ćao svima
+    - cao svima
+    - zdravo svima
+    - pozdrav svima
+    - dobrodošli u
+    - dobrodosli u
+    - u ovom videu
+    - danas ćemo pričati
+    - danas cemo pricati
+    - danas pričamo
+    - da li ste se ikada zapitali
+    - zamislite
+
+banned_ai_phrases:
+  en:
+    - little did they know
+    - here's the thing
+    - what happened next will shock you
+    - delve
+    - tapestry
+    - testament
+    - game-changer
+    - game changer
+    - take it to the next level
+    - with just a few clicks
+    - the possibilities are endless
+    - unlock the power of
+    - elevate your
+    - unleash your
+    - in today's fast-paced world
+  bhs:
+    - otključajte moć
+    - otkljucajte moc
+    - podignite vaš
+    - podignite vaše
+    - podignite vašu
+    - podignite vas
+    - podignite vase
+    - revolucionirajte
+    - u današnjem brzom svijetu
+    - u danasnjem brzom svetu
+    - ono što se desilo sljedeće će vas šokirati
+    - sa samo nekoliko klikova
+    - mogućnosti su beskrajne
+
+# Strong numeric/stat claims that must be grounded in verified Account facts (`FACTS`).
+unsourced_stat_pattern: '(?:[$€£]\s*\d+(?:[.,]\d+)?|\b\d+(?:[.,]\d+)?\s*(?:%|×|[$€£]|(?:percent|posto|odsto|x|million|billion|miliona|milijardi)\b))'
+stat_units:
+  percent: ['%', percent, posto, odsto]
+  multiplier: ['×', x]
+  million: [million, miliona]
+  billion: [billion, milijardi]
+
+# Script preflight. Pace inherits hooks.md item 16. Structural checks are advisory.
+# Offline fixtures in tests/test_script_preflight.py exercise each cue and timing boundary.
+script:
+  wpm_tolerance: 0.10
+  beat_tolerance_s: 0.5
+  showcase_run: 4
+  unchanged_visual_run: 3
+  hook_roles: [hook, opener]
+  payoff_roles: [payoff, payoff_cta, resolution, reveal]
+  ask_roles: [cta, ask, payoff_cta]
+  compare_roles: [hook, setup, stakes, tension, problem, promise, escalation, item, step, mechanism, proof, payoff, payoff_cta, reveal, cta]
+  placeholder_visuals: [b-roll, broll, cutaway, stock footage, show product, screen recording, logo, presenter, talking head, tbd, snimak ekrana, proizvod]
+  unsupported_promises:
+    en: [completely free, totally free, free forever, guaranteed results, guaranteed to, no credit card required, goes viral, guaranteed sales]
+    bhs: [potpuno besplatno, zauvijek besplatno, zauvek besplatno, garantovani rezultati, bez kreditne kartice]
+
+# Supplements, health and beauty results: a made-up speaker who says that they take the product, or what it did
+# for them, is an invented testimonial. `products` finds such a product in the words of the plan, its Cast and the
+# Account. `first_person` finds the lines, one sentence at a time and never in a question. Both are regular
+# expressions over lower-case text. Other languages follow the same rule in `direct.md`, which nothing measures.
+testimony:
+  products:
+    en: '\b(?:(?:dietary|food|hair|sleep|sports?|herbal) supplements?|supplements?(?! (?:the|your|our|this|that|a|an|with|it)\b)|multivitamins?|vitamins?|probiotics?|prebiotics?|collagen|creatine|ashwagandha|melatonin|biotin|magnesium|omega[- ]?3|fish oil|retinol|minoxidil|(?:whey|protein) (?:protein|powder|shake)|nootropics?|weight[- ]loss|fat[- ]burn(?:er|ing)|hair[- ](?:loss|growth|regrowth)|anti[- ]?ag(?:e?ing)|skin[- ]?care|serums?|sunscreens?|shampoos?|(?:face|skin|hair|eye|body|night|day) (?:cream|oil|lotion|mask)|moisturi[sz]ers?|acne (?:cream|gel|treatment|patch(?:es)?)|anti[- ]?wrinkle|medicines?|medications?|tablets? (?:once|twice|a day|per day|daily))\b'
+    bhs: '\b(?:suplement\w*|dodata?k\w* (?:ish?rani|prehrani)|(?:multi)?vitamin\w*|probiotik\w*|kolagen\w*|kreatin\w*|melatonin\w*|biotin\w*|magnezij\w*|omega[- ]?3|ribljeg? ulj\w*|retinol\w*|mršavljenj\w*|opadanj\w* kose|rast\w* kose|serum\w*|šampon\w*|losion\w*|(?:krem\w*|ulj\w*|mask\w*) za (?:lice|kožu|kosu|tijelo|telo|sunčanje)|njeg\w* kože|protiv (?:akni|bora)|lijek\w*|lek(?:a|ovi|ova)?)\b'
+  first_person:
+    en:
+      # Taking a cap off, taking it out of the box and using a code are things done on camera, not use of the product.
+      - "\\bi(?:'ve| have|'m| am|'d| had)? (?:(?:just|now|also|only|always|usually|finally|actually|recently|still|been|have|started|began|start|keep|kept) )*(?:take|took|taken|taking|use|used|using|try|tried|trying|drink|drank|drinking|apply|applied|applying|swear by|switched to)\\b(?!(?: [\\w']+){0,4} (?:off|out|apart|code|link|app|photo|picture|look|closer)\\b)"
+      - "\\bbeen (?:\\w+ )?(?:taking|using|drinking|applying|trying|on (?:it|this|these|them|the))\\b"
+      - "\\bi put (?:it|this|these|them) on (?:every|each|at|in|before|after|twice|once|daily|my)\\b"
+      - "\\bi(?:'ve| have|'d| had)? (?:(?:just|already|finally|actually|really|even) )*(?:lost|gained|noticed|felt|slept|sleep better|(?:feel|look|wake up) (?:so |much |more |less |a lot )*(?:better|great|amazing|good|younger|lighter|stronger|rested|refreshed|energi[sz]ed|bloated|tired)|stopped (?:losing|shedding|breaking)|dropped (?:\\w+ ){0,3}(?:pounds?|lbs|kilos?|kg|sizes?))\\b"
+      - "\\bmy (?:\\w+ )?(?:hair|hairline|scalp|skin|face|acne|wrinkles|gut|stomach|digestion|bloating|belly|weight|joints?|knees?|back(?! (?:pocket|pack|yard|seat))|sleep|energy|mood|nails|lashes|hormones|doctor)\\b"
+      - "\\b(?:works?|worked|working|changed|helps?|helped|did|does)(?: \\w+){0,3} for me\\b|\\b(?:helped|changed|saved|cured) me\\b|\\bmy (?:\\w+ )?(?:routine|stack|results?)\\b"
+    bhs:
+      - "\\b(?:uzimam|p(?:op)?ijem|nanosim|mažem|isprobavam|osjećam|osećam)\\b"
+      - "\\bkoristim (?:\\w+ )?(?:ga|je|ih|ovo|ovaj|ovu|već|svak\\w*|redovno|od|prije|pre|poslije|posle|ujutr\\w*|uveč\\w*|naveč\\w*)\\b|\\b(?:ga|ih) (?:\\w+ )?koristim\\b"
+      - "\\b(?:počela?|počeo|probala?|probao|isprobala?|isprobao|koristila?|koristio|uzimala?|uzimao|pila|pio|smršala?|smršao|primijetila?|primijetio|primetila?|primetio) sam\\b"
+      - "\\bsam (?:\\w+ ){0,2}(?:počela?|počeo|probala?|probao|isprobala?|isprobao|koristila?|koristio|uzimala?|uzimao|pila|pio|smršala?|smršao|primijetila?|primijetio|primetila?|primetio)\\b"
+      - "\\bmo(?:j|ja|je|ju|joj|jim|ji|jih|jem|jeg) (?:\\w+ )?(?:kos(?:a|e|i|u|om)|kož\\w*|lic(?:e|a|u|em)|san|sna|ten\\w*|energij\\w*|zglob\\w*|kolj?en\\w*|stomak\\w*|kilaž\\w*|nokt\\w*|rezultat\\w*|rutin\\w*)\\b"
+      - "\\b(?:kosa|koža|lice|ten|san|stomak|nokti) (?:mi|nam)\\b|\\bmi (?:se |je |su )?(?:kosa|koža|lice|ten|san|stomak|nokti)\\b"
+      - "\\b(?:meni (?:je )?pomogl\\w*|pomogl\\w* mi|kod mene)\\b"
+
+# Required fields for every shot entry in `brief.continuity` (Payoff-first + Shot Continuity Gate).
+continuity_required_fields:
+  - initial_state
+  - dominant_action
+  - completed_end_state

@@ -1,0 +1,282 @@
+{
+  "version": 2,
+  "slug": "one-photo-worlds",
+  "source": "catalog_recipe",
+  "accepted_count": 0,
+  "evidence": {
+    "measured": "One local Reference study on 2026-12-20. Visual, framing, motion and Audio DNA observations describe the Reference. Mixed audio gives no stem levels.",
+    "authored": "The Board palette, script rate, beat map and replacement slots describe the original edit. A panel change can occur within a shot.",
+    "duration_s": 64.97,
+    "fps_rational": "30/1",
+    "frame_count": 1949,
+    "automatic_cuts": {
+      "cut_count": 17,
+      "cuts_per_min": 15.7,
+      "cut_times_s": [
+        5.9,
+        7.7,
+        11.667,
+        13.433,
+        15.933,
+        18.833,
+        20.1,
+        21.1,
+        26.167,
+        27.267,
+        29.1,
+        32.067,
+        35.2,
+        41.567,
+        52.333,
+        54.4,
+        64.1
+      ],
+      "median_shot_s": 2.7,
+      "avg_cut_interval_s": 3.609
+    }
+  },
+  "duration_s": 64.967,
+  "clone_mode": "talking_head_edit_clone",
+  "framing_mode": "three_comparisons_then_lower_presenter_9x16",
+  "target_wpm": 178.2,
+  "avg_cut_interval_s": 3.609,
+  "hook_window_s": 5.15,
+  "hook_style": "Play a transformed scene immediately. Expose the original while the moving detail remains visible.",
+  "visual_look": {
+    "frames": 24,
+    "luma": 152.4,
+    "contrast": 63.6,
+    "saturation": 0.131,
+    "bw_share": 0.0,
+    "warmth": 9.7,
+    "surface_polarity": "light",
+    "dominant_hexes": [
+      "#F8F8F8",
+      "#080808",
+      "#888888",
+      "#B8A888"
+    ]
+  },
+  "framing": {
+    "samples": 24,
+    "face_samples": 18,
+    "median_eye_y_pct": 78.2
+  },
+  "caption_band": {
+    "detected": false
+  },
+  "motion_energy": {
+    "frames": 24,
+    "mean_energy": 56.19,
+    "p90_energy": 152.53,
+    "still_share": 0.0
+  },
+  "camera_motion": {
+    "sampled_pairs": 112,
+    "sample_interval_s": 0.5,
+    "sample_width_px": 240,
+    "mean_flow_px": 2.84,
+    "p90_flow_px": 5.82,
+    "jitter_index": 0.5,
+    "static_frame_pct": 8.0,
+    "whip_spikes": [
+      {
+        "t_s": 2.0,
+        "flow_px": 15.68
+      },
+      {
+        "t_s": 7.5,
+        "flow_px": 10.29
+      }
+    ],
+    "camera_style": "cinematic_controlled_motion"
+  },
+  "audio_dna": {
+    "has_audio": true,
+    "integrated_lufs": -14.1,
+    "lra": 1.6,
+    "relative_levels_db": [
+      0.2,
+      -1.0,
+      0.3,
+      0.1,
+      0.1,
+      0.0,
+      0.4,
+      -0.2
+    ],
+    "archetype": "Voice with scene sound, a light instrumental bed and crisp selection cues. Tempo unresolved."
+  },
+  "blueprint": {
+    "clone_mode": "talking_head_edit_clone",
+    "framing_mode": "three_comparisons_then_lower_presenter_9x16",
+    "duration_s": 64.967,
+    "hook_mechanism": "in_media_res",
+    "hook_window_s": 5.15,
+    "hook_mechanic": "Play a transformed scene immediately. Expose the original while the moving detail remains visible.",
+    "beat_map": [
+      {
+        "t0_s": 0,
+        "t1_s": 5.15,
+        "role": "hook",
+        "visual": "Enter the first world in motion. Compare with the original at 1.35 s."
+      },
+      {
+        "t0_s": 5.15,
+        "t1_s": 10.3,
+        "role": "escalation",
+        "visual": "Change the setting. Bring back the original at 6.50 s."
+      },
+      {
+        "t0_s": 10.3,
+        "t1_s": 15.55,
+        "role": "proof",
+        "visual": "Show the third world. Expose the same landmark at 11.64 s."
+      },
+      {
+        "t0_s": 15.55,
+        "t1_s": 18.7,
+        "role": "mechanism",
+        "visual": "Bring back the original and point to the shared detail."
+      },
+      {
+        "t0_s": 18.7,
+        "t1_s": 21.65,
+        "role": "setup",
+        "visual": "Group the three results around the single input."
+      },
+      {
+        "t0_s": 21.65,
+        "t1_s": 24.5,
+        "role": "step",
+        "visual": "Trace the edge or contact point that stays fixed."
+      },
+      {
+        "t0_s": 24.5,
+        "t1_s": 26.1,
+        "role": "stakes",
+        "visual": "Point out a mismatch that would break the illusion, such as a drifting shadow."
+      },
+      {
+        "t0_s": 26.1,
+        "t1_s": 32.2,
+        "role": "step",
+        "visual": "Demonstrate one change to the lighting, angle or placement and its visible effect."
+      },
+      {
+        "t0_s": 32.2,
+        "t1_s": 35.85,
+        "role": "step",
+        "visual": "Choose the original and mark one easy-to-spot detail."
+      },
+      {
+        "t0_s": 35.85,
+        "t1_s": 39.03,
+        "role": "proof",
+        "visual": "Enlarge the exact starting composition."
+      },
+      {
+        "t0_s": 39.03,
+        "t1_s": 44.9,
+        "role": "mechanism",
+        "visual": "Match the crops and toggle the setting around the fixed detail."
+      },
+      {
+        "t0_s": 44.9,
+        "t1_s": 49.15,
+        "role": "reveal",
+        "visual": "Compare all three results and explain the opening choice."
+      },
+      {
+        "t0_s": 49.15,
+        "t1_s": 55,
+        "role": "step",
+        "visual": "Show how one element of the surroundings moves around the subject."
+      },
+      {
+        "t0_s": 55,
+        "t1_s": 58.8,
+        "role": "payoff",
+        "visual": "Replay the original opening and check the fixed detail."
+      },
+      {
+        "t0_s": 58.8,
+        "t1_s": 62.13,
+        "role": "mechanism",
+        "visual": "Give one rule the viewer can try on another photo."
+      },
+      {
+        "t0_s": 62.13,
+        "t1_s": 64.967,
+        "role": "cta",
+        "visual": "Give one next action over the continuing result."
+      }
+    ]
+  },
+  "swappable_slots": [
+    {
+      "slot_id": "slot_results",
+      "t_start": 0,
+      "t_end": 15.55,
+      "label": "Three moving settings sharing a single anchor",
+      "kind": "widget_or_broll",
+      "default_mode": "mine"
+    },
+    {
+      "slot_id": "slot_speaker",
+      "t_start": 15.55,
+      "t_end": 64.967,
+      "label": "Presenter or authorised narration",
+      "kind": "presenter",
+      "default_mode": "mine"
+    },
+    {
+      "slot_id": "slot_setup",
+      "t_start": 15.55,
+      "t_end": 32.2,
+      "label": "Matched original and results, a detail at risk and a practical setup choice",
+      "kind": "widget_or_broll",
+      "default_mode": "mine"
+    },
+    {
+      "slot_id": "slot_original",
+      "t_start": 32.2,
+      "t_end": 39.03,
+      "label": "Cleared original with a stable foreground detail",
+      "kind": "picture",
+      "default_mode": "mine"
+    },
+    {
+      "slot_id": "slot_directions",
+      "t_start": 39.03,
+      "t_end": 55,
+      "label": "Fixed detail, three changes of setting and the movement to replay",
+      "kind": "hook_copy",
+      "default_mode": "ai_writes"
+    },
+    {
+      "slot_id": "slot_replay",
+      "t_start": 55,
+      "t_end": 58.8,
+      "label": "Earlier motion take at matching scale",
+      "kind": "widget_or_broll",
+      "default_mode": "mine"
+    },
+    {
+      "slot_id": "slot_close",
+      "t_start": 58.8,
+      "t_end": 64.967,
+      "label": "One repeatable lesson and real next action",
+      "kind": "cta",
+      "default_mode": "mine"
+    }
+  ],
+  "stays_behind": [
+    "Reference footage, images, music and sound recordings",
+    "Identities, voices, marks and original wording",
+    "Claims, prices, promises and private data from the example"
+  ],
+  "steal_for_brand": {
+    "reusable_skeleton": "Three moving settings share one unmistakable detail. Each pulls back to the same original. Show the selection, repeat the motion and let viewers check that detail again."
+  }
+}

@@ -1,0 +1,285 @@
+<style>
+.w-kinetic-type-swap {
+  width: 88%;
+  max-width: 92%;
+  margin: 0 auto;
+  padding: 4.5% 4.8%;
+  border-radius: 1.6rem;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  border: 0.14rem solid color-mix(in srgb, var(--ink) 14%, transparent);
+  color: var(--ink);
+  font-family: var(--display);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.9rem;
+  box-sizing: border-box;
+}
+.w-kinetic-type-swap .w-kts-kicker {
+  font-family: var(--carry);
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.w-kinetic-type-swap .w-kts-prefix,
+.w-kinetic-type-swap .w-kts-suffix {
+  font-family: var(--carry);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: color-mix(in srgb, var(--ink) 82%, transparent);
+}
+.w-kinetic-type-swap .w-kts-stack {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem;
+  width: 100%;
+}
+.w-kinetic-type-swap .w-kts-word {
+  display: inline-block;
+  padding: 0.35rem 0.9rem;
+  border-radius: 0.85rem;
+  font-family: var(--display);
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1.08;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  color: var(--ink);
+}
+.w-kinetic-type-swap .w-kts-word.is-accent {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.w-kinetic-type-swap.is-spotlight {
+  width: 97%;
+  max-width: 100%;
+  min-height: 68%;
+  justify-content: center;
+  position: relative;
+  align-items: stretch;
+  padding: 7% 6%;
+  overflow: hidden;
+  border: none;
+  border-radius: min(6vw, 5vh);
+  gap: min(5vw, 4vh);
+  color: var(--ink);
+  background: var(--paper);
+}
+.is-spotlight .w-kts-kicker, .is-spotlight .w-kts-suffix {
+  font-size: min(3.9vw, 4.2vh);
+  line-height: 1.25;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+.is-spotlight .w-kts-kicker {
+  position: absolute;
+  top: 7%;
+  left: 7%;
+  right: 7%;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  text-align: left;
+}
+.is-spotlight .w-kts-kicker::before {
+  content: "";
+  flex: none;
+  width: 0.85em;
+  height: 0.85em;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.is-spotlight .w-kts-prefix {
+  font-family: var(--display);
+  font-size: min(6.2vw, 5.5vh);
+  color: var(--ink);
+  font-weight: 730;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.is-spotlight .w-kts-stack { display: grid; place-items: stretch; gap: 0; }
+.is-spotlight .w-kts-word {
+  grid-area: 1 / 1;
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  padding: .25em .12em;
+  font-size: min(10.2vw, 9vh);
+  letter-spacing: -.055em;
+  line-height: .99;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  border-radius: .28em;
+  color: var(--paper);
+  background: var(--ink);
+}
+.is-spotlight .w-kts-word.is-accent { color: var(--on-accent); background: var(--accent); }
+.is-spotlight .w-kts-progress {
+  display: flex;
+  gap: 1.5%;
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  bottom: 7%;
+}
+.is-spotlight .w-kts-progress i {
+  height: min(1.25vw, 1.3vh);
+  border-radius: 1rem;
+  flex: 1;
+  background: var(--ink);
+}
+
+/* The full-bleed Layout is only for a standalone spotlight. */
+.oc-solo .w-kinetic-type-swap.is-spotlight {
+  --kts-lit: color-mix(in srgb, var(--hi-dark) 81%, var(--paper));
+  width: 100%;
+  height: 100%;
+  padding: 15vh 10% 36vh;
+  border-radius: 0;
+  text-align: start;
+  gap: 0;
+  isolation: isolate;
+  color: var(--paper);
+  background:
+    radial-gradient(ellipse 88% 68% at 78% 89%, color-mix(in srgb, var(--accent) 29%, transparent), transparent),
+    linear-gradient(145deg, var(--ink), var(--base));
+}
+.oc-solo .is-spotlight .w-kts-kicker,
+.oc-solo .is-spotlight .w-kts-prefix,
+.oc-solo .is-spotlight .w-kts-suffix {
+  position: static;
+  color: var(--paper);
+  letter-spacing: -.03em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  font-weight: 550;
+  line-height: 1.12;
+  font-size: max(1.875rem, 5.4vmin);
+  flex: none;
+}
+.oc-solo .is-spotlight .w-kts-kicker {
+  margin-bottom: 7vmin;
+  gap: .7em;
+  font-size: max(1.875rem, 4.6vmin);
+  font-weight: 620;
+  color: var(--kts-lit);
+}
+.oc-solo .is-spotlight .w-kts-kicker::before {
+  width: 1.5em;
+  height: .12em;
+  border-radius: 0;
+  background: currentColor;
+}
+.oc-solo .is-spotlight .w-kts-prefix { margin-bottom: 3vmin; }
+.oc-solo .is-spotlight .w-kts-suffix { margin-top: 3vmin; }
+.oc-solo .is-spotlight .w-kts-stack {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  flex: none;
+}
+.oc-solo .is-spotlight .w-kts-word {
+  display: block;
+  padding: 0;
+  color: var(--paper);
+  background: transparent;
+  font-size: 32vmin;
+  line-height: .98;
+  font-weight: 785;
+  word-spacing: .055em;
+  font-optical-sizing: none;
+  letter-spacing: -.035em;
+  overflow-wrap: normal;
+  transform-origin: 0 50%;
+  opacity: 0;
+}
+.oc-solo .is-spotlight .w-kts-word.is-accent .w:last-child { color: var(--kts-lit); }
+/* A single arc tracks the ordered phrases. The tick marks land on their actual cues. */
+.oc-solo .is-spotlight .w-kts-progress {
+  --kts-sweep: 76deg;
+  --kts-phase: 0;
+  display: block;
+  inset: 68% auto auto -14%;
+  width: 128%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  z-index: -1;
+  container-type: inline-size;
+  background:
+    radial-gradient(circle closest-side at 50% 50%,
+      var(--ink) 99.4%, transparent 99.6%),
+    conic-gradient(from calc(-.5 * var(--kts-sweep)), var(--kts-lit) calc(var(--kts-phase) * var(--kts-sweep)),
+      color-mix(in srgb, var(--paper) 30%, var(--ink)) 0);
+}
+.oc-solo .is-spotlight .w-kts-progress::before {
+  content: "";
+  position: absolute;
+  inset: 3.5%;
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(circle closest-side, transparent 0 3%, color-mix(in srgb, var(--paper) 21%, transparent) 3.1% 3.33%),
+    radial-gradient(ellipse 58% 49% at calc(12% + var(--kts-phase) * 76%) 8%, color-mix(in srgb, var(--paper) 33%, var(--accent)), transparent),
+    linear-gradient(145deg, var(--accent) 5%, var(--ink) 49%);
+}
+.oc-solo .is-spotlight .w-kts-progress::after,
+.oc-solo .is-spotlight .w-kts-progress i {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: .3%;
+  height: 1.65%;
+  box-sizing: border-box;
+  transform: translate(-50%, -50%) rotate(calc((var(--kts-phase) - .5) * var(--kts-sweep))) translateY(-49.8cqw);
+  background: var(--paper);
+  border-radius: 0;
+}
+.oc-solo .is-spotlight .w-kts-progress::after {
+  width: 3%;
+  height: 3%;
+  background: var(--kts-lit);
+  border: .45vmin solid var(--ink);
+  border-radius: 50%;
+}
+@media (min-aspect-ratio: 4/5) {
+  .oc-solo .w-kinetic-type-swap.is-spotlight { padding: 11vh 10% 26vh; }
+  .oc-solo .is-spotlight .w-kts-kicker { margin-bottom: 4vmin; }
+  .oc-solo .is-spotlight .w-kts-progress { top: 79%; }
+}
+@media (min-aspect-ratio: 4/3) {
+  .oc-solo .w-kinetic-type-swap.is-spotlight { padding: 12vh 34% 12vh 8%; }
+  .oc-solo .is-spotlight .w-kts-progress {
+    --kts-sweep: 96deg;
+    inset: -6vh auto auto 73%;
+    width: 112vh;
+    transform: rotate(-90deg);
+  }
+}
+
+/* Leave the upper and lower stage available for companion beats. */
+.oc-solo.has-overlay .w-kinetic-type-swap.is-spotlight {
+  padding-top: 31vh;
+  padding-bottom: 40vh;
+}
+.oc-solo.has-overlay .is-spotlight .w-kts-kicker,
+.oc-solo.has-overlay .is-spotlight .w-kts-prefix,
+.oc-solo.has-overlay .is-spotlight .w-kts-suffix {
+  font-size: max(1.875rem, 3.8vmin);
+  margin-block: 0 1.5vmin;
+}
+.oc-solo.has-overlay .is-spotlight .w-kts-suffix { margin-block: 1.5vmin 0; }
+.oc-solo.has-overlay .is-spotlight .w-kts-progress { opacity: .35; }
+</style>
+<div class="w-kinetic-type-swap{{mode_class}}" data-widget="kinetic-type-swap">
+  {{kicker_html}}
+  {{prefix_html}}
+  <div class="w-kts-stack">{{words_html}}</div>
+  {{suffix_html}}
+  {{progress_html}}
+</div>

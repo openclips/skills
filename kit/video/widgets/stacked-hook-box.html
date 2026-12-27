@@ -1,0 +1,50 @@
+<style>
+.beat.w-host-stacked-hook-box {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: block;
+  pointer-events: none;
+  z-index: 6;
+}
+.w-stacked-hook-box {
+  position: absolute;
+  top: var(--shb-top, 20.1%);
+  left: 7%;
+  right: 7%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+}
+.w-stacked-hook-box.align-left {
+  align-items: flex-start;
+}
+.w-stacked-hook-box .w-shb-line {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.2em 0.42em 0.24em;
+  border-radius: 0.34em;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--display);
+  font-size: var(--shb-size, 6.1vmin);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+  text-align: center;
+  white-space: normal;
+  text-wrap: balance;
+  position: relative;
+}
+.w-stacked-hook-box.align-left .w-shb-line {
+  text-align: left;
+}
+.w-stacked-hook-box .w-shb-line + .w-shb-line {
+  margin-top: -0.14em;
+}
+</style>
+<div class="w-stacked-hook-box {{align_cls}}" data-widget="stacked-hook-box" style="--shb-top:{{top_pct}}%;--shb-size:{{size_vmin}}vmin;">
+  {{lines_html}}
+</div>

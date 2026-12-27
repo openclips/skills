@@ -1,0 +1,14 @@
+widget: floating-notification-stack
+title: Floating Notification Stack
+what: Timed alert cards showing real product or workflow events grounded in supplied brand copy.
+when: Use strictly for verified real product alerts or documented workflow triggers supplied in the Account brief. Never invent fake Stripe sales pings, fabricated order bursts, or made-up social proof notifications.
+evidence: Viral Clone P2 — brand-neutral offline video widget catalog using Board CSS tokens and Semantic Anchors.
+vars:
+  title:
+    type: string
+    required: false
+    description: Optional stack heading above the alert cards.
+  items:
+    type: array
+    required: true
+    description: Ordered notifications ({app, title, body, time?, badge?, at?}).

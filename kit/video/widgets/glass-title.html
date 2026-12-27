@@ -1,0 +1,167 @@
+<style>
+.w-glass-title {
+  width: 86%;
+  max-width: 92%;
+  margin: 0 auto;
+  padding: 4.8% 5%;
+  border-radius: 1.8rem;
+  background: color-mix(in srgb, var(--paper) 76%, transparent);
+  backdrop-filter: blur(1.1rem);
+  -webkit-backdrop-filter: blur(1.1rem);
+  border: 0.14rem solid color-mix(in srgb, var(--ink) 20%, transparent);
+  color: var(--ink);
+  font-family: var(--carry);
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  box-sizing: border-box;
+}
+.w-glass-title .w-gt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.w-glass-title .w-gt-kicker {
+  font-family: var(--carry);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.w-glass-title .w-gt-badge {
+  padding: 0.25rem 0.72rem;
+  border-radius: 99rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--carry);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.w-glass-title .w-gt-headline {
+  font-family: var(--display);
+  font-size: 2.65rem;
+  font-weight: 800;
+  line-height: 1.08;
+  margin: 0;
+  color: var(--ink);
+}
+.w-glass-title .w-gt-subline {
+  font-family: var(--carry);
+  font-size: 1.28rem;
+  line-height: 1.32;
+  margin: 0;
+  color: color-mix(in srgb, var(--ink) 80%, transparent);
+}
+
+/* With no footage or companion beat, the title fills the portrait canvas. */
+.oc-solo .w-glass-title {
+  --gt-phase: 0;
+  --gt-lit: color-mix(in srgb, var(--hi-dark) 82%, var(--paper));
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  padding: var(--story-top) var(--story-right) var(--story-bottom) var(--story-left);
+  border: 0;
+  border-radius: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  justify-content: center;
+  align-items: stretch;
+  gap: 6vmin;
+  color: var(--paper);
+  background: linear-gradient(148deg, var(--base), var(--ink) 45%, var(--base));
+  font-optical-sizing: none;
+}
+.oc-solo .w-glass-title::before,
+.oc-solo .w-glass-title::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 146%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: .35vmin solid color-mix(in srgb, var(--gt-lit) 64%, transparent);
+  box-shadow: 0 0 14vmin color-mix(in srgb, var(--accent) 22%, transparent);
+  background:
+    repeating-radial-gradient(closest-side, transparent 0 2.2%, color-mix(in srgb, var(--paper) 20%, transparent) 2.25% 2.45%),
+    radial-gradient(ellipse 40% 30% at 40% 4%, var(--gt-lit), transparent),
+    conic-gradient(from 200deg, var(--ink), var(--accent), var(--ink) 66%, var(--base));
+}
+.oc-solo .w-glass-title::before {
+  right: -61%;
+  bottom: 84%;
+  transform: translateX(calc(-11% * var(--gt-phase))) rotate(calc(135deg + 30deg * var(--gt-phase)));
+}
+.oc-solo .w-glass-title::after {
+  left: -40%;
+  top: 75%;
+  transform: translateX(calc(18% * var(--gt-phase))) rotate(calc(-30deg + 78deg * var(--gt-phase)));
+}
+.oc-solo .w-glass-title > * { flex: none; }
+.oc-solo .w-gt-top {
+  color: var(--gt-lit);
+  gap: 2vmin;
+  overflow-wrap: anywhere;
+}
+.oc-solo .w-gt-kicker,
+.oc-solo .w-gt-badge {
+  font-size: max(var(--story-min), 4.6vmin);
+  font-weight: 650;
+  line-height: 1.12;
+  letter-spacing: -.015em;
+  text-transform: none;
+}
+.oc-solo .w-gt-kicker {
+  display: flex;
+  align-items: center;
+  gap: .6em;
+  color: inherit;
+}
+.oc-solo .w-gt-kicker::before {
+  content: "";
+  flex: none;
+  width: 1.4em;
+  height: .1em;
+  background: currentColor;
+}
+.oc-solo .w-gt-badge {
+  padding: .3em .65em;
+  font-size: max(var(--story-min), 3.6vmin);
+  color: var(--ink);
+  background: var(--gt-lit);
+}
+.oc-solo .w-gt-headline {
+  color: var(--gt-lit);
+  font-size: 13vmin;
+  font-weight: 790;
+  line-height: 1.02;
+  letter-spacing: -.05em;
+  word-spacing: .04em;
+  white-space: pre-line;
+  text-wrap: balance;
+}
+.oc-solo .w-gt-headline::first-line { color: var(--paper); }
+.oc-solo .w-gt-subline {
+  color: var(--ink);
+  background: var(--gt-lit);
+  width: 100%;
+  border-radius: 2.8vmin;
+  padding: 3vmin 3.6vmin;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 5.5vmin;
+  line-height: 1.18;
+  font-weight: 650;
+  letter-spacing: -.025em;
+}
+</style>
+<div class="w-glass-title" data-widget="glass-title" data-allow-glass="true">
+  {{top_html}}
+  <h2 class="w-gt-headline">{{headline}}</h2>
+  {{subline_html}}
+</div>

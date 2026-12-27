@@ -1,0 +1,115 @@
+{
+  "version": 2,
+  "slug": "ugc-handheld-phone",
+  "source": "catalog_recipe",
+  "accepted_count": 1,
+  "clone_mode": "product_ugc_clone",
+  "framing_mode": "handheld_native_phone_9x16",
+  "target_wpm": 172,
+  "avg_cut_interval_s": 3.33,
+  "hook_window_s": 2.0,
+  "hook_style": "product-in-action handheld opener in natural daylight with native comment sticker",
+  "visual_look": {
+    "frames": 1,
+    "surface_polarity": "light",
+    "luma": 152.0,
+    "contrast": 54.0,
+    "warmth": 4.0,
+    "dominant_hexes": [
+      "#f8f6f1",
+      "#1a1714",
+      "#34e3c3"
+    ]
+  },
+  "caption_band": {
+    "detected": true,
+    "region": "lower-center",
+    "y_top_pct": 64.0,
+    "y_bottom_pct": 75.0,
+    "median_line_height_px": 50
+  },
+  "audio_dna": {
+    "integrated_lufs": -14.0,
+    "voice_to_bgm_db": 20.0,
+    "bpm": 0,
+    "archetype": "raw_voice_native_ambience",
+    "sfx_policy": "none",
+    "native_audio": "preserve"
+  },
+  "blueprint": {
+    "clone_mode": "product_ugc_clone",
+    "framing_mode": "handheld_native_phone_9x16",
+    "spoken_wpm_estimate": 172,
+    "avg_cut_interval_s": 3.33,
+    "hook_window_s": 2.0,
+    "hook_mechanic": "product-in-action handheld opener in natural daylight with native comment sticker",
+    "beat_map": [
+      {
+        "t0_s": 0.0,
+        "t1_s": 2.0,
+        "role": "hook",
+        "visual": "Handheld daylight clip holding real product + comment-sticker hook"
+      },
+      {
+        "t0_s": 2.0,
+        "t1_s": 9.0,
+        "role": "demo",
+        "visual": "Real-use hands-on product interaction in 2-3 snappy jump cuts"
+      },
+      {
+        "t0_s": 9.0,
+        "t1_s": 16.0,
+        "role": "proof",
+        "visual": "Honest result close-up + concrete takeaway"
+      },
+      {
+        "t0_s": 16.0,
+        "t1_s": 20.0,
+        "role": "payoff_cta",
+        "visual": "Casual direct ask + minimal overlay domain"
+      }
+    ]
+  },
+  "swappable_slots": [
+    {
+      "slot_id": "slot_comment_hook",
+      "t_start": 0.0,
+      "t_end": 2.5,
+      "label": "Viewer objection or question for comment-sticker",
+      "kind": "hook_copy",
+      "default_mode": "ai_writes"
+    },
+    {
+      "slot_id": "slot_creator",
+      "t_start": 0.0,
+      "t_end": 20.0,
+      "label": "Ordinary everyday presenter (real footage or ugc_raw Cast)",
+      "kind": "presenter",
+      "default_mode": "mine"
+    },
+    {
+      "slot_id": "slot_product",
+      "t_start": 2.0,
+      "t_end": 16.0,
+      "label": "Brand product in real physical hand contact (`branded-prop`)",
+      "kind": "product_asset",
+      "default_mode": "mine"
+    },
+    {
+      "slot_id": "slot_ask",
+      "t_start": 16.0,
+      "t_end": 20.0,
+      "label": "Natural direct CTA line",
+      "kind": "cta",
+      "default_mode": "ai_writes"
+    }
+  ],
+  "stays_behind": [
+    "Any third-party brand logos, trademarks, watermarks, or copyrighted music beds",
+    "Any unconsented third-party faces, voices, or private customer data",
+    "Unverified claims or metrics not backed by the Account knowledge base"
+  ],
+  "steal_for_brand": {
+    "reusable_skeleton": "0-2s daylight product-in-hand + comment sticker -> 2-9s snappy real-use cuts -> 9-16s honest result -> 16-20s casual CTA."
+  }
+}

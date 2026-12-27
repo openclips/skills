@@ -1,0 +1,29 @@
+version: 1
+production_grammar: code_animation
+pacing:
+  cuts_per_minute: 16
+  shot_seconds_min: 1.2
+  shot_seconds_max: 5.5
+  pause_max_s: 0.25
+captions:
+  enabled: true
+  words_per_block: 3
+  style: outline-accent
+  position: seam-or-lower-safe
+transitions:
+  default: hard-cut
+  cover_rush_s: 0.6
+  cover_settle_s: 1.4
+sound:
+  music_energy: medium
+  duck_db: -17
+  master_lufs: -14
+  sfx_policy: minimal
+  native_audio: preserve
+hooks:
+  max_words: 10
+  preferred_kinds:
+    - cold-open
+    - why-question
+    - counterintuitive-claim
+    - quiet-turn

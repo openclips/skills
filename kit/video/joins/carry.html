@@ -1,0 +1,15 @@
+<style>
+  /* One block goes from its box in the old shot, over the whole frame, into its box in the new shot. */
+  .j-carry {
+    --rest: calc(1 - var(--in));
+    --over: calc(var(--in) - var(--out));
+    position: absolute;
+    left: calc((var(--from-0) * var(--rest) - 3 * var(--over) + var(--to-0) * var(--out)) * 1%);
+    top: calc((var(--from-1) * var(--rest) - 3 * var(--over) + var(--to-1) * var(--out)) * 1%);
+    width: calc((var(--from-2) * var(--rest) + 106 * var(--over) + var(--to-2) * var(--out)) * 1%);
+    height: calc((var(--from-3) * var(--rest) + 106 * var(--over) + var(--to-3) * var(--out)) * 1%);
+    border-radius: calc(var(--round) * (var(--rest) + var(--out)) * var(--short) / 100);
+    background: var(--c);
+  }
+</style>
+<div class="j-carry"></div>

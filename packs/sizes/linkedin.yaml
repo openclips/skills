@@ -1,0 +1,75 @@
+# The sizes and post rules of one platform. `packs/sizes/instagram.yaml` says what each field is.
+platform: linkedin
+aliases: [linkedin-page]
+sizes:
+  post-portrait:
+    title: A LinkedIn portrait feed post
+    px: [1080, 1350]
+    shape: "4:5"
+    safe: [86, 86, 994, 1264]
+    seen_at: [390, 552]
+    min_cap: 22
+    evidence: >-
+      LinkedIn 4:5 portrait feed post standard (1080x1350) compiled on 2026-12-08 for ADR-0015:
+      LinkedIn renders feed chrome outside the media box, while an 86 px (~8%) inset on every side
+      keeps headlines, data callouts and brand marks clear of mobile viewport edges and document
+      carousel hover controls. `seen_at: [390, 552]` covers mobile feed width and desktop feed
+      column width; `min_cap: 22` holds the kit's 30 px phone floor at 1080 wide.
+  post-square:
+    title: A LinkedIn square feed post
+    px: [1080, 1080]
+    shape: "1:1"
+    safe: [86, 86, 994, 994]
+    seen_at: [390, 552]
+    min_cap: 22
+    evidence: >-
+      LinkedIn 1:1 square feed post standard (1080x1080) compiled on 2026-12-08 for ADR-0015:
+      matches `linkedin/post-portrait` with an 86 px (~8%) inset on all four edges so typography
+      and logos stay clear of feed borders across mobile (`390` px) and desktop (`552` px) columns.
+      `min_cap: 22` holds the kit's 30 px phone floor at 1080 wide.
+  post-landscape:
+    title: A LinkedIn landscape feed or link-preview graphic
+    px: [1200, 630]
+    shape: "40:21"
+    safe: [64, 48, 1136, 582]
+    seen_at: [552, 390]
+    min_cap: 20
+    evidence: >-
+      LinkedIn 1200x630 (40:21, ~1.91:1) landscape image and Open Graph link-card standard compiled
+      on 2026-12-08 for ADR-0015: 64 px horizontal margins and 48 px vertical margins protect
+      headlines, charts and brand marks from rounded card corners and preview crops on desktop
+      (`552` px) and mobile (`390` px) feeds. `min_cap: 20` keeps body and headline typography
+      legible at feed scale.
+  carousel:
+    title: A LinkedIn PDF document carousel slide
+    px: [1080, 1350]
+    shape: "4:5"
+    safe: [86, 86, 994, 1264]
+    seen_at: [390, 552]
+    min_cap: 22
+    evidence: >-
+      LinkedIn native PDF document carousel slide standard (1080x1350, 4:5) compiled on 2026-12-08
+      for ADR-0015: rendered panels assemble into a multi-page `out/carousel.pdf` document. An
+      86 px (~8%) margin keeps every slide's headline, takeaway and logo clear of LinkedIn's
+      document page-counter overlay and edge swipe controls. `min_cap: 22` holds the kit's 30 px
+      phone floor at 1080 wide.
+post:
+  max_chars: 3000
+  recommended_chars: 1200
+  fold_chars: 210
+  count_unit: chars
+  url_char_cost: 0
+  max_hashtags: 5
+  recommended_hashtags: 3
+  alt_text_max: 4086
+  max_images: 10
+  supports_thread: false
+  supports_first_comment: true
+  split_url_recommended: true
+  supports_pdf_carousel: true
+  style_cues:
+    - "Front-load concrete tension, proof, or a sharp takeaway inside the first 210 chars before '...see more'."
+    - "Use short 1-2 sentence paragraphs with clean blank lines for mobile scanning."
+    - "Keep external URLs out of the main post body; move links and resource context to `first_comment`."
+    - "Export multi-slide carousels as a native 4:5 PDF deck and include descriptive `alt_text` for every visual."
+    - "Limit hashtags to 3-5 domain-relevant terms at the end; avoid generic corporate clichés."

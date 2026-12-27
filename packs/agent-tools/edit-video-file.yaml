@@ -1,0 +1,182 @@
+# One Agent Tool (ADR-0017). Everything that is said about it anywhere is made from this file. A price never stands here.
+slug: edit-video-file
+mcp_name: edit_video_file
+order: 17
+status: tested           # draft | held | tested. "live" is the site's word and is kept there
+accepted: >-
+  Known faults, 26 December 2026: joined clips keep their own loudness, and the answer names a clip that is much quieter. A cut of
+  a film that a camera or an editor wrote with frames that lean on later ones is mostly written anew, because a copy would hold
+  one or two frames too many. A tester who had not built it ran every job on phone films and others: every first and last frame
+  was right, and the sound stood within 21 thousandths of a second.
+
+title:
+  en: Edit a video file
+  es: Editar un archivo de video
+does:
+  en: Takes a video file and returns it cut, joined with others, made smaller, without its sound, as a GIF, or only its sound as MP3, WAV or M4A.
+  es: Toma un archivo de video y lo devuelve recortado, unido a otros, más liviano, sin sonido, como GIF, o solo su audio en MP3, WAV o M4A.
+user_says:
+  en: Make this video smaller than 10 MB.
+  es: Haz que este video pese menos de 10 MB.
+
+use_when:
+  - The sound of a video is needed as an MP3, WAV or M4A file.
+  - A video is too large for an email, a chat or a form, and has to fit in a size such as 10 MB.
+  - Only a part of a video should stay, or several parts one behind the other, cut on the exact frame.
+  - Several clips have to become one video, also when their sizes, their rates and their sound are different.
+  - A video should lose its sound, or become a GIF.
+not_for:
+  - want: Another shape, such as 9:16 from a wide video
+    use: resize-video-for-every-format, because it keeps the person, the product and the words in the frame. It costs nothing either
+  - want: Words on the picture as they are said
+    use: add-captions-to-video
+  - want: Something in the picture changed, or more seconds than were filmed
+    use: change-anything-in-a-video or extend-video, because this only works with what the file holds
+  - want: A whole film made from filmed takes, with titles, music and pictures laid over the speech
+    use: the openclips-video skill, because this does one plain job on a file
+
+input:
+  - name: input
+    type: file
+    required: true
+    accepts: [mp4, mov, webm, mkv]
+    what: The video file. It is only read, and never changed.
+options:
+  - name: do
+    type: string
+    required: true
+    allowed: [extract-audio, compress, trim, join, remove-audio, gif]
+    what: The one job. For another shape take `resize-video-for-every-format`. Two jobs are two calls, the second on the file of the first.
+  - name: parts
+    type: string
+    required: false
+    what: For trim and gif. The parts that stay, by their times, such as "0:05-0:12", or several in the order in which they should play, such as "0-0:12.5, 0:30-end". They come out as one file. For separate files, make one call for each.
+  - name: size
+    type: string
+    required: false
+    what: For compress and gif. The most that the file may have, such as "10 MB" or "500 KB". The picture gets as good as it can be in that.
+  - name: quality
+    type: string
+    required: false
+    allowed: [high, balanced, small]
+    what: For compress, when no size is asked for. High keeps the size of the picture, balanced has at most 1080 pixels on the short side, and small at most 720. Balanced when left out.
+  - name: with
+    type: files
+    required: false
+    what: For join. The clips that come after the input, in their order, with commas between, such as "second.mp4, third.mov".
+  - name: format
+    type: string
+    required: false
+    allowed: [mp3, wav, m4a]
+    what: For extract-audio. MP3 when left out. M4A is the sound as it stands in most phone videos, without any loss.
+  - name: width
+    type: string
+    required: false
+    what: For gif. How wide it is, in pixels. 480 when left out.
+  - name: output
+    type: path
+    required: false
+    what: Where the file goes. Without it, beside the original. A file that is there already is never replaced.
+output:
+  type: file
+  format: mp4, mov, mp3, wav, m4a or gif
+  names: clip-cut.mp4, clip-joined.mp4, clip-small.mp4, clip-no-sound.mp4, clip-sound.mp3 or clip-loop.gif for a clip.mp4
+  what: One finished file, measured before it is handed over. Its length, its frames, its size and the place of its sound are right, or there is no file.
+limits:
+  source: The command itself. It says what it takes before it starts
+  for_agents:
+    - Do not ask for a price, a key or an account, because there is none. Run the command.
+    - For a size, take the number that the person said. A place that takes "10 MB" is met with `--size "10 MB"`.
+    - Say what the answer says in `did`, such as a smaller picture or a rate that was halved, because the person sees the difference.
+    - A long video takes minutes. After 100 seconds the call answers that it is still at work. Make the same call again.
+    - Cut before you make a video smaller. Then all of the size goes to what stays.
+  said:
+    - A cut stands on the exact frame. When the part begins where the file can be begun at, the picture is copied as it is. Otherwise it is written anew, so well that the eye sees no difference.
+    - Clips that are joined get the shape of the first one. A clip in another shape stands whole over a soft copy of itself, and nothing is cut off. A clip without sound is silent there.
+    - High dynamic range, as phones film it, stays in a cut. In a smaller or joined video and in a GIF it becomes ordinary color, so that it looks right on every screen.
+    - A size that is too small for the length is refused, with the least that makes sense. A minute in 10 MB looks good, and ten minutes in 25 MB look soft.
+    - A GIF has 256 colors and gets heavy fast. It has at most a minute, and three to six seconds are a good length.
+    - The place, the hour and the phone that stand in a file are not carried over into the new one.
+    - A sound track is taken as it is. Speech is not cleaned, and music and voice are not taken apart.
+
+command:
+  run: openclips edit-video-file --input clip.mp4 --do compress --size "10 MB"
+  example: openclips edit-video-file --input clip.mp4 --do trim --parts "0:05-0:12.5, 0:30-end" --output ads/clip.mp4
+hosted:
+  status: today          # today: generic names | named: the tool has its own name on the hosted server
+  server: https://mcp.openclips.ai
+  steps:
+    - tool: upload_media
+      when: The video is on the person's device.
+      send: {workspace_id: 1234, slots: [{key: video, label: The video to edit, accept: video}]}
+      gives: uploadSlot. The person picks the file in the panel. To join clips, do this once for each.
+    - tool: await_media_upload
+      when: After upload_media.
+      send: {workspace_id: 1234, upload_slot: <uploadSlot>}
+      gives: The creative id of the video.
+    - tool: preview_cost
+      when: Always, before anything is paid.
+      send: {workspace_id: 1234, family: media_tools_trim, body: {creativeId: 5678, inS: 5, outS: 12.5}}
+      gives: tokenCost. Show it and wait for a yes. For the sound as a file the family is media_tools_extract_audio, to take the sound away media_tools_replace_audio, and to join media_joins, each with the body of its call.
+    - tool: trim_video
+      when: After the yes, to keep one part.
+      send: {workspace_id: 1234, creativeId: 5678, inS: 5, outS: 12.5, expectedCredits: 8}
+      gives: The id of the new video and a job for wait_for_job.
+    - tool: extract_audio
+      when: After the yes, to get the sound as MP3.
+      send: {workspace_id: 1234, creativeId: 5678, expectedCredits: 15}
+      gives: The id of the sound and a job for wait_for_job.
+    - tool: replace_audio
+      when: After the yes, to take the sound away.
+      send: {workspace_id: 1234, creativeId: 5678, mode: remove, expectedCredits: 15}
+      gives: The id of the new video and a job for wait_for_job.
+    - tool: join_clips
+      when: After the yes, to join clips in their order.
+      send: {workspace_id: 1234, creative_ids: [5678, 5679], expected_credits: 30}
+      gives: The link to the video, or a jobRef while it is still being made.
+    - tool: wait_for_job
+      when: Until the status is done.
+      send: {workspace_id: 1234, job: <job>, waitS: 20}
+      gives: The link to the finished file.
+  marked: true           # an account that never bought anything gets a video with a watermark
+  differs: The hosted route costs credits for each second, and it has no call that makes a file smaller or a GIF. There a cut keeps one part in a call, and the sound comes only as MP3. The command does all of it for nothing, on the person's computer.
+
+models:
+  first: null
+  fallback: null
+  reasons:
+    local: No model is needed. ffmpeg does the work on this computer, and the command fetches it once when it is missing.
+price:
+  free: true               # no model of the service, no key and no yes
+  basis: the work is done on this computer
+consent: none
+work: edit_clip          # the module in adapters/ that does the work
+paid_options: []
+
+checks:
+  - id: exact_length
+    what: The length is the one that was asked for, to within one frame, and every frame that was asked for is there
+  - id: sound_in_step
+    what: The sound stands within 45 thousandths of a second of its place in the original
+  - id: fits_in_size
+    what: A file that was asked for in a size has at most that size
+  - id: right_way_up
+    what: A video that was filmed upright comes out upright, with the same width and height as people see them
+  - id: color_kept
+    what: High dynamic range stays marked as such in a cut, and becomes ordinary color in every other video
+  - id: original_untouched
+    what: The original is not changed, and no other file is replaced
+errors:
+  - when: The answer says running
+    do: The computer is still at work. Make the same call again. It costs nothing.
+  - when: The size is too small for the length of the video
+    do: Tell the person the least that makes sense, which `fix` names, and ask whether a shorter part would do.
+  - when: The video is under the size already
+    do: Say so. There is nothing to make.
+  - when: A part ends after the video
+    do: Read the length in the answer, and name the times again.
+  - when: The file named in --output is there already
+    do: Name another file. The command never replaces a file that it did not make.
+  - when: ffmpeg is missing and could not be fetched
+    do: Connect the computer to the internet once and make the same call again, or install ffmpeg.
+related: [resize-video-for-every-format, add-captions-to-video, extend-video]   # other tools that are released

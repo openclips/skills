@@ -1,0 +1,28 @@
+version: "1.1.1"
+slug: one-scene-nine-styles
+title: One Scene, Nine Styles
+summary: Show nine ways to animate the same action. Carry the last reaction into a numbered grid so the viewer can compare all nine in motion.
+channels: [short-vertical]
+production_grammar: code_animation
+look:
+  accent: "#ff92b0"
+  ink: "#241a26"
+  paper: "#fff5e8"
+  surface: dark
+  feel: an intimate projection room with bright paper, expressive faces and a handwritten index
+  end_frame: minimal_overlay
+  split_y: 0.5
+  captions:
+    words: 3
+    ground: none
+    stress: accent
+    font: inter-variable
+    weight: 760
+  panel:
+    corner: 4
+defaults:
+  aspect: "9:16"
+  presenter_mode: footage_only
+  realism_tier: none
+  production_grammar: code_animation
+  split_y: 0.5

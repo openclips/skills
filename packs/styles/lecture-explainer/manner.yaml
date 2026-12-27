@@ -1,0 +1,29 @@
+version: 1
+production_grammar: explainer_reel
+pacing:
+  cuts_per_minute: 18
+  shot_seconds_min: 1.8
+  shot_seconds_max: 4.8
+  pause_max_s: 0.25
+captions:
+  enabled: true
+  words_per_block: 4
+  style: editorial-accent
+  position: lower-safe
+transitions:
+  default: card-stack-push
+  cover_rush_s: 0.2
+  cover_settle_s: 1.8
+sound:
+  music_energy: low
+  duck_db: -18
+  master_lufs: -14
+  sfx_policy: minimal
+  native_audio: mute
+hooks:
+  max_words: 8
+  preferred_kinds:
+    - counterintuitive-fact
+    - myth-bust
+    - number-breakdown
+    - structured-question

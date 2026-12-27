@@ -1,0 +1,244 @@
+<style>
+.w-depth-card-stack {
+  width: 86%;
+  max-width: 92%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  font-family: var(--carry);
+  color: var(--ink);
+}
+.w-depth-card-stack .w-dcs-title {
+  font-family: var(--display);
+  font-size: 2rem;
+  margin: 0;
+  text-align: center;
+  color: var(--ink);
+}
+.w-depth-card-stack .w-dcs-deck {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.w-depth-card-stack .w-dcs-card {
+  padding: 1.25rem 1.45rem;
+  border-radius: 1.35rem;
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  border: 0.14rem solid color-mix(in srgb, var(--ink) 14%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  transform-origin: center top;
+}
+.w-depth-card-stack .w-dcs-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+}
+.w-depth-card-stack .w-dcs-kicker {
+  font-family: var(--carry);
+  font-size: 0.86rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  font-weight: 700;
+}
+.w-depth-card-stack .w-dcs-headline {
+  font-family: var(--display);
+  font-size: 1.55rem;
+  line-height: 1.16;
+  color: var(--ink);
+}
+.w-depth-card-stack .w-dcs-body {
+  font-family: var(--carry);
+  font-size: 1rem;
+  opacity: 0.8;
+  color: var(--ink);
+}
+.w-depth-card-stack .w-dcs-stat {
+  font-family: var(--display);
+  font-size: 1.85rem;
+  font-weight: 800;
+  padding: 0.45rem 0.85rem;
+  border-radius: 0.85rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  white-space: nowrap;
+}
+/* One page in focus. The sheets behind it move as the next one lands. */
+.w-dcs-stage { display: contents; }
+.oc-solo .w-depth-card-stack {
+  container-type: size;
+  font-optical-sizing: none;
+  word-spacing: .035em;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  display: block;
+  overflow: hidden;
+  background: var(--ink);
+  --travel: 0;
+  --turn: 0;
+}
+.oc-solo .w-depth-card-stack::before,
+.oc-solo .w-depth-card-stack::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 160cqmin;
+  aspect-ratio: 1;
+  top: var(--story-focus, 73%);
+  left: 50%;
+  transform: translate(-50%, -50%) scale(calc(.86 + .14 * var(--travel)));
+  background: radial-gradient(closest-side, var(--accent), transparent);
+  opacity: .68;
+}
+.oc-solo .w-depth-card-stack::after {
+  background: repeating-radial-gradient(closest-side, var(--paper) 0 .29cqmin, transparent .38cqmin 3.6cqmin);
+  mask-image: radial-gradient(closest-side, transparent 12%, currentColor 40%, transparent);
+  opacity: .12;
+}
+.oc-solo .w-dcs-stage {
+  position: absolute;
+  inset: var(--story-top) var(--story-right) var(--story-bottom) var(--story-left);
+  display: flex;
+  flex-direction: column;
+  gap: 3cqmin;
+  text-align: start;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.oc-solo .w-dcs-title {
+  font-size: max(var(--story-min), 5.4cqmin);
+  color: var(--paper);
+  line-height: 1.06;
+  font-weight: 720;
+  letter-spacing: -.03em;
+  text-align: start;
+}
+.oc-solo .w-dcs-deck {
+  flex: 1;
+  min-height: 0;
+  display: block;
+  counter-reset: page;
+}
+.oc-solo .w-dcs-deck::before,
+.oc-solo .w-dcs-deck::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 3.5cqmin;
+  background: color-mix(in srgb, var(--paper) 32%, var(--accent));
+  transform: translateY(2%) rotate(calc(4deg - 1.3deg * var(--turn))) scale(.98);
+}
+.oc-solo .w-dcs-deck::after {
+  background: var(--accent);
+  transform: translateY(1%) rotate(calc(-3.8deg + 1.45deg * var(--turn))) scale(.99);
+}
+.oc-solo .w-dcs-card {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: none;
+  border-radius: 3.5cqmin;
+  background: var(--paper);
+  transform-origin: center;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  gap: calc(2.6cqmin * var(--fit, 1));
+  padding: 3cqmin 5cqmin;
+  counter-increment: page;
+}
+.oc-solo .w-dcs-copy {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: calc(2cqmin * var(--fit, 1)) 3cqmin;
+  flex: none;
+}
+.oc-solo .w-dcs-copy::before {
+  content: counter(page, decimal-leading-zero);
+  font-family: var(--display);
+  font-size: max(var(--story-min), calc(10.8cqmin * var(--fit, 1)));
+  font-weight: 790;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.05em;
+  line-height: 1;
+  color: color-mix(in srgb, var(--accent) 68%, var(--ink));
+}
+.oc-solo .w-dcs-kicker {
+  color: var(--ink);
+  font-size: max(var(--story-min), calc(5.3cqmin * var(--fit, 1)));
+  line-height: 1.06;
+  letter-spacing: -.025em;
+  text-transform: none;
+  font-weight: 690;
+}
+.oc-solo .w-dcs-headline {
+  grid-column: 1 / -1;
+  font-size: max(var(--story-min), calc(13.6cqmin * var(--fit, 1)));
+  line-height: 1.01;
+  letter-spacing: -.042em;
+  font-weight: 770;
+  overflow-wrap: normal;
+}
+.oc-solo .w-dcs-body {
+  grid-column: 1 / -1;
+  font-size: max(var(--story-min), calc(6.25cqmin * var(--fit, 1)));
+  font-weight: 550;
+  line-height: 1.12;
+  letter-spacing: -.035em;
+  opacity: .88;
+}
+.oc-solo .w-dcs-stat {
+  align-self: flex-start;
+  padding: .12em .22em;
+  border-radius: .18em;
+  font-size: max(var(--story-min), calc(14cqmin * var(--fit, 1)));
+  font-weight: 770;
+  letter-spacing: -.042em;
+  line-height: 1;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.oc-solo .w-dcs-card::after {
+  content: "";
+  position: absolute;
+  inset: auto 5cqmin 0;
+  height: .85cqmin;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(var(--elapsed, 0));
+}
+@container (min-aspect-ratio: 5/4) {
+  .oc-solo .w-dcs-card:has(.w-dcs-stat) { flex-direction: row; align-items: center; }
+  .oc-solo .w-dcs-card:has(.w-dcs-stat) .w-dcs-copy { flex: 1; min-width: 0; }
+  .oc-solo .w-dcs-stat { align-self: center; max-width: 44%; }
+}
+.oc-solo .w-depth-card-stack.is-ribbon .w-dcs-deck::before,
+.oc-solo .w-depth-card-stack.is-ribbon .w-dcs-deck::after {
+  transform: rotate(calc(1.5deg * var(--turn))) translateY(4%);
+}
+.oc-solo .is-ribbon .w-dcs-card { padding: 1.3cqmin 4cqmin; }
+.oc-solo .is-ribbon .w-dcs-copy {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  gap: .7cqmin 2.5cqmin;
+}
+.oc-solo .is-ribbon .w-dcs-copy::before { grid-area: 1 / 1; }
+.oc-solo .is-ribbon .w-dcs-kicker { grid-area: 2 / 1; }
+.oc-solo .is-ribbon .w-dcs-headline { grid-area: 1 / 2; }
+.oc-solo .is-ribbon .w-dcs-body { grid-area: 2 / 2; }
+</style>
+<div class="w-depth-card-stack" data-widget="depth-card-stack">
+  <div class="w-dcs-stage">
+    {{title_html}}
+    <div class="w-dcs-deck">{{cards_html}}</div>
+  </div>
+</div>

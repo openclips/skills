@@ -1,0 +1,14 @@
+widget: emoji-reveal
+title: Emoji & Symbol Reveal Strip
+what: Horizontal row of placeholder tiles that reveal symbols/labels on exact Semantic Anchor moments.
+when: Use for punchy checklist reveals, reaction meters, or beat-by-beat visual payoffs.
+evidence: ADR-0014 — brand-neutral offline video widget catalog using Board CSS tokens and Semantic Anchors.
+vars:
+  title:
+    type: string
+    required: false
+    description: Optional compact header above the reveal tiles.
+  items:
+    type: array
+    required: true
+    description: Tiles ({symbol, label?, placeholder?, flash?, at?, at_moment?, during_selection?}).

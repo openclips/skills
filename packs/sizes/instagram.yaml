@@ -1,0 +1,90 @@
+# The sizes of one platform. A size is named `<platform>/<size>` in a plan.
+#   px        the exact pixels of the finished file: width, height
+#   shape     its ratio, as a picture item of a plan names it
+#   safe      the box that holds every word and every logo: left, top, right, bottom, in the size's own pixels
+#   covered   what the platform lays over the picture, each with its box
+#   min_cap   the smallest height of a capital letter, in pixels
+#   evidence  where each of these numbers comes from, with its date
+platform: instagram
+aliases: [instagram-facebook]
+sizes:
+  reel:
+    title: A reel, and a still at a reel's size
+    px: [1080, 1920]
+    shape: "9:16"
+    safe: [146, 270, 934, 1250]
+    visual_stage: [60, 180, 1020, 1540]
+    min_cap: 22
+    evidence: >-
+      The safe box [146, 270, 934, 1250] is the Instagram Reels safe zone measured on 2026-10-10
+      for a 1080x1920 reel: Instagram's own interface covers everything outside it—the handle at
+      the top, the caption and audio line at the bottom, and the action-button rail on the right.
+      The smallest capital (`min_cap: 22`) enforces the phone legibility floor that no word is set
+      under 30 px at 1080 wide, computed from the Kit display face's 0.7275 cap-height ratio read
+      from the font file.
+  story:
+    title: An Instagram Story still or vertical frame
+    px: [1080, 1920]
+    shape: "9:16"
+    safe: [90, 250, 990, 1620]
+    covered:
+      - {what: "the top profile bar and story progress indicators", box: [0, 0, 1080, 220]}
+      - {what: "the bottom reply input and reaction bar", box: [0, 1680, 1080, 1920]}
+    seen_at: [390]
+    min_cap: 22
+    evidence: >-
+      Instagram Story 1080x1920 (9:16) mobile overlay bounds compiled on 2026-11-26:
+      the top story progress indicators, avatar, handle and close button occupy y=0..220 px, and
+      the bottom reply field, heart and share controls occupy y=1680..1920 px. The safe box
+      [90, 250, 990, 1620] leaves 30 px of breathing room below the top chrome, 60 px above the
+      bottom bar, and 90 px horizontal margins so tap-navigation edges never clip typography.
+      `seen_at: [390]` reflects a typical mobile viewport width; `min_cap: 22` holds the kit's
+      30 px phone floor at 1080 wide (0.7275 cap ratio). Nobody has judged a rendered Story on
+      this record yet.
+  post-portrait:
+    title: A portrait feed post or carousel slide
+    px: [1080, 1350]
+    shape: "4:5"
+    safe: [86, 86, 994, 1264]
+    seen_at: [390]
+    min_cap: 22
+    evidence: >-
+      Instagram 4:5 portrait feed and carousel standard (1080x1350) compiled on 2026-11-26: Instagram's feed chrome sits
+      outside the media frame, while carousel slide counts
+      appear briefly in the top-right inset and pagination dots sit below the media. An 86 px
+      margin on every side (~8% of 1080 px) keeps headlines, body copy and logos clear of frame
+      edges and corner badges across phones. `seen_at: [390]` previews mobile feed width;
+      `min_cap: 22` holds the kit's 30 px phone floor at 1080 wide. Nobody has judged a rendered
+      portrait post on this record yet.
+  post-square:
+    title: A square feed post or carousel slide
+    px: [1080, 1080]
+    shape: "1:1"
+    safe: [86, 86, 994, 994]
+    seen_at: [390]
+    min_cap: 22
+    evidence: >-
+      Instagram 1:1 square feed and carousel standard (1080x1080) compiled on 2026-11-26: matches `instagram/post-portrait`
+      with an 86 px inset (~8% of 1080 px) on all
+      four edges so typography and brand marks stay clear of profile grid crops and carousel slide
+      badges. `seen_at: [390]` previews mobile feed width; `min_cap: 22` holds the kit's 30 px
+      phone floor at 1080 wide. Nobody has judged a rendered square post on this record yet.
+post:
+  max_chars: 2200
+  recommended_chars: 600
+  fold_chars: 125
+  count_unit: chars
+  url_char_cost: 0
+  max_hashtags: 5
+  recommended_hashtags: 3
+  alt_text_max: 1000
+  max_images: 10
+  supports_thread: false
+  supports_first_comment: true
+  split_url_recommended: true
+  supports_pdf_carousel: false
+  style_cues:
+    - "Put the scroll-stopping hook in the first 125 chars so the core tension lands before '... more'."
+    - "Break body copy into clean, scannable lines (~300-600 chars) that expand on the visual instead of repeating on-image text verbatim."
+    - "Avoid bare external URLs in captions (they are not clickable in feed posts); put link context or follow-up details in `first_comment`."
+    - "Use 3-5 niche hashtags and write clear `alt_text` (<= 1000 chars) for every slide or image."

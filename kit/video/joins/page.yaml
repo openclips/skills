@@ -1,0 +1,14 @@
+join: page
+title: Page
+what: A sheet in a Board colour slides over the old shot with a slight lean, covers the cut, and carries on off the new one in the same direction.
+when: A new chapter, place or idea begins and the two shots share no object. Send it the way the last movement went. Once or twice in a film is enough.
+sound: page-flip-1
+duration_s: 0.7
+color: paper
+evidence: Drawn for OpenClips on 2026-12-22 and checked frame by frame at 30 fps on 9:16 and 16:9, over drawn scenes and over footage.
+vars:
+  dir:
+    type: string
+    enum: [left, right, up, down]
+    default: left
+    description: The way the sheet travels.

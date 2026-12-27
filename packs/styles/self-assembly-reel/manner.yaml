@@ -1,0 +1,29 @@
+version: 1
+production_grammar: cinematic_film
+pacing:
+  cuts_per_minute: 20
+  shot_seconds_min: 1.5
+  shot_seconds_max: 4.5
+  pause_max_s: 0.25
+captions:
+  enabled: false
+  words_per_block: 3
+  style: hook-box-only
+  position: upper-safe
+transitions:
+  default: seamless-flf-cut
+  cover_rush_s: 0.0
+  cover_settle_s: 0.0
+sound:
+  music_energy: high
+  duck_db: -6
+  master_lufs: -14
+  sfx_policy: minimal
+  native_audio: mute
+hooks:
+  max_words: 6
+  preferred_kinds:
+    - process-promise
+    - transformation-reveal
+    - fast-build
+    - before-to-after

@@ -1,0 +1,48 @@
+{
+ "fault": "a size that has no record",
+ "class": "reference",
+ "field": "sizes[0]",
+ "plan": {
+  "version": 1,
+  "kind": "static",
+  "format": "social-post",
+  "board": "<board>",
+  "sizes": [
+   "instagram/billboard",
+   "youtube/thumbnail"
+  ],
+  "items": [
+   {
+    "id": "bg-tall",
+    "job": "image",
+    "shape": "9:16",
+    "seen": "A loaf of bread on a bakery counter at dawn."
+   },
+   {
+    "id": "bg-wide",
+    "job": "image",
+    "shape": "16:9",
+    "seen": "A loaf of bread on a bakery counter at dawn."
+   },
+   {
+    "id": "p1",
+    "job": "panel",
+    "layout": "over-picture",
+    "refs": [
+     "bg-tall",
+     "bg-wide"
+    ],
+    "words": [
+     {
+      "as": "headline",
+      "text": "Bread at *dawn*"
+     },
+     {
+      "as": "ask",
+      "text": "Order now"
+     }
+    ]
+   }
+  ]
+ }
+}

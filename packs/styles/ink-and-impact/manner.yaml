@@ -1,0 +1,42 @@
+version: 1
+production_grammar: cinematic_film
+pacing:
+  cuts_per_minute: 44
+  shot_seconds_min: 0.5
+  shot_seconds_max: 3.2
+  pause_max_s: 0.6
+captions:
+  enabled: false
+  words_per_block: 3
+  style: bare
+  position: upper-safe
+transitions:
+  default: hard-cut
+  cover_rush_s: 0.15
+  cover_settle_s: 0.55
+sound:
+  music_energy: high
+  duck_db: -14
+  master_lufs: -14
+  sfx_policy: diegetic_only
+  native_audio: preserve
+hooks:
+  max_words: 6
+  preferred_kinds: [scale-contrast, approaching-threat, held-gesture, delayed-consequence]
+script:
+  hook_mechanism: in_media_res
+  beats:
+    - {role: hook, end: 2}
+    - {role: setup, end: 4}
+    - {role: stakes, end: 6}
+    - {role: escalation, end: 8}
+    - {role: mechanism, end: 9}
+    - {role: tension, end: 11}
+    - {role: tension, end: 13}
+    - {role: mechanism, end: 14}
+    - {role: payoff, end: 16}
+    - {role: reveal, end: 18}
+    - {role: tension, end: 20}
+    - {role: proof, end: 22}
+    - {role: reveal, end: 25}
+    - {role: payoff_cta, end: 28}

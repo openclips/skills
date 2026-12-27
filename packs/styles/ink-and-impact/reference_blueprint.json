@@ -1,0 +1,256 @@
+{
+  "version": 2,
+  "slug": "ink-and-impact",
+  "source": "catalog_recipe",
+  "accepted_count": 0,
+  "evidence": {
+    "measured": "One horizontal action Reference measured locally on 2026-12-20. Audio levels describe the mixed soundtrack. The estimated visual cuts include rapid changes within a shot.",
+    "authored": "The durations and story beats below direct a new wordless action film. They do not represent dialogue, individual frames or approved results.",
+    "duration_s": 28.83,
+    "fps_rational": "24/1",
+    "frame_count": 692,
+    "automatic_cuts": {
+      "cut_count": 21,
+      "cuts_per_min": 43.7,
+      "cut_times_s": [
+        0.708,
+        0.833,
+        2.417,
+        5.417,
+        9.208,
+        10.5,
+        11.0,
+        12.0,
+        12.125,
+        13.75,
+        14.125,
+        14.625,
+        17.833,
+        18.458,
+        19.0,
+        21.75,
+        23.375,
+        25.25,
+        25.583,
+        26.042,
+        28.458
+      ],
+      "median_shot_s": 0.85,
+      "avg_cut_interval_s": 1.31
+    }
+  },
+  "duration_s": 28,
+  "clone_mode": "cinematic_broll_clone",
+  "framing_mode": "wide_insert_return_16x9",
+  "avg_cut_interval_s": 1.31,
+  "hook_window_s": 2,
+  "hook_style": "Open on an overwhelming approach in progress. A small object in the foreground can reverse it.",
+  "visual_look": {
+    "frames": 24,
+    "luma": 143.4,
+    "contrast": 43.1,
+    "saturation": 0.407,
+    "bw_share": 0.0,
+    "warmth": -39.3,
+    "surface_polarity": "mixed",
+    "dominant_hexes": [
+      "#2878A8",
+      "#D8D8C8",
+      "#A8C8C8",
+      "#384858"
+    ]
+  },
+  "framing": {
+    "samples": 24,
+    "face_samples": 2,
+    "median_eye_y_pct": 46.4
+  },
+  "caption_band": {
+    "detected": false
+  },
+  "motion_energy": {
+    "frames": 24,
+    "mean_energy": 48.32,
+    "p90_energy": 63.53,
+    "still_share": 0.0
+  },
+  "camera_motion": {
+    "sampled_pairs": 37,
+    "sample_interval_s": 0.5,
+    "sample_width_px": 240,
+    "mean_flow_px": 5.35,
+    "p90_flow_px": 7.99,
+    "jitter_index": 3.48,
+    "static_frame_pct": 0.0,
+    "whip_spikes": [
+      {
+        "t_s": 8.0,
+        "flow_px": 10.46
+      },
+      {
+        "t_s": 21.5,
+        "flow_px": 9.85
+      }
+    ],
+    "camera_style": "high_energy_handheld_or_rapid_cuts"
+  },
+  "audio_dna": {
+    "has_audio": true,
+    "integrated_lufs": -19.4,
+    "lra": 8.0,
+    "relative_levels_db": [
+      0.6,
+      1.6,
+      0.1,
+      -1.2,
+      1.2,
+      -1.2,
+      -4.3,
+      0.7
+    ],
+    "archetype": "Build the approach, break for one tactile sound, then delay the distant answer."
+  },
+  "blueprint": {
+    "duration_s": 28,
+    "framing_mode": "wide_insert_return_16x9",
+    "clone_mode": "cinematic_broll_clone",
+    "hook_window_s": 2,
+    "hook_mechanism": "in_media_res",
+    "hook_mechanic": "Open on an overwhelming approach in progress. A small object in the foreground can reverse it.",
+    "beat_map": [
+      {
+        "t0_s": 0,
+        "t1_s": 2,
+        "role": "hook",
+        "visual": "Establish one small figure beside a huge moving shape on a collision course."
+      },
+      {
+        "t0_s": 2,
+        "t1_s": 4,
+        "role": "setup",
+        "visual": "Cross under or behind the obstacle to hide its direction."
+      },
+      {
+        "t0_s": 4,
+        "t1_s": 6,
+        "role": "stakes",
+        "visual": "Pull up high enough to reveal the closing distance."
+      },
+      {
+        "t0_s": 6,
+        "t1_s": 8,
+        "role": "escalation",
+        "visual": "Return to the figure and put a small instrument in plain view."
+      },
+      {
+        "t0_s": 8,
+        "t1_s": 9,
+        "role": "mechanism",
+        "visual": "Cut close as the working part moves. Isolate its sound."
+      },
+      {
+        "t0_s": 9,
+        "t1_s": 11,
+        "role": "tension",
+        "visual": "Show how little room remains. Accelerate the approach."
+      },
+      {
+        "t0_s": 11,
+        "t1_s": 13,
+        "role": "tension",
+        "visual": "Catch the mechanism and let a few particles hang."
+      },
+      {
+        "t0_s": 13,
+        "t1_s": 14,
+        "role": "mechanism",
+        "visual": "Release it with a single unmistakable sound."
+      },
+      {
+        "t0_s": 14,
+        "t1_s": 16,
+        "role": "payoff",
+        "visual": "Return wide as the direction of travel reverses."
+      },
+      {
+        "t0_s": 16,
+        "t1_s": 18,
+        "role": "reveal",
+        "visual": "Contrast the huge shape with a much larger landscape."
+      },
+      {
+        "t0_s": 18,
+        "t1_s": 20,
+        "role": "tension",
+        "visual": "Hold on a quiet reaction without explaining it."
+      },
+      {
+        "t0_s": 20,
+        "t1_s": 22,
+        "role": "proof",
+        "visual": "After a pause let the distant impact reach the horizon."
+      },
+      {
+        "t0_s": 22,
+        "t1_s": 25,
+        "role": "reveal",
+        "visual": "Repeat the gesture at landscape scale. Keep the horizon steady."
+      },
+      {
+        "t0_s": 25,
+        "t1_s": 28,
+        "role": "payoff_cta",
+        "visual": "Answer with a tiny new movement. Let a short closing line sit on open sky."
+      }
+    ]
+  },
+  "swappable_slots": [
+    {
+      "slot_id": "slot_scale",
+      "t_start": 0,
+      "t_end": 2,
+      "label": "Opening illustration or moving shot",
+      "kind": "picture",
+      "default_mode": "mine"
+    },
+    {
+      "slot_id": "slot_approach",
+      "t_start": 2,
+      "t_end": 8,
+      "label": "Travel, stakes and an instrument",
+      "kind": "widget_or_broll",
+      "default_mode": "mine"
+    },
+    {
+      "slot_id": "slot_gesture",
+      "t_start": 8,
+      "t_end": 14,
+      "label": "One small gesture and its sound",
+      "kind": "widget_or_broll",
+      "default_mode": "mine"
+    },
+    {
+      "slot_id": "slot_consequence",
+      "t_start": 14,
+      "t_end": 25,
+      "label": "Reversal and delayed impact",
+      "kind": "widget_or_broll",
+      "default_mode": "mine"
+    },
+    {
+      "slot_id": "slot_landing",
+      "t_start": 25,
+      "t_end": 28,
+      "label": "Moving close and address",
+      "kind": "cta",
+      "default_mode": "mine"
+    }
+  ],
+  "stays_behind": [
+    "Third-party artwork, characters, sound, text and footage",
+    "Original setting, costumes and story details"
+  ],
+  "steal_for_brand": {
+    "reusable_skeleton": "Express the idea through one physical action. Change the Cast, setting, tool and result for the next story while retaining scale, contact and delay."
+  }
+}
