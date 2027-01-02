@@ -1,0 +1,29 @@
+version: 1
+production_grammar: code_animation
+pacing:
+  cuts_per_minute: 14
+  shot_seconds_min: 2.2
+  shot_seconds_max: 6.0
+  pause_max_s: 0.3
+captions:
+  enabled: true
+  words_per_block: 4
+  style: clean-accent
+  position: lower-safe
+transitions:
+  default: depth-zoom-through
+  cover_rush_s: 0.2
+  cover_settle_s: 2.0
+sound:
+  music_energy: medium
+  duck_db: -17
+  master_lufs: -14
+  sfx_policy: kit_allowed
+  native_audio: mute
+hooks:
+  max_words: 9
+  preferred_kinds:
+    - scale-shock
+    - what-if-thought-experiment
+    - hidden-mechanism
+    - counterintuitive-fact

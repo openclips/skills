@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "kind": "video",
+  "format": "short-edit",
+  "sizes": [
+    "instagram/reel"
+  ],
+  "items": [
+    {
+      "id": "vo",
+      "job": "voice",
+      "text": "@{cut} Four in the morning. One quick cut, so the bread knows where to open. @{/cut~} @{second} The street is dark, and the oven is not. @{/second~} @{last} @{nine} By nine, the last one is gone. @{/nine~} @{early} Tomorrow, come a little earlier. @{/early} @{/last} @{~done!}",
+      "language": "en",
+      "voice_id": "Brian",
+      "delivery": "low, calm, close to the microphone, a storyteller"
+    },
+    {
+      "id": "words",
+      "job": "speech",
+      "ref": "vo",
+      "language": "en"
+    }
+  ],
+  "edit": {
+    "auto_hook": false,
+    "end_card": {
+      "enabled": false
+    },
+    "captions_enabled": false,
+    "visuals": [
+      {
+        "source": "media/bread-cut.mp4",
+        "kind": "video",
+        "during_selection": "cut",
+        "framing": "full",
+        "audio_mute": true,
+        "pad_start_s": 0.5
+      },
+      {
+        "source": "media/bread-oven.mp4",
+        "kind": "video",
+        "during_selection": "second",
+        "framing": "full",
+        "audio_mute": true
+      },
+      {
+        "source": "media/bread-last.mp4",
+        "kind": "video",
+        "during_selection": "last",
+        "framing": "full",
+        "audio_mute": true,
+        "pad_end_s": 3.0
+      }
+    ],
+    "beats": [
+      {
+        "id": "story-1",
+        "device": "scene",
+        "scene": "scenes/story-1.html",
+        "media": [],
+        "during_selection": "cut",
+        "pad_start_s": 0.5
+      },
+      {
+        "id": "story-2",
+        "device": "scene",
+        "scene": "scenes/story-2.html",
+        "media": [],
+        "during_selection": "second"
+      },
+      {
+        "id": "story-3",
+        "device": "scene",
+        "scene": "scenes/story-3.html",
+        "media": [],
+        "during_selection": "nine"
+      },
+      {
+        "id": "story-4",
+        "device": "scene",
+        "scene": "scenes/story-4.html",
+        "media": [],
+        "during_selection": "early"
+      },
+      {
+        "id": "story-end",
+        "device": "scene",
+        "scene": "scenes/story-end.html",
+        "media": [],
+        "at_moment": "done",
+        "duration_s": 3.0
+      }
+    ],
+    "audio": {
+      "music_file": "media/bed-oven.mp3"
+    }
+  },
+  "language": "en"
+}

@@ -1,0 +1,30 @@
+version: 1.0.1
+slug: two-frame-reveal
+title: Two Frames, One Reveal
+summary: Lead with a piece of the finished motion, expose its two endpoints and replay the change.
+  Freeze on the frame that proves the transition worked.
+channels:
+- short-vertical
+production_grammar: explainer_ui
+look:
+  accent: '#49e7d2'
+  ink: '#09152c'
+  paper: '#edf6ff'
+  surface: dark
+  feel: bold cinematic precise
+  end_frame: minimal_overlay
+  split_y: 0.5
+  captions:
+    words: 4
+    ground: outline
+    stress: accent
+    font: inter-variable
+    weight: 760
+  panel:
+    corner: 22
+defaults:
+  aspect: '9:16'
+  presenter_mode: real_person
+  realism_tier: none
+  production_grammar: explainer_ui
+  split_y: 0.5

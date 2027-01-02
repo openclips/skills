@@ -1,0 +1,159 @@
+<style>
+.w-stat-counter-roll {
+  width: 82%;
+  max-width: 90%;
+  margin: 0 auto;
+  padding: 4.8% 5%;
+  border-radius: 1.8rem;
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  border: 0.14rem solid color-mix(in srgb, var(--ink) 14%, transparent);
+  color: var(--ink);
+  font-family: var(--carry);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.75rem;
+  box-sizing: border-box;
+}
+.w-stat-counter-roll .w-scr-kicker {
+  font-family: var(--carry);
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ink) 72%, transparent);
+}
+.w-stat-counter-roll .w-scr-figure {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.45rem;
+}
+.w-stat-counter-roll .w-scr-value {
+  font-family: var(--display);
+  font-size: 4.4rem;
+  font-weight: 900;
+  line-height: 0.98;
+  color: var(--accent);
+}
+.w-stat-counter-roll .w-scr-unit {
+  font-family: var(--display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.w-stat-counter-roll .w-scr-delta {
+  padding: 0.3rem 0.85rem;
+  border-radius: 99rem;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+  font-family: var(--carry);
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+.w-stat-counter-roll .w-scr-caption {
+  font-family: var(--carry);
+  font-size: 1.2rem;
+  line-height: 1.3;
+  margin: 0;
+  color: color-mix(in srgb, var(--ink) 80%, transparent);
+}
+
+/* A lone portrait counter uses the title safe area and its Board's accent. */
+.oc-solo .w-stat-counter-roll {
+  --scr-lit: color-mix(in srgb, var(--hi-dark) 82%, var(--paper));
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  padding: var(--story-top) var(--story-right) var(--story-bottom) var(--story-left);
+  border: 0;
+  border-radius: 0;
+  align-items: stretch;
+  justify-content: center;
+  gap: 4vmin;
+  background: linear-gradient(148deg, var(--base), var(--ink) 45%, var(--base));
+  color: var(--paper);
+  font-optical-sizing: none;
+  text-align: start;
+}
+.oc-solo .w-stat-counter-roll::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 146%;
+  aspect-ratio: 1;
+  left: -23%;
+  top: 76%;
+  border-radius: 50%;
+  border: .35vmin solid var(--scr-lit);
+  background:
+    repeating-radial-gradient(closest-side, transparent 0 2.2%, color-mix(in srgb, var(--paper) 20%, transparent) 2.25% 2.45%),
+    radial-gradient(ellipse 44% 28% at 43% 5%, var(--scr-lit), transparent),
+    conic-gradient(from 210deg, var(--ink), var(--accent), var(--ink) 66%, var(--base));
+  transform: rotate(calc(-28deg + 68deg * var(--gt-phase, 0)));
+}
+.oc-solo .w-stat-counter-roll > * {
+  flex: none;
+  line-height: 1.12;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.oc-solo .w-scr-kicker,
+.oc-solo .w-scr-delta {
+  padding: 0;
+  font-weight: 650;
+  text-transform: none;
+  background: none;
+  color: var(--scr-lit);
+}
+.oc-solo .w-scr-kicker::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 1.4em;
+  height: .1em;
+  margin-inline-end: .6em;
+  background: currentColor;
+}
+.oc-solo .w-scr-figure {
+  display: block;
+  font-family: var(--display);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -.045em;
+}
+.oc-solo .w-scr-value {
+  font-size: inherit;
+  color: var(--scr-lit);
+  font-variant-numeric: tabular-nums;
+}
+.oc-solo .w-scr-unit {
+  font-size: max(var(--story-min), .5em);
+  line-height: 1.1;
+  letter-spacing: -.035em;
+  color: var(--paper);
+}
+.oc-solo .w-scr-figure:only-child { text-align: center; }
+.oc-solo .w-scr-figure.is-stacked > * { display: block; }
+.oc-solo .w-scr-caption {
+  border-radius: 2.8vmin;
+  padding: 3vmin 3.6vmin;
+  text-align: center;
+  font-weight: 650;
+  background: var(--scr-lit);
+  color: var(--ink);
+}
+</style>
+<div class="w-stat-counter-roll" data-widget="stat-counter-roll">
+  {{kicker_html}}
+  <div class="w-scr-figure">
+    <span class="w-scr-value">{{value}}</span>
+    {{unit_html}}
+  </div>
+  {{delta_html}}
+  {{caption_html}}
+</div>

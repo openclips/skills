@@ -1,0 +1,114 @@
+{
+  "text": "Got a bike that nobody will touch? Bring it in. I'll look at it today and you'll ride it home.",
+  "words": [
+    {
+      "word": "Got",
+      "start": 0.16,
+      "end": 0.46
+    },
+    {
+      "word": "a",
+      "start": 0.48,
+      "end": 0.54
+    },
+    {
+      "word": "bike",
+      "start": 0.56,
+      "end": 0.84
+    },
+    {
+      "word": "that",
+      "start": 0.88,
+      "end": 1.04
+    },
+    {
+      "word": "nobody",
+      "start": 1.04,
+      "end": 1.44
+    },
+    {
+      "word": "will",
+      "start": 1.44,
+      "end": 1.58
+    },
+    {
+      "word": "touch?",
+      "start": 1.6,
+      "end": 1.88
+    },
+    {
+      "word": "Bring",
+      "start": 2.16,
+      "end": 2.38
+    },
+    {
+      "word": "it",
+      "start": 2.48,
+      "end": 2.64
+    },
+    {
+      "word": "in.",
+      "start": 2.64,
+      "end": 2.94
+    },
+    {
+      "word": "I'll",
+      "start": 2.96,
+      "end": 3.2
+    },
+    {
+      "word": "look",
+      "start": 3.28,
+      "end": 3.44
+    },
+    {
+      "word": "at",
+      "start": 3.44,
+      "end": 3.54
+    },
+    {
+      "word": "it",
+      "start": 3.6,
+      "end": 3.7
+    },
+    {
+      "word": "today",
+      "start": 3.76,
+      "end": 4.08
+    },
+    {
+      "word": "and",
+      "start": 4.08,
+      "end": 4.2
+    },
+    {
+      "word": "you'll",
+      "start": 4.32,
+      "end": 4.48
+    },
+    {
+      "word": "ride",
+      "start": 4.72,
+      "end": 4.92
+    },
+    {
+      "word": "it",
+      "start": 4.96,
+      "end": 5.1
+    },
+    {
+      "word": "home.",
+      "start": 5.12,
+      "end": 5.52
+    }
+  ],
+  "language": "en",
+  "pace": {
+    "words": 20,
+    "first_word_s": 0.16,
+    "last_word_s": 5.52,
+    "wpm": 223.9,
+    "longest_pause_s": 0.28,
+    "longest_pause_at": 1.88
+  }
+}

@@ -1,0 +1,26 @@
+version: "1.0.1"
+slug: ink-and-impact
+title: Ink and Impact
+summary: Hand-drawn action anime with a tiny moving detail that changes a giant threat. Hard cuts, a sudden hush, a decisive gesture and a late visual joke carry the story without dialogue.
+channels: [long-horizontal, short-vertical]
+production_grammar: cinematic_film
+look:
+  accent: "#ff684d"
+  ink: "#081f29"
+  paper: "#eff9f4"
+  surface: dark
+  feel: windblown cel animation with a painted sky
+  end_frame: minimal_overlay
+  captions:
+    words: 3
+    ground: none
+    stress: accent
+    font: inter-variable
+    weight: 700
+  panel:
+    corner: 4
+defaults:
+  aspect: "16:9"
+  presenter_mode: footage_only
+  realism_tier: none
+  production_grammar: cinematic_film

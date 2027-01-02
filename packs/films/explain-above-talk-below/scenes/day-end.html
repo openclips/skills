@@ -1,0 +1,26 @@
+<template><div data-composition-id="day-end" data-width="1080" data-height="1920">
+<style>
+  @font-face { font-family: Oswald; src: url("fonts/oswald-variable.ttf"); font-weight: 200 700 }
+  @font-face { font-family: Inter; src: url("fonts/inter-variable.ttf"); font-weight: 100 900 }
+  @font-face { font-family: TikTok; src: url("fonts/tiktok-sans.ttf"); font-weight: 300 900 }
+  @font-face { font-family: Baskervville; src: url("fonts/baskervville-italic.ttf"); font-style: italic }
+  [data-composition-id="day-end"] { position: absolute; inset: 0; overflow: hidden; color: #fff }
+  #day-end-p { position: absolute; left: 0; right: 0; top: 0; height: 922px; background: var(--paper) }
+  #day-end-q { position: absolute; left: 76px; top: 246px; width: 940px; font: 800 86px/1.02 Inter; letter-spacing: -.035em; color: var(--ink) }
+  #day-end-b { position: absolute; left: 80px; top: 356px; font: 600 48px/1.36 Inter; color: var(--ink) }
+  #day-end-bike { position: absolute; left: 520px; top: 500px; width: 490px }
+  #day-end-c { position: absolute; left: 76px; top: 610px; width: 376px; padding: 24px 12px 28px; border-radius: 18px; background: var(--ink); color: var(--paper); font: 700 46px/1.16 Inter; text-align: center }
+</style>
+<div id="day-end-p"></div>
+<div id="day-end-q">Harbour Street Bikes</div>
+<div id="day-end-b">Repaired the same day. Open until six</div>
+<img id="day-end-bike" src="media/bicycle-right.png">
+<div id="day-end-c">Bring it in today</div>
+<script>(() => {
+  const line = document.querySelector("#day-end-q");     // more letters get smaller, and stay on their line
+  line.style.fontSize = Math.min(86, Math.floor(940 / (line.textContent.trim().length * 0.495))) + "px";
+  const tl = window.OpenClipsTimeline.timeline({ paused: true });
+  tl.fromTo("#day-end-c", { scale: .94 }, { scale: 1, duration: 0.3, ease: "power2.out" }, 0);
+  (window.__timelines ||= {})["day-end"] = tl;
+})()</script>
+</div></template>

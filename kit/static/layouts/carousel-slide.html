@@ -1,0 +1,119 @@
+<!--layout
+{"layout": "carousel-slide",
+ "what": "An editorial carousel slide with an optional kicker, bold headline, optional takeaway body, logo and optional background picture.",
+ "when": "Multi-slide social carousels (Instagram 4:5 or 1:1, TikTok Photo Mode 9:16, or wide decks), either photo-backed or clean typographic slides.",
+ "slots": {"picture": {"type": "picture", "required": false},
+           "kicker": {"type": "text", "max": 24, "rows": 1, "face": "display"},
+           "headline": {"type": "text", "required": true, "max": 42, "rows": 3, "face": "display"},
+           "body": {"type": "text", "max": 90, "rows": 4, "face": "display"},
+           "logo": {"type": "logo"}},
+ "room": {"tall": ["The main subject stands in the lower half of the frame.",
+                   "The upper half of the frame stays calm and plain: nothing stands in it."],
+          "square": ["The main subject stands in the lower-right area of the frame.",
+                     "The upper half and left margin stay calm and plain: nothing stands in them."],
+          "wide": ["The main subject stands in the right half of the frame.",
+                   "The left half of the frame stays calm and plain: nothing stands in it."]},
+ "evidence": "Designed for multi-slide carousels across tall (4:5, 9:16), square (1:1) and wide (16:9) frames. Follows the two-sentence room rule and keeps the picture slot optional so decks can mix photo cover slides with crisp typographic insight slides on the board's own dark ground and accent wash."}
+-->
+<!-- A layout holds no pixel, no colour and no typeface: every length is a share of `--u`, every colour is one of the
+     board's three tokens, and every face is a type token of `kit/static/page.html`. -->
+<style>
+  .cs-ground {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 86% 14%, color-mix(in srgb, var(--accent) 22%, transparent) 0%, transparent 56%),
+      radial-gradient(circle at 12% 88%, color-mix(in srgb, var(--accent) 12%, transparent) 0%, transparent 52%),
+      var(--ink);
+  }
+  .cs-picture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .cs-veil { position: absolute; inset: 0; }
+  #root[data-frame="tall"] .cs-veil {
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--ink) 92%, transparent) 0%,
+                color-mix(in srgb, var(--ink) 78%, transparent) 44%, transparent 76%);
+  }
+  #root[data-frame="square"] .cs-veil {
+    background: linear-gradient(150deg, color-mix(in srgb, var(--ink) 92%, transparent) 0%,
+                color-mix(in srgb, var(--ink) 76%, transparent) 48%, transparent 80%);
+  }
+  #root[data-frame="wide"] .cs-veil {
+    background: linear-gradient(to right, color-mix(in srgb, var(--ink) 94%, transparent) 0%,
+                color-mix(in srgb, var(--ink) 78%, transparent) 46%, transparent 78%);
+  }
+  .cs {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .cs-top {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+  }
+  .cs-kicker {
+    font-family: var(--display);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding-left: calc(var(--u) * 1.8);
+    border-left: calc(var(--u) * 0.55) solid var(--accent);
+    margin-bottom: calc(var(--u) * 3.5);
+    width: 100%;
+    --most: 3.8;
+    --tall: 8;
+  }
+  .cs-headline {
+    font-family: var(--display);
+    font-weight: 750;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    color: var(--paper);
+    width: 100%;
+    --most: 11;
+    --tall: 36;
+  }
+  .cs-headline em { font-weight: 600; letter-spacing: 0; color: var(--accent); }
+  .cs-body {
+    font-family: var(--display);
+    font-weight: 450;
+    line-height: 1.32;
+    color: color-mix(in srgb, var(--paper) 86%, transparent);
+    margin-top: calc(var(--u) * 3.6);
+    width: 100%;
+    --most: 4.6;
+    --tall: 24;
+  }
+  .cs-body em { color: var(--paper); font-weight: 600; }
+  .cs-foot {
+    display: flex;
+    align-items: center;
+    width: 100%;
+  }
+  .cs-logo { flex: none; width: auto; height: calc(var(--u) * 6); }
+  #root[data-frame="square"] .cs-headline { --most: 9.8; --tall: 32; }
+  #root[data-frame="square"] .cs-body { margin-top: calc(var(--u) * 2.8); --most: 4.2; --tall: 20; }
+  #root[data-frame="square"] .cs-logo { height: calc(var(--u) * 5.5); }
+  #root[data-frame="wide"] .cs-top { width: 64%; }
+  #root[data-frame="wide"] .cs-kicker { margin-bottom: calc(var(--u) * 2.4); --most: 4.4; --tall: 9; }
+  #root[data-frame="wide"] .cs-headline { --most: 14; --tall: 40; }
+  #root[data-frame="wide"] .cs-body { margin-top: calc(var(--u) * 2.5); --most: 5; --tall: 22; }
+  #root[data-frame="wide"] .cs-logo { height: calc(var(--u) * 7.5); }
+</style>
+<div class="cs-ground"></div>
+<img data-slot="picture" class="cs-picture" alt="" />
+<div class="cs-veil"></div>
+<div id="safe" class="cs">
+  <div class="cs-top">
+    <div data-slot="kicker" class="cs-kicker"></div>
+    <div data-slot="headline" class="cs-headline"></div>
+    <div data-slot="body" class="cs-body"></div>
+  </div>
+  <div class="cs-foot">
+    <img data-slot="logo" class="cs-logo" alt="" />
+  </div>
+</div>

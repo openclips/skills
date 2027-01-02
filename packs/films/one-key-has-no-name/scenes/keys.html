@@ -1,0 +1,133 @@
+<template><div data-composition-id="keys" data-headline-font="TikTok" data-width="1080" data-height="1920" data-allow-illustration="true">
+<style>
+  @font-face { font-family: TikTok; src: url("fonts/tiktok-sans.ttf"); font-weight: 300 900 }
+  @font-face { font-family: Mono; src: url("fonts/jetbrains-mono.ttf"); font-weight: 100 800 }
+  [data-composition-id="keys"] { position: absolute; inset: 0; overflow: hidden; background: var(--accent) }
+  #keys-gl { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px }
+</style>
+<canvas id="keys-gl" width="1080" height="1920"></canvas>
+<div data-step hidden><i id="keys-n1">Ines</i><i id="keys-l1">Ines sells the tickets.</i></div>
+<div data-step hidden><i id="keys-n2">Theo</i><i id="keys-l2">Theo threads the film.</i></div>
+<div data-step hidden><i id="keys-n3">Ruth</i><i id="keys-l3">Ruth sweeps up the popcorn.</i></div>
+<div data-step hidden><i id="keys-n4">You?</i><i id="keys-l4">This key has no name yet.</i></div>
+<div data-step hidden><i id="keys-role">We need an usher.</i><i id="keys-pay">Fridays 6 to 11, $19 an hour</i><i id="keys-ask">Come in and say hello.</i>
+<i id="keys-place">The Quillon, the cinema by the station</i><span id="keys-sign" data-logo-for="keys-place" data-ground="accent"></span>
+</div>
+<div id="keys-clock"></div>
+<script src="../vendor/three.min.js"></script>
+<script src="../vendor/moves.js"></script>
+<script>(() => {
+  const W = 1080, H = 1920, DUR = 18.4, $ = (id) => document.getElementById("keys-" + id), words = (id) => $(id).textContent.trim();
+  const { through, flight, smooth } = OpenClipsMoves, THREE = window.THREE;
+  const tl = window.OpenClipsTimeline.timeline({ paused: true });
+  const cl = (x) => (x < 0 ? 0 : x > 1 ? 1 : x), seg = (t, a, b) => cl((t - a) / (b - a)), mix = (a, b, u) => a + (b - a) * u;
+  const css = getComputedStyle(document.querySelector('[data-composition-id="keys"]'));
+  const hex = (name) => { const c = document.createElement("canvas").getContext("2d"); c.fillStyle = css.getPropertyValue(name).trim(); return c.fillStyle; };
+  const ACC = hex("--accent"), INK = hex("--ink"), PAP = hex("--paper"), lin = (h) => new THREE.Color(h).convertSRGBToLinear();
+  const lum = (h) => { const c = lin(h); return .2126 * c.r + .7152 * c.g + .0722 * c.b; }, ratio = (a, b) => (Math.max(lum(a), lum(b)) + .05) / (Math.min(lum(a), lum(b)) + .05);
+  const PAINT = ratio(ACC, INK) >= 4 || ratio(ACC, INK) > ratio(ACC, PAP) ? INK : PAP;            // the words on the wall
+  // what hangs on the wall stands off from any wall: a colour that lies too near to it gives way to the next one
+  const lab = (h) => { const c = lin(h), f = (v) => (v > .008856 ? Math.cbrt(v) : 7.787 * v + .1379), x = f((.4124 * c.r + .3576 * c.g + .1805 * c.b) / .9505), y = f(.2126 * c.r + .7152 * c.g + .0722 * c.b), z = f((.0193 * c.r + .1192 * c.g + .9505 * c.b) / 1.089); return [116 * y - 16, 500 * (x - y), 200 * (y - z)]; };
+  const off = (h, from = ACC) => Math.hypot(...lab(h).map((v, i) => v - lab(from)[i])) > 38, SAND = "#" + new THREE.Color(PAP).lerp(new THREE.Color(INK), .2).getHexString(), RAIL = off(INK) ? INK : SAND;
+  const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+
+  const ren = new THREE.WebGLRenderer({ canvas: $("gl"), antialias: true, preserveDrawingBuffer: true }); ren.setPixelRatio(1); ren.setSize(W, H, false);
+  ren.outputEncoding = THREE.sRGBEncoding; ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, W / H, .5, 200);
+
+  // ---------- what the metal sees: a bright window, a second one far off, and the wall
+  const env = new THREE.Scene(), panel = (w, h, x, y, z, v) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(v, v, v), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); };
+  env.add(new THREE.Mesh(new THREE.SphereGeometry(30, 32, 16), new THREE.MeshBasicMaterial({ color: lin(ACC).lerp(new THREE.Color("#fff"), .35).multiplyScalar(.62), side: THREE.BackSide }))); panel(9, 14, -12, 9, 12, 7); panel(3, 16, 14, 2, 8, 3.4); panel(30, 5, 0, -14, 6, .05); panel(20, 3, 0, 16, 0, 3); panel(2.4, 9, -4.5, 5, 18, 5); panel(1.2, 12, 6.5, -2, 18, 4); panel(5, 5, 2, -9, 16, .08);
+  scene.environment = new THREE.PMREMGenerator(ren).fromScene(env, .02).texture;
+  const sun = new THREE.DirectionalLight(0xfff4e2, .72); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.radius = 7; sun.shadow.normalBias = .015; sun.shadow.bias = -.0002; Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 90 });
+  scene.add(sun, sun.target);
+  const matte = (colour, rough = .92) => new THREE.MeshStandardMaterial({ color: colour, roughness: rough, metalness: 0, envMapIntensity: .55 });
+
+  // ---------- the wall, with the words painted on it
+  const GAP = 6.4, X = (n) => n * GAP, wall = new THREE.Mesh(new THREE.PlaneGeometry(160, 120), matte(lin(ACC))); wall.material.envMapIntensity = .72; wall.position.z = -.02; wall.receiveShadow = true; scene.add(wall);
+  const sign = (w, h, x, y, px) => { const c = canvas(Math.round(w * px), Math.round(h * px)), t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 16; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: .95, envMapIntensity: .55 })); m.position.set(x, y, .001); m.receiveShadow = PAINT === INK; scene.add(m); return { m, c: c.getContext("2d"), t, w: c.width, h: c.height }; };
+  const lines = [0, 1, 2, 3].map((n) => sign(5.7, 3.4, X(n), 3.55, 190)), card = sign(12.8, 9.6, X(1.5), 6.4, 240);
+  // words in the largest size in which they fit, broken where the lines come out most alike
+  function set(c, text, x, y, wide, high, most, rows, weight = 850, align = "left") {
+    const all = text.split(/\s+/); let best = null; const font = (px) => { c.font = `${weight} ${px}px TikTok`; c.letterSpacing = (-.03 * px).toFixed(1) + "px"; }; font(100);
+    const parts = (n, from) => { if (n === 1) return [[all.slice(from).join(" ")]]; const out = []; for (let i = from + 1; i <= all.length - n + 1; i++) for (const rest of parts(n - 1, i)) out.push([all.slice(from, i).join(" "), ...rest]); return out; };
+    for (let n = 1; n <= Math.min(rows, all.length); n++) for (const one of parts(n, 0)) { const w = Math.max(...one.map((l) => c.measureText(l).width)) / 100, px = Math.min(most, wide / w, high / (n * 1.06)); const score = px * (n > 2 ? .62 : 1) * (Math.min(...one.map((l) => c.measureText(l).width)) < 42 * w ? .8 : 1); if (!best || score > best.score + .5) best = { px, one, score }; }
+    font(best.px); c.textAlign = align; c.textBaseline = "alphabetic"; best.one.forEach((l, i) => c.fillText(l, x, y + best.px * (.80 + i * 1.06))); return best.px * best.one.length * 1.06;
+  }
+
+  // ---------- the rail and its hooks
+  const brass = new THREE.MeshStandardMaterial({ color: new THREE.Color(.93, .70, .30), metalness: 1, roughness: .2, envMapIntensity: 1.25 }), steel = new THREE.MeshStandardMaterial({ color: new THREE.Color(.80, .83, .86), metalness: 1, roughness: .18, envMapIntensity: 1.2 });
+  const shape = (w, h, r) => { const s = new THREE.Shape(), x = w / 2, y = h / 2; s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.quadraticCurveTo(x, -y, x, -y + r); s.lineTo(x, y - r); s.quadraticCurveTo(x, y, x - r, y); s.lineTo(-x + r, y); s.quadraticCurveTo(-x, y, -x, y - r); s.lineTo(-x, -y + r); s.quadraticCurveTo(-x, -y, -x + r, -y); return s; };
+  const solid = (s, depth, bevel = .05) => { const g = new THREE.ExtrudeGeometry(s, { depth, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 4, curveSegments: 24 }); g.translate(0, 0, -depth / 2); return g; };
+  const cast = (g, m) => { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; return o; };
+  const rail = cast(solid(shape(3 * GAP + 3.6, 1.05, .2), .3, .07), matte(lin(RAIL).lerp(new THREE.Color("#fff"), .03), .6)); rail.position.set(X(1.5), .62, .24); scene.add(rail);
+  const hooks = [0, 1, 2, 3].map((n) => { const curve = new THREE.CatmullRomCurve3([[0, .75, .4], [0, .7, .72], [0, .28, .95], [0, .12, 1.18], [0, .24, 1.42], [0, .5, 1.5]].map((p) => new THREE.Vector3(...p))), h = cast(new THREE.TubeGeometry(curve, 40, .085, 14), brass), tip = cast(new THREE.SphereGeometry(.13, 20, 14), brass), plate = cast(new THREE.CylinderGeometry(.27, .29, .1, 32), brass); tip.position.set(0, .52, 1.5); plate.rotation.x = Math.PI / 2; plate.position.set(0, .75, .45); const g = new THREE.Group(); g.add(h, tip, plate); scene.add(g); return g; });
+
+  // ---------- keys: three heads, one way to cut the teeth
+  const hole = (r, x = 0, y = 0) => { const p = new THREE.Path(); p.absarc(x, y, r, 0, Math.PI * 2, true); return p; };
+  function keyShape(kind, teeth) {
+    const s = new THREE.Shape(), b = .26, end = -4.15; s.moveTo(b, -1.35); teeth.forEach(([y, d]) => { s.lineTo(b, y); s.lineTo(b - d, y - .12); s.lineTo(b - d, y - .22); s.lineTo(b, y - .34); }); s.lineTo(b, end + .26); s.lineTo(0, end); s.lineTo(-b, end + .2); s.lineTo(-b, -1.35);
+    if (kind === 0) { s.absarc(0, -.62, .84, Math.PI * 1.32, -Math.PI * .32, true); }
+    if (kind === 1) { s.lineTo(-.62, -1.2); s.lineTo(-.86, -.86); s.lineTo(-.86, -.18); s.lineTo(-.6, .14); s.lineTo(.6, .14); s.lineTo(.86, -.18); s.lineTo(.86, -.86); s.lineTo(.62, -1.2); }
+    if (kind === 2) { s.absarc(-.52, -.92, .42, Math.PI * 1.6, Math.PI * .7, true); s.absarc(0, -.3, .5, Math.PI * .98, 0, true); s.absarc(.52, -.92, .42, Math.PI * .3, -Math.PI * .6, true); }
+    s.holes.push(hole(kind === 2 ? .2 : .27, 0, kind === 2 ? -.2 : -.24)); return s;
+  }
+  const TEETH = [[[-2.0, .16], [-2.55, .26], [-3.15, .14]], [[-1.9, .24], [-2.5, .12], [-3.05, .27]], [[-2.1, .12], [-2.6, .22], [-3.2, .22]], [[-1.95, .26], [-2.45, .18], [-3.0, .1]]];
+  const tagShape = () => { const s = shape(2.0, 3.45, .34); s.holes.push(hole(.2, 0, 1.38)); return s; };
+  const spare = [SAND, "#8f6bd6", "#f09ab8", "#2f3540"].filter((one) => off(one)), TAGS = [INK, "#2b9aa8", "#dd4f2c", "#efbb2a"].map((one) => lin(off(one) ? one : spare.shift() || one)), labels = [];      // plastic tags come in these colours, whatever the brand
+  const sets = [0, 1, 2, 3].map((n) => {
+    const all = new THREE.Group(), spin = new THREE.Group(), ring = cast(new THREE.TorusGeometry(.3, .045, 14, 60), steel), link = cast(new THREE.TorusGeometry(.34, .04, 14, 60), steel), key = new THREE.Group(), tag = new THREE.Group();
+    ring.position.y = -.17; link.rotation.y = Math.PI / 2; spin.position.y = -.725; const [at, r] = n % 3 === 2 ? [-.2, .2] : [-.24, .27];     // where the hole of this key is, and how wide
+    const k = cast(solid(keyShape(n % 3, TEETH[n]), .13, .035), n % 2 ? brass : steel); k.position.y = -at; key.add(k); key.position.set(0, -.25 - r, -.1);
+    const body = cast(solid(tagShape(), .1, .03), matte(TAGS[n], .38)); body.material.envMapIntensity = .9; body.position.y = -1.38; tag.add(body); tag.position.set(0, -.45, .1);
+    for (const side of [1, -1]) { const c = canvas(520, 700), t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 16; const m = new THREE.Mesh(new THREE.PlaneGeometry(1.62, 2.18), new THREE.MeshStandardMaterial({ map: t, roughness: .7, transparent: true })); m.position.set(0, -1.72, side * .083); if (side < 0) m.rotation.y = Math.PI; m.receiveShadow = true; tag.add(m); labels.push({ n, side, c: c.getContext("2d"), t }); }
+    spin.add(link, key, tag); all.add(ring, spin); scene.add(all); return { all, spin, key, tag };
+  });
+  function paint() {
+    for (const l of labels) { const c = l.c; c.clearRect(0, 0, 520, 700); c.fillStyle = n4(l) ? "#ffffff" : PAP; c.beginPath(); c.roundRect(0, 0, 520, 700, 34); c.fill(); c.strokeStyle = INK; c.globalAlpha = .55; c.lineWidth = 9; c.beginPath(); c.moveTo(60, 470); c.lineTo(460, 470); c.stroke(); c.globalAlpha = 1;
+      const text = l.n === 3 && l.side < 0 ? "" : words("n" + (l.n + 1)); c.fillStyle = INK; c.textAlign = "center"; c.textBaseline = "alphabetic"; let px = 190; do { c.font = `800 ${px}px Mono`; c.letterSpacing = (-.04 * px) + "px"; } while (c.measureText(text).width > 440 && (px -= 4) > 24); c.fillText(text, 256, 268 + px * .18); l.t.needsUpdate = true; }
+    lines.forEach((s, n) => { s.c.clearRect(0, 0, s.w, s.h); s.c.fillStyle = PAINT; const text = words("l" + (n + 1)), probe = canvas(8, 8).getContext("2d"); probe.fillStyle = "#000"; const high = set(probe, text, 0, 0, s.w - 20, s.h - 40, 220, 3); set(s.c, text, 6, s.h - high - 24, s.w - 20, s.h - 40, 220, 3); s.t.needsUpdate = true; });
+    const s = card, c = s.c; c.clearRect(0, 0, s.w, s.h); c.fillStyle = PAINT; const x = 24, wide = s.w - 48, blocks = [["place", 160, 2, 700, 340], ["role", 620, 3, 900, 1150], ["pay", 258, 2, 800, 480], ["ask", 200, 2, 700, 400]].filter(([id]) => words(id)), probe = canvas(8, 8).getContext("2d");
+    const logo = $("sign").firstElementChild, own = logo?.naturalWidth ? Math.min(330, wide * .62 * logo.naturalHeight / logo.naturalWidth) : 0;      // a logo stands above all of it
+    let k = 1, highs, space, whole; do { highs = blocks.map(([id, most, rows, weight, high]) => set(probe, words(id), 0, 0, wide, high * k, most * k, rows, weight)); space = 88 * k; whole = highs.reduce((a, b) => a + b, 0) + space * (blocks.length - 1) + (own ? own * k + space : 0); } while (whole > s.h - 40 && (k -= .04) > .3);
+    let y = s.h - whole - 30; if (own) { c.drawImage(logo, x, y, own * k * logo.naturalWidth / logo.naturalHeight, own * k); y += own * k + space; } blocks.forEach(([id, most, rows, weight, high], i) => { set(c, words(id), x, y, wide, high * k, most * k, rows, weight); y += highs[i] + space; }); s.t.needsUpdate = true;
+  }
+  const n4 = (l) => l.n === 3;
+
+  // ---------- when each key comes, and how it swings until it hangs still
+  const LAND = [.4, 3.6, 6.4, 10.4], SPIN = 11.6;
+  const ways = LAND.map((lands, n) => flight(n < 3 ? { from: [X(n) + (n ? 7.5 : 5), n ? 3.2 : -2.4, n ? 8.5 : 6.5], to: [X(n), .12, 1.18], lands, takes: n ? .62 : .75, lift: [0, 1.6, 0], early: .85 } : { from: [X(n) + .8, -9, 11], to: [X(n), .12, 1.18], lands, takes: 1.25, lift: [0, 2.2, 1], early: .75 }));
+  const swing = (s, a, w, c, d = 0) => a * Math.exp(-s * c) * Math.cos(s * w + d) / Math.cos(d);
+  // a window that the sun looks through: its bars wander over the wall
+  const bars = new THREE.Group(); for (const [w, h, x, y] of [[.34, 26, 0, 0], [22, .34, 0, 3], [22, .34, 0, -5.5], [14, 30, -16, 0], [14, 30, 16, 0], [50, 14, 0, 19], [50, 14, 0, -21]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, colorWrite: false, depthWrite: false })); m.position.set(x, y, 0); m.castShadow = true; bars.add(m); } scene.add(bars);
+
+  const view = through([                                      // where it looks (x, y), how far off, and from which side
+    [0, [X(0) + .1, .05, 25.6, 8, 3]], [.9, [X(0) + .05, .12, 25, 5, 2]], [1.75, [X(0), .22, 24.5, 0, 0]], [2.75, [X(0) + .05, .22, 24, 0, 0]],
+    [3.75, [X(1) + .2, .15, 21.5, 7, 2]], [4.5, [X(1), .28, 24.4, 0, 0]], [5.55, [X(1) + .05, .28, 24, 0, 0]], [6.5, [X(2) + .2, .15, 21.5, 7, 2]], [7.25, [X(2), .28, 24.4, 0, 0]], [8.35, [X(2) + .05, .28, 24, 0, 0]],
+    [9.25, [X(3), .6, 21, -6, 2]], [10.1, [X(3), .5, 20.6, -4, 2]], [10.9, [X(3), .28, 24, 0, 0]], [12.35, [X(3), .28, 23.2, 0, 0]], [13.35, [X(1.5), 1.85, 47.4, 0, 0]], [DUR, [X(1.5), 1.85, 46.2, 0, 0]],
+  ]);
+  const day = through([[0, [-1.2, 0]], [8.4, [.4, 0]], [9.6, [1.0, 0]], [13, [1.4, 0]], [DUR, [2.6, 0]]]);
+
+  function draw() {
+    const t = Math.min(tl.time(), DUR), [x, y, far, around, above] = view(t), a = around * Math.PI / 180, b = above * Math.PI / 180;
+    cam.position.set(x + far * Math.sin(a) * Math.cos(b), y + far * Math.sin(b), far * Math.cos(a) * Math.cos(b)); cam.lookAt(x, y, 0);
+    const shift = day(t)[0], wide = smooth(seg(t, 12.4, 13.35)), cx = mix(x, X(1.5), wide), cy = mix(-.5, 2, wide), c = sun.shadow.camera, r = mix(9, 15, wide); sun.position.set(cx - 15, cy + 17, 26); sun.target.position.set(cx, cy, 0); if (c.right !== r) { c.left = -r; c.right = r; c.top = r; c.bottom = -r; c.updateProjectionMatrix(); }
+    const near = .62; bars.position.set(mix(cx, cx - 15, near) + shift * 1.4 + (x - cx), mix(cy, cy + 17, near) + .8, 26 * near); bars.lookAt(cx, cy, 0); bars.scale.setScalar(mix(.72, 1.25, wide));
+    const together = smooth(seg(t, 12.42, 13.35), .9), slid = Math.max(0, t - 12.5);     // the hooks come closer to each other, and the keys swing after them
+    sets.forEach((s, n) => {
+      const f = ways[n](t), since = t - LAND[n], on = since > 0; s.all.visible = t > LAND[n] - 1.3; const x = mix(X(n), X(1.5) + (n - 1.5) * 3.3, together); hooks[n].position.x = x; s.all.position.set(f.at[0] + x - X(n), f.at[1], f.at[2]); const u = 1 - f.share, dir = n < 3 ? 1 : -.4;
+      s.all.rotation.set(on ? swing(since, -.16, 4.1, 1.5) : -.16 - .5 * u, 0, on ? swing(since, .60 * dir, 4.7, 1.05) : (.60 + .5 * u) * dir); s.all.rotation.z += (n - 1.5) * .17 * Math.sin(slid * 4.7) * Math.exp(-slid * 1.1);
+      s.key.rotation.z = -.31 + (on ? swing(since, .30 * dir, 7.3, 1.7, .5) : .30 * dir);
+      if (n === 3 && t > 14.7) s.all.rotation.z += .16 * Math.sin((t - 14.7) * 4.7) * Math.exp(-(t - 14.7) * .9);
+      const face = n < 3 ? 0 : Math.PI * (1 - smooth(seg(t, SPIN, SPIN + .55), .7)) - .3 * (t > SPIN + .55 ? Math.sin((t - SPIN - .55) * 7) * Math.exp(-(t - SPIN - .55) * 2.6) : 0);
+      s.tag.rotation.z = .16 + (on ? swing(since, -.26 * dir, 6.1, 1.4, .4) : -.26 * dir); s.spin.rotation.y = face + (on ? swing(since, -.12, 4.3, 1.1) : -.12);
+    });
+    const end = seg(t, 13.33, 13.53), left = 1 - seg(t, 12.34, 12.56); card.m.visible = end > 0; card.m.material.opacity = end; lines.forEach((l, n) => { const near = left * (1 - seg(Math.abs(x - X(n)), 3.7, 6)); l.m.visible = near > 0; l.m.material.opacity = near; });     // at rest a word of the next hook would peep in
+    ren.render(scene, cam);
+  }
+  tl.fromTo("#keys-clock", { x: 0 }, { x: 1, duration: DUR, ease: "none", onUpdate: draw }, 0);
+  paint();
+  Promise.all([...["850 100px TikTok", "900 100px TikTok", "700 100px TikTok", "800 100px Mono"].map((f) => document.fonts.load(f)), ...[...$("sign").children].map((one) => one.decode().catch(() => 0))]).then(() => { paint(); draw(); });
+  (window.__timelines ||= {}).keys = tl;
+})()</script>
+</div></template>

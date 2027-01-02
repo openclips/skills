@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "kind": "video",
+  "format": "short-edit",
+  "sizes": [
+    "instagram/reel"
+  ],
+  "items": [
+    {
+      "id": "vo",
+      "job": "voice",
+      "text": "@{film} This looks like a film shoot, right? @{/film~} @{photo} It was one photo on my bedroom floor. @{/photo~} @{story} I wrote two sentences about a quiet morning, @{/story~} @{same} and asked for the slippers exactly as they are. @{/same~} @{dog} Nobody woke up. Not even the dog. @{/dog~} @{end} <Noor & Pine. | Noor and Pine.> Real shearling, quiet soles. @{/end}",
+      "language": "en",
+      "voice_id": "Jessica",
+      "delivery": "warm, amused, talking to a friend"
+    },
+    {
+      "id": "words",
+      "job": "speech",
+      "ref": "vo",
+      "language": "en"
+    }
+  ],
+  "edit": {
+    "auto_hook": false,
+    "end_card": {
+      "enabled": false
+    },
+    "captions_enabled": false,
+    "tight_cut": true,
+    "pause_max_s": 0.18,
+    "visuals": [
+      {
+        "source": "media/slippers-2.mp4",
+        "kind": "video",
+        "during_selection": "film",
+        "framing": "full",
+        "audio_mute": false,
+        "pad_start_s": 0.5,
+        "audio_gain_db": -12
+      },
+      {
+        "source": "media/slippers-1.mp4",
+        "kind": "video",
+        "during_selection": "same",
+        "framing": "full",
+        "audio_mute": false,
+        "audio_gain_db": -12
+      },
+      {
+        "source": "media/slippers-3.mp4",
+        "kind": "video",
+        "during_selection": "dog",
+        "framing": "full",
+        "audio_mute": false,
+        "audio_gain_db": -12
+      },
+      {
+        "source": "media/slippers-4.mp4",
+        "kind": "video",
+        "during_selection": "end",
+        "framing": "full",
+        "audio_mute": false,
+        "pad_end_s": 1.6,
+        "audio_gain_db": -12
+      }
+    ],
+    "beats": [
+      {
+        "id": "one-photo-hook",
+        "device": "scene",
+        "scene": "scenes/one-photo-hook.html",
+        "media": [],
+        "during_selection": "film",
+        "pad_start_s": 0.5
+      },
+      {
+        "id": "one-photo",
+        "device": "scene",
+        "scene": "scenes/one-photo.html",
+        "media": [
+          "media/slippers-photo.jpg"
+        ],
+        "during_selection": "photo"
+      },
+      {
+        "id": "one-photo-words",
+        "device": "scene",
+        "scene": "scenes/one-photo-words.html",
+        "media": [
+          "media/slippers-photo.jpg"
+        ],
+        "during_selection": "story"
+      },
+      {
+        "id": "one-photo-same",
+        "device": "scene",
+        "scene": "scenes/one-photo-same.html",
+        "media": [],
+        "during_selection": "same"
+      },
+      {
+        "id": "one-photo-dog",
+        "device": "scene",
+        "scene": "scenes/one-photo-dog.html",
+        "media": [],
+        "during_selection": "dog"
+      },
+      {
+        "id": "one-photo-end",
+        "device": "scene",
+        "scene": "scenes/one-photo-end.html",
+        "media": [],
+        "during_selection": "end",
+        "pad_end_s": 1.6
+      }
+    ],
+    "audio": {
+      "music_file": "media/bed-morning.mp3"
+    }
+  },
+  "language": "en"
+}

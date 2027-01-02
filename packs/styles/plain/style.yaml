@@ -1,0 +1,25 @@
+version: "1.1.0"
+slug: plain
+title: Plain Documentary Photography
+summary: Neutral, natural-light documentary photography with clean minimal typography as the platform default fallback.
+channels:
+  - short-vertical
+  - static-social
+  - long-horizontal
+look:
+  accent: "#2f62f5"
+  ink: "#10141c"
+  paper: "#fbfaf7"
+  feel: clean neutral documentary
+  captions:
+    words: 4
+    ground: box
+    stress: chip
+    font: inter-variable
+    weight: 760
+  panel:
+    corner: 38
+defaults:
+  aspect: "9:16"
+  presenter_mode: footage_only
+  realism_tier: editorial_cinema

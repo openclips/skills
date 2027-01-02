@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "kind": "video",
+  "format": "short-edit",
+  "sizes": [
+    "instagram/reel"
+  ],
+  "items": [
+    {
+      "id": "vo",
+      "job": "voice",
+      "text": "@{first} Same bread, @{/first~} @{two} two ads. @{/two~} @{a} In A, you stay in bed. @{/a~} @{b} In B, he is already at work. @{/b~} @{same} After that, they are the same. @{/same~} @{ask} Which one would you stop for? @{/ask}",
+      "language": "en",
+      "voice_id": "Laura",
+      "delivery": "curious, playful, quick"
+    },
+    {
+      "id": "words",
+      "job": "speech",
+      "ref": "vo",
+      "language": "en"
+    }
+  ],
+  "edit": {
+    "auto_hook": false,
+    "end_card": {
+      "enabled": false
+    },
+    "captions_enabled": false,
+    "tight_cut": true,
+    "pause_max_s": 0.2,
+    "visuals": [
+      {
+        "source": "media/open-alarm.mp4",
+        "kind": "video",
+        "during_selection": "first",
+        "framing": "full",
+        "audio_mute": true,
+        "in_s": 0.2,
+        "pad_start_s": 0.5
+      },
+      {
+        "source": "media/open-fire.mp4",
+        "kind": "video",
+        "during_selection": "two",
+        "framing": "full",
+        "audio_mute": true,
+        "in_s": 0.3
+      },
+      {
+        "source": "media/open-alarm.mp4",
+        "kind": "video",
+        "during_selection": "a",
+        "framing": "full",
+        "audio_mute": true,
+        "in_s": 0.9
+      },
+      {
+        "source": "media/open-fire.mp4",
+        "kind": "video",
+        "during_selection": "b",
+        "framing": "full",
+        "audio_mute": true,
+        "in_s": 0.9
+      },
+      {
+        "source": "media/bread-slice.mp4",
+        "kind": "video",
+        "during_selection": "same",
+        "framing": "full",
+        "audio_mute": true
+      },
+      {
+        "source": "media/open-fire.mp4",
+        "kind": "video",
+        "during_selection": "ask",
+        "framing": "full",
+        "audio_mute": true,
+        "in_s": 0.9,
+        "pad_end_s": 1.8
+      }
+    ],
+    "beats": [
+      {
+        "id": "ab-first",
+        "device": "scene",
+        "scene": "scenes/ab-first.html",
+        "media": [],
+        "during_selection": "first",
+        "pad_start_s": 0.5
+      },
+      {
+        "id": "ab-two",
+        "device": "scene",
+        "scene": "scenes/ab-two.html",
+        "media": [],
+        "during_selection": "two"
+      },
+      {
+        "id": "ab-a",
+        "device": "scene",
+        "scene": "scenes/ab-a.html",
+        "media": [],
+        "during_selection": "a"
+      },
+      {
+        "id": "ab-b",
+        "device": "scene",
+        "scene": "scenes/ab-b.html",
+        "media": [],
+        "during_selection": "b"
+      },
+      {
+        "id": "ab-same",
+        "device": "scene",
+        "scene": "scenes/ab-same.html",
+        "media": [],
+        "during_selection": "same"
+      },
+      {
+        "id": "ab-end",
+        "device": "scene",
+        "scene": "scenes/ab-end.html",
+        "media": [
+          "media/still-alarm.jpg",
+          "media/still-fire.jpg"
+        ],
+        "during_selection": "ask",
+        "pad_end_s": 1.8
+      }
+    ],
+    "audio": {
+      "music_file": "media/bed-pick.mp3"
+    }
+  },
+  "language": "en"
+}

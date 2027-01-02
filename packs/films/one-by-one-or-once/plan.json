@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "kind": "video",
+  "format": "short-edit",
+  "language": "en",
+  "sizes": [
+    "youtube/video-1080p"
+  ],
+  "items": [],
+  "brief": {
+    "faceless": true,
+    "goal": "trust",
+    "payoff_beat": "A pointer turns over hundreds of tiles one by one, then presses one key and all of them turn at once."
+  },
+  "edit": {
+    "fps": 30,
+    "motion_blur": true,
+    "auto_hook": false,
+    "captions_enabled": false,
+    "end_card": {
+      "enabled": false
+    },
+    "beats": [
+      {
+        "id": "tiles",
+        "device": "scene",
+        "scene": "scenes/tiles.html",
+        "media": [
+          "media/tiles-logo.svg"
+        ],
+        "start": 0,
+        "end": 14.4,
+        "screens": [
+          {
+            "id": "one-tile",
+            "rests": [
+              1.36,
+              1.4
+            ],
+            "shows": {
+              "tiles-a": null,
+              "tiles-thing": [
+                510,
+                790,
+                140,
+                110
+              ]
+            }
+          },
+          {
+            "id": "by-hand",
+            "rests": [
+              4.3,
+              4.325
+            ],
+            "shows": [
+              "tiles-a",
+              "tiles-b"
+            ]
+          },
+          {
+            "id": "again",
+            "rests": [
+              6.35,
+              6.6
+            ],
+            "shows": [
+              "tiles-c"
+            ]
+          },
+          {
+            "id": "or-once",
+            "rests": [
+              7.9,
+              7.95
+            ],
+            "shows": {
+              "tiles-d": null,
+              "tiles-key": [
+                613,
+                798,
+                173,
+                57
+              ]
+            }
+          },
+          {
+            "id": "name",
+            "rests": [
+              12.3,
+              14.4
+            ],
+            "shows": {
+              "tiles-name": [
+                545,
+                298,
+                1185,
+                262
+              ],
+              "tiles-logo": [
+                215,
+                298,
+                270,
+                262
+              ],
+              "tiles-line": null,
+              "tiles-web": null
+            }
+          }
+        ]
+      }
+    ],
+    "audio": {
+      "music_file": "media/tiles-music.mp3",
+      "align_drop": false,
+      "sfx": [
+        {
+          "kind": "tap-1",
+          "hit_at": 0.3,
+          "gain_db": -9
+        },
+        {
+          "kind": "tap-2",
+          "hit_at": 0.8,
+          "gain_db": -9
+        },
+        {
+          "kind": "tap-3",
+          "hit_at": 1.3,
+          "gain_db": -9
+        },
+        {
+          "kind": "tap-4",
+          "hit_at": 1.8,
+          "gain_db": -9
+        },
+        {
+          "kind": "tap-5",
+          "hit_at": 2.3,
+          "gain_db": -9
+        },
+        {
+          "kind": "dismiss-out-1",
+          "hit_at": 6.1,
+          "gain_db": -12
+        },
+        {
+          "kind": "impact-1",
+          "hit_at": 7.3,
+          "gain_db": -5
+        },
+        {
+          "kind": "whoosh-1",
+          "hit_at": 8.8,
+          "gain_db": -12
+        },
+        {
+          "kind": "click-1",
+          "hit_at": 9.3,
+          "gain_db": -4
+        },
+        {
+          "kind": "sub-reveal-1",
+          "hit_at": 9.42,
+          "gain_db": -10
+        },
+        {
+          "kind": "whoosh-2",
+          "hit_at": 10.1,
+          "gain_db": -13
+        }
+      ]
+    }
+  }
+}

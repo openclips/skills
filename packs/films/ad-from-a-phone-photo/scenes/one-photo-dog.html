@@ -1,0 +1,18 @@
+<template><div data-composition-id="one-photo-dog" data-width="1080" data-height="1920">
+<style>
+  @font-face { font-family: Oswald; src: url("fonts/oswald-variable.ttf"); font-weight: 200 700 }
+  @font-face { font-family: Inter; src: url("fonts/inter-variable.ttf"); font-weight: 100 900 }
+  @font-face { font-family: TikTok; src: url("fonts/tiktok-sans.ttf"); font-weight: 300 900 }
+  @font-face { font-family: Baskervville; src: url("fonts/baskervville-italic.ttf"); font-style: italic }
+  [data-composition-id="one-photo-dog"] { position: absolute; inset: 0; overflow: hidden; color: var(--paper) }
+  #one-photo-dog-t { position: absolute; left: 84px; top: 262px; width: 900px; font: 800 88px/1.08 TikTok; letter-spacing: -.02em; color: var(--ink); text-wrap: balance; }
+</style>
+<div id="one-photo-dog-t">Not even the dog</div>
+<script>(() => {
+  const line = document.querySelector("#one-photo-dog-t");     // more letters get smaller, and stay on their line
+  line.style.fontSize = Math.min(88, Math.floor(900 / (line.textContent.trim().length * .54))) + "px";
+  const tl = window.OpenClipsTimeline.timeline({ paused: true });
+  tl.fromTo("#one-photo-dog-t", { opacity: 0 }, { opacity: 1, duration: 0.12 }, 0);
+  (window.__timelines ||= {})["one-photo-dog"] = tl;
+})()</script>
+</div></template>

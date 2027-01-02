@@ -1,0 +1,244 @@
+{
+  "text": "This looks like a film shoot, right? It was one photo on my bedroom floor. I wrote two sentences about a quiet morning and asked for the slippers exactly as they are. Nobody woke up. Not even the dog. Noor and Pine, real shearling, quiet soles.",
+  "words": [
+    {
+      "word": "This",
+      "start": 0.0,
+      "end": 0.22
+    },
+    {
+      "word": "looks",
+      "start": 0.32,
+      "end": 0.48
+    },
+    {
+      "word": "like",
+      "start": 0.56,
+      "end": 0.7
+    },
+    {
+      "word": "a",
+      "start": 0.72,
+      "end": 0.8
+    },
+    {
+      "word": "film",
+      "start": 0.88,
+      "end": 1.08
+    },
+    {
+      "word": "shoot,",
+      "start": 1.2,
+      "end": 1.5
+    },
+    {
+      "word": "right?",
+      "start": 1.84,
+      "end": 2.14
+    },
+    {
+      "word": "It",
+      "start": 2.4,
+      "end": 2.5
+    },
+    {
+      "word": "was",
+      "start": 2.56,
+      "end": 2.72
+    },
+    {
+      "word": "one",
+      "start": 2.88,
+      "end": 3.1
+    },
+    {
+      "word": "photo",
+      "start": 3.12,
+      "end": 3.54
+    },
+    {
+      "word": "on",
+      "start": 3.6,
+      "end": 3.76
+    },
+    {
+      "word": "my",
+      "start": 3.76,
+      "end": 3.92
+    },
+    {
+      "word": "bedroom",
+      "start": 3.92,
+      "end": 4.26
+    },
+    {
+      "word": "floor.",
+      "start": 4.4,
+      "end": 4.88
+    },
+    {
+      "word": "I",
+      "start": 4.96,
+      "end": 5.12
+    },
+    {
+      "word": "wrote",
+      "start": 5.12,
+      "end": 5.26
+    },
+    {
+      "word": "two",
+      "start": 5.52,
+      "end": 5.68
+    },
+    {
+      "word": "sentences",
+      "start": 5.68,
+      "end": 6.2
+    },
+    {
+      "word": "about",
+      "start": 6.32,
+      "end": 6.48
+    },
+    {
+      "word": "a",
+      "start": 6.48,
+      "end": 6.58
+    },
+    {
+      "word": "quiet",
+      "start": 6.64,
+      "end": 6.96
+    },
+    {
+      "word": "morning",
+      "start": 7.12,
+      "end": 7.5
+    },
+    {
+      "word": "and",
+      "start": 7.6,
+      "end": 7.76
+    },
+    {
+      "word": "asked",
+      "start": 7.76,
+      "end": 7.96
+    },
+    {
+      "word": "for",
+      "start": 8.16,
+      "end": 8.32
+    },
+    {
+      "word": "the",
+      "start": 8.32,
+      "end": 8.4
+    },
+    {
+      "word": "slippers",
+      "start": 8.4,
+      "end": 8.88
+    },
+    {
+      "word": "exactly",
+      "start": 9.04,
+      "end": 9.52
+    },
+    {
+      "word": "as",
+      "start": 9.6,
+      "end": 9.76
+    },
+    {
+      "word": "they",
+      "start": 9.84,
+      "end": 10.0
+    },
+    {
+      "word": "are.",
+      "start": 10.16,
+      "end": 10.5
+    },
+    {
+      "word": "Nobody",
+      "start": 10.63,
+      "end": 11.12
+    },
+    {
+      "word": "woke",
+      "start": 11.12,
+      "end": 11.46
+    },
+    {
+      "word": "up.",
+      "start": 11.6,
+      "end": 11.86
+    },
+    {
+      "word": "Not",
+      "start": 11.92,
+      "end": 12.12
+    },
+    {
+      "word": "even",
+      "start": 12.24,
+      "end": 12.46
+    },
+    {
+      "word": "the",
+      "start": 12.48,
+      "end": 12.64
+    },
+    {
+      "word": "dog.",
+      "start": 12.8,
+      "end": 13.22
+    },
+    {
+      "word": "Noor",
+      "start": 13.51,
+      "end": 13.8
+    },
+    {
+      "word": "and",
+      "start": 14.0,
+      "end": 14.18
+    },
+    {
+      "word": "Pine,",
+      "start": 14.24,
+      "end": 14.68
+    },
+    {
+      "word": "real",
+      "start": 15.13,
+      "end": 15.28
+    },
+    {
+      "word": "shearling,",
+      "start": 15.28,
+      "end": 15.94
+    },
+    {
+      "word": "quiet",
+      "start": 16.24,
+      "end": 16.7
+    },
+    {
+      "word": "soles.",
+      "start": 16.72,
+      "end": 17.22
+    }
+  ],
+  "language": "en",
+  "pace": {
+    "words": 46,
+    "first_word_s": 0.0,
+    "last_word_s": 17.22,
+    "wpm": 160.3,
+    "longest_pause_s": 0.45,
+    "longest_pause_at": 14.68
+  }
+}

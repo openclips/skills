@@ -1,0 +1,377 @@
+version: 1.1.0
+slug: five-things-to-check
+title: Five things to check
+summary: A voice counts to five while each number shows one thing the product does well, and the last question asks which one yours fails.
+works: The number promises a short list, so people stay for the next one, and the question at the end gives them something to answer.
+when: Take it when a product does several small things right. Each one is a short clip of theirs, or is made from one photo. It has a voice-over, so changed lines cost a few credits.
+language: en
+style: product-commercial
+seconds: 20.25
+rights: OpenClips made this film and gives it away. You may use, change and publish every part of it in your own work, also in paid ads.
+finished:
+  file: film.mp4
+  sha256: 6a532f2d13a0f2df0bdb3ca51fd81873a43671db3f048c8154c0e2dbc3bbdc60
+  bytes: 1101898
+  width: 540
+  height: 960
+media:
+- file: media/bed-night.mp3
+  what: A quiet pulse with plucked strings.
+  made_by: Played by code, 29 December 2026
+  ours: true
+  sha256: 42ac284c9f870a9274ba64b980290af422791114fd72a2f31ce2c56e03b8543d
+  bytes: 601005
+  seconds: 30.0
+- file: media/lamp-bench.mp4
+  what: The light alone on a wet bench, a drop runs down its glass.
+  made_by: Generated in OpenClips, December 2026
+  ours: true
+  shows_example: true
+  url: https://media.openclips.ai/skills/films/five-things-to-check/314724d8ca55-lamp-bench.mp4
+  sha256: 314724d8ca55c67bd530354eb423be81ad1aa9ff34178bc7efe49f722f9a6a89
+  bytes: 1718592
+  width: 720
+  height: 1280
+  seconds: 6.9
+- file: media/lamp-click.mp4
+  what: A thumb switches a small round light on.
+  made_by: Generated in OpenClips, December 2026
+  ours: true
+  shows_example: true
+  sha256: 07b6efd62091927919180e8f1c9d18ac81af7a7f53153d3eb9fdf985b8e5f745
+  bytes: 798956
+  width: 720
+  height: 1280
+  seconds: 2.567
+- file: media/lamp-hole.mp4
+  what: The beam finds a hole in the road.
+  made_by: Generated in OpenClips, December 2026
+  ours: true
+  shows_example: true
+  url: https://media.openclips.ai/skills/films/five-things-to-check/4e7b5ff343c3-lamp-hole.mp4
+  sha256: 4e7b5ff343c3b184bc3d9b67681e7600452991bd497bbe4cb64920789b1cf24b
+  bytes: 2022671
+  width: 720
+  height: 1280
+  seconds: 3.7
+- file: media/lamp-rain.mp4
+  what: The light on the handlebar in heavy rain.
+  made_by: Generated in OpenClips, December 2026
+  ours: true
+  shows_example: true
+  url: https://media.openclips.ai/skills/films/five-things-to-check/86d54108ab3e-lamp-rain.mp4
+  sha256: 86d54108ab3e6e8ccb6c15c7377bcb7bc3ac151b27bb0e04a4b46806692fd611
+  bytes: 1404191
+  width: 768
+  height: 1344
+  seconds: 2.4
+- file: media/lamp-rider.mp4
+  what: A bicycle with its light on comes along a wet street at night.
+  made_by: Generated in OpenClips, December 2026
+  ours: true
+  shows_example: true
+  url: https://media.openclips.ai/skills/films/five-things-to-check/fe188caf3cf3-lamp-rider.mp4
+  sha256: fe188caf3cf31e6a32c45e2269710dc95e70ea825eec44b4b6ce6fd497c8f18a
+  bytes: 2276920
+  width: 720
+  height: 1280
+  seconds: 2.933
+- file: media/lamp-street.mp4
+  what: A rider with a light comes from the far end of a dark street.
+  made_by: Generated in OpenClips, December 2026
+  ours: true
+  shows_example: true
+  url: https://media.openclips.ai/skills/films/five-things-to-check/2f9701dc0032-lamp-street.mp4
+  sha256: 2f9701dc003261a71330f844fb0726fd76d64c73df1db7af701de7371e19dc51
+  bytes: 944840
+  width: 768
+  height: 1344
+  seconds: 2.8
+- file: media/take-vo.wav
+  what: The voice-over.
+  made_by: openclips-voice, 2026-12-29
+  ours: true
+  item: vo
+  model: openclips-voice
+  seconds: 20.56
+  url: https://media.openclips.ai/skills/films/five-things-to-check/b0f3d7ade078-take-vo.wav
+  sha256: b0f3d7ade0786e16644fb3c1725a14d758701e20c2cef375a234ed4fb7f23c41
+  bytes: 1973838
+- file: media/take-words.json
+  what: The words of the voice with their seconds.
+  made_by: openclips-scribe, 2026-12-29
+  ours: true
+  item: words
+  model: openclips-scribe
+  sha256: d6c1889f9f46fc54de6a6d0467f01c84c5b6b39d634d1c447c171d17e3903a73
+  bytes: 4438
+people:
+- who: The hands and the riders with the bicycle light
+  invented: true
+  in:
+  - media/lamp-click.mp4
+  - media/lamp-rider.mp4
+  - media/lamp-street.mp4
+example:
+- says: Pike No. 2
+  is: name
+- says: pike-lights.example
+  is: address
+- says: bike light
+  is: claim
+- says: bicycle light
+  is: claim
+- says: cold thumbs
+  is: claim
+- says: end of the street
+  is: claim
+- says: shows the hole
+  is: claim
+- says: shows you the hole
+  is: claim
+- says: Rain runs straight off
+  is: claim
+- says: 40 hours
+  is: claim
+- says: forty hours
+  is: claim
+swap:
+- id: list
+  what: What the five things are about, on the first frame.
+  ask: What are five things that a good one of these has to get right?
+  takes: words
+  most: 44
+  cost: free
+  at:
+  - scene: scenes/check-open.html
+    text: things a bike light has to get right
+- id: say-list
+  what: What the voice says here. The first line.
+  ask: Say the same as the first frame, in one sentence.
+  takes: words
+  most: 64
+  cost: estimate
+  at:
+  - plan: items[vo].text
+    part: Five things a bike light has to get right.
+- id: thing-1
+  what: The words beside number 1.
+  ask: What is thing number 1, in three to six words? It has to be true.
+  takes: words
+  most: 34
+  cost: free
+  at:
+  - scene: scenes/check-1.html
+    text: Clicks on with cold thumbs
+- id: say-1
+  what: What the voice says here. After the number 1.
+  ask: Say thing number 1 the way you would to a friend, in up to ten words.
+  takes: words
+  most: 64
+  cost: estimate
+  at:
+  - plan: items[vo].text
+    part: it @{click!} clicks on with cold thumbs.
+- id: clip-1
+  what: The shot of thing number 1.
+  ask: Which clip shows it being switched on or opened? Upright, at least 2.6 seconds.
+  takes: clip
+  seconds: 2.6
+  cost: free
+  make:
+    is: shot
+    ask: 'What is seen while the voice says thing number 1? One sentence: what a hand does with the product so that people see it. It has to be true of the product, because people believe what they see: when it shows water, weight, height or time, ask the person first.'
+    scene: Evening. A dark, plain surface that suits the product, one warm light from the side, and darkness behind with a few soft lights far away. The product stands in the lower two thirds. Above it the same place goes on, almost black, calm and empty, up to the top edge.
+    seconds: 5
+  at:
+  - media: media/lamp-click.mp4
+- id: thing-2
+  what: The words beside number 2.
+  ask: What is thing number 2, in three to six words? It has to be true.
+  takes: words
+  most: 34
+  cost: free
+  at:
+  - scene: scenes/check-2.html
+    text: Seen from the end of the street
+- id: say-2
+  what: What the voice says here. After the number 2.
+  ask: Say thing number 2 the way you would to a friend, in up to ten words.
+  takes: words
+  most: 64
+  cost: estimate
+  at:
+  - plan: items[vo].text
+    part: cars see you from the end of the street.
+- id: clip-2
+  what: The shot of thing number 2.
+  ask: Which clip shows the second thing? Upright, at least 3 seconds.
+  takes: clip
+  seconds: 3
+  cost: free
+  make:
+    is: shot
+    ask: 'What is seen while the voice says thing number 2? One sentence: what a hand does with the product so that people see it. It has to be true of the product, because people believe what they see: when it shows water, weight, height or time, ask the person first.'
+    scene: Evening. A dark, plain surface that suits the product, one warm light from the side, and darkness behind with a few soft lights far away. The product stands in the lower two thirds. Above it the same place goes on, almost black, calm and empty, up to the top edge.
+    seconds: 5
+  at:
+  - media: media/lamp-street.mp4
+- id: thing-3
+  what: The words beside number 3.
+  ask: What is thing number 3, in three to six words? It has to be true.
+  takes: words
+  most: 34
+  cost: free
+  at:
+  - scene: scenes/check-3.html
+    text: Shows the hole first
+- id: say-3
+  what: What the voice says here. After the number 3.
+  ask: Say thing number 3 the way you would to a friend, in up to ten words.
+  takes: words
+  most: 64
+  cost: estimate
+  at:
+  - plan: items[vo].text
+    part: it shows you the hole before your wheel finds it.
+- id: clip-3
+  what: The shot of thing number 3.
+  ask: Which clip shows the third thing? Upright, at least 3.2 seconds.
+  takes: clip
+  seconds: 3.2
+  cost: free
+  make:
+    is: shot
+    ask: 'What is seen while the voice says thing number 3? One sentence: what a hand does with the product so that people see it. It has to be true of the product, because people believe what they see: when it shows water, weight, height or time, ask the person first.'
+    scene: Evening. A dark, plain surface that suits the product, one warm light from the side, and darkness behind with a few soft lights far away. The product stands in the lower two thirds. Above it the same place goes on, almost black, calm and empty, up to the top edge.
+    seconds: 5
+  at:
+  - media: media/lamp-hole.mp4
+- id: thing-4
+  what: The words beside number 4.
+  ask: What is thing number 4, in three to six words? It has to be true.
+  takes: words
+  most: 34
+  cost: free
+  at:
+  - scene: scenes/check-4.html
+    text: Rain runs straight off
+- id: say-4
+  what: What the voice says here. After the number 4.
+  ask: Say thing number 4 the way you would to a friend, in up to ten words.
+  takes: words
+  most: 64
+  cost: estimate
+  at:
+  - plan: items[vo].text
+    part: rain runs straight off.
+- id: clip-4
+  what: The shot of thing number 4.
+  ask: Which clip shows the fourth thing? Upright, at least 2.6 seconds.
+  takes: clip
+  seconds: 2.6
+  cost: free
+  make:
+    is: shot
+    ask: 'What is seen while the voice says thing number 4? One sentence: what a hand does with the product so that people see it. It has to be true of the product, because people believe what they see: when it shows water, weight, height or time, ask the person first.'
+    scene: Evening. A dark, plain surface that suits the product, one warm light from the side, and darkness behind with a few soft lights far away. The product stands in the lower two thirds. Above it the same place goes on, almost black, calm and empty, up to the top edge.
+    seconds: 5
+  at:
+  - media: media/lamp-rain.mp4
+- id: thing-5
+  what: The words beside number 5.
+  ask: What is thing number 5, in three to six words? It has to be true.
+  takes: words
+  most: 34
+  cost: free
+  at:
+  - scene: scenes/check-5.html
+    text: 40 hours on one charge
+- id: say-5
+  what: What the voice says here. After the number 5.
+  ask: Say thing number 5 the way you would to a friend, in up to ten words.
+  takes: words
+  most: 64
+  cost: estimate
+  at:
+  - plan: items[vo].text
+    part: forty hours on one charge.
+- id: clip-5
+  what: The shot of thing number 5.
+  ask: Which clip shows the product alone, whole and still. It also stands under the last words? Upright, at least 6 seconds.
+  takes: clip
+  seconds: 6
+  cost: free
+  make:
+    is: shot
+    ask: 'What is seen while the voice says thing number 5, and under the last words? The product alone and whole. It has to be true of the product, because people believe what they see: when it shows water, weight, height or time, ask the person first.'
+    shows: It stands alone, and the light slowly moves over it.
+    scene: Evening. A dark, plain surface that suits the product, one warm light from the side, and darkness behind with a few soft lights far away. The product stands in the lower two thirds. Above it the same place goes on, almost black, calm and empty, up to the top edge.
+    seconds: 6
+  at:
+  - media: media/lamp-bench.mp4
+- id: clip-open
+  what: The shot under the first words.
+  ask: Which clip shows the product in use, with movement? Upright, at least 3 seconds.
+  takes: clip
+  seconds: 2.9
+  cost: free
+  make:
+    is: shot
+    ask: 'What is seen under the first words? One sentence: somebody uses the product, with some movement. It has to be true of the product, because people believe what they see: when it shows water, weight, height or time, ask the person first.'
+    shows: A person, of whom only the hands or the legs are seen, uses it the way it is meant to be used.
+    scene: Evening, in the place where the product is used, dark, with soft lights far behind. The product is close to the camera in the lower two thirds. Above it the same room goes on, dark, calm and empty, up to the top edge.
+    seconds: 5
+  at:
+  - media: media/lamp-rider.mp4
+- id: question
+  what: The closing question, on the screen.
+  ask: What do you want people to ask themselves?
+  takes: words
+  most: 36
+  cost: free
+  at:
+  - scene: scenes/check-end.html
+    text: Which one does yours fail?
+- id: say-question
+  what: What the voice says here. The last line.
+  ask: Say the closing question.
+  takes: words
+  most: 48
+  cost: estimate
+  at:
+  - plan: items[vo].text
+    part: Which one does yours fail?
+- id: name
+  what: The name of the product, under the question.
+  ask: What is it called, and what is it?
+  takes: words
+  most: 32
+  cost: free
+  at:
+  - scene: scenes/check-end.html
+    text: Pike No. 2 bicycle light
+- id: address
+  what: Where to go.
+  ask: Where should people go, in a few words with the address?
+  takes: words
+  most: 40
+  cost: free
+  at:
+  - scene: scenes/check-end.html
+    text: See it at pike-lights.example
+- id: accent
+  what: The strong colour, of the numbers, letters and lines.
+  ask: What is the main colour of your brand?
+  takes: colour
+  cost: free
+  at:
+  - board: accent
+- id: music
+  what: The quiet music under the voice.
+  ask: Do you have music of your own that you may use? Ours may stay.
+  takes: sound
+  seconds: 12
+  cost: free
+  at:
+  - media: media/bed-night.mp3

@@ -1,0 +1,26 @@
+<template><div data-composition-id="check-1" data-width="1080" data-height="1920">
+<style>
+  @font-face { font-family: Oswald; src: url("fonts/oswald-variable.ttf"); font-weight: 200 700 }
+  @font-face { font-family: Inter; src: url("fonts/inter-variable.ttf"); font-weight: 100 900 }
+  @font-face { font-family: TikTok; src: url("fonts/tiktok-sans.ttf"); font-weight: 300 900 }
+  @font-face { font-family: Baskervville; src: url("fonts/baskervville-italic.ttf"); font-style: italic }
+  [data-composition-id="check-1"] { position: absolute; inset: 0; overflow: hidden; color: #fff }
+  #check-1-s { position: absolute; inset: 0 0 60% 0; background: linear-gradient(#05080ce0, #05080c8c 60%, #05080c00) }
+  #check-1-n { position: absolute; left: 84px; top: 248px; font: 600 310px/1 Oswald; color: var(--hi-dark, var(--accent)) }
+  #check-1-r { position: absolute; left: 292px; top: 306px; width: 700px }
+  #check-1-t { font: 700 78px/1.08 Inter; letter-spacing: -.02em; text-wrap: balance }
+  #check-1-k { display: flex; gap: 14px; margin-top: 30px }
+  #check-1-k i { width: 72px; height: 8px; border-radius: 4px; background: #ffffff40 }
+  #check-1-k i.on { background: var(--hi-dark, var(--accent)) }
+</style>
+<div id="check-1-s"></div>
+<div id="check-1-n">1</div>
+<div id="check-1-r"><div id="check-1-t">Clicks on with cold thumbs</div>
+<div id="check-1-k"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div></div>
+<script>(() => {
+  const tl = window.OpenClipsTimeline.timeline({ paused: true });
+  tl.fromTo("#check-1-n", { y: 90, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26, ease: "power3.out" }, 0);
+  tl.fromTo("#check-1-t", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26, ease: "power3.out" }, 0.05);
+  (window.__timelines ||= {})["check-1"] = tl;
+})()</script>
+</div></template>

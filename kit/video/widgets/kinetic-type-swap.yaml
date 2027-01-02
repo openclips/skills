@@ -1,0 +1,26 @@
+widget: kinetic-type-swap
+title: Kinetic Type Swap
+what: High-impact kinetic headline that punches through timed focal phrases bound to Board tokens.
+when: Use for rapid scroll-stop openers, rhythmic verbal emphasis, or contrasting 2-5 word punch phrases.
+evidence: Viral Clone P2 — brand-neutral offline video widget catalog using Board CSS tokens and Semantic Anchors.
+vars:
+  kicker:
+    type: string
+    required: false
+    description: Optional uppercase kicker label above the headline.
+  prefix:
+    type: string
+    required: false
+    description: Optional static lead-in phrase before the swapping words.
+  words:
+    type: array
+    required: true
+    description: Ordered kinetic phrases ({text, at?, highlight?}) revealed in sequence.
+  suffix:
+    type: string
+    required: false
+    description: Optional closing line anchored beneath the swapping words.
+  mode:
+    type: string
+    enum: [stack, spotlight]
+    description: Use spotlight for one large phrase at a time in a full-page motion graphic.

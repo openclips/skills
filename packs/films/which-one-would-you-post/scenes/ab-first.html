@@ -1,0 +1,21 @@
+<template><div data-composition-id="ab-first" data-width="1080" data-height="1920">
+<style>
+  @font-face { font-family: Oswald; src: url("fonts/oswald-variable.ttf"); font-weight: 200 700 }
+  @font-face { font-family: Inter; src: url("fonts/inter-variable.ttf"); font-weight: 100 900 }
+  @font-face { font-family: TikTok; src: url("fonts/tiktok-sans.ttf"); font-weight: 300 900 }
+  @font-face { font-family: Baskervville; src: url("fonts/baskervville-italic.ttf"); font-style: italic }
+  [data-composition-id="ab-first"] { position: absolute; inset: 0; overflow: hidden; color: #fff }
+  #ab-first-h { position: absolute; left: 0; right: 0; top: 0; height: 470px; background: var(--paper) }
+  #ab-first-q { position: absolute; left: 76px; top: 236px; width: 940px; font: 800 82px/1.03 Inter; letter-spacing: -.035em; color: var(--ink); text-wrap: balance }
+  #ab-first-l { position: absolute; left: 60px; top: 520px; width: 190px; height: 190px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font: 800 126px/190px Inter; text-align: center }
+  #ab-first-t { position: absolute; left: 280px; top: 566px; padding: 14px 28px 16px; border-radius: 16px; background: var(--paper); color: var(--ink); font: 700 56px/1.2 Inter; letter-spacing: -.02em }
+</style>
+<div id="ab-first-h"></div>
+<div id="ab-first-q">Which ad would you stop for?</div>
+<div id="ab-first-l">A</div>
+<script>(() => {
+  const tl = window.OpenClipsTimeline.timeline({ paused: true });
+  tl.fromTo("#ab-first-l", { scale: .86 }, { scale: 1, duration: 0.16, ease: "power3.out" }, 0);
+  (window.__timelines ||= {})["ab-first"] = tl;
+})()</script>
+</div></template>

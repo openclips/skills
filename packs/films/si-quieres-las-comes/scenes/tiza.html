@@ -1,0 +1,192 @@
+<template><div data-composition-id="tiza" data-width="1080" data-height="1920" data-allow-illustration="true">
+<style>
+  @font-face { font-family: Baskervville; src: url("fonts/baskervville-italic.ttf"); font-style: italic }
+  @font-face { font-family: Oswald; src: url("fonts/oswald-variable.ttf"); font-weight: 200 700 }
+  [data-composition-id="tiza"] { position: absolute; inset: 0; overflow: hidden; background: var(--ink) }
+  #tiza-gl { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px }
+</style>
+<canvas id="tiza-gl" width="1080" height="1920"></canvas>
+<div data-step hidden><i id="tiza-hoy">Hoy,</i><i id="tiza-plato">lentejas.</i></div>
+<div data-step hidden><i id="tiza-si">Si quieres,</i><i id="tiza-comes">las comes.</i></div>
+<div data-step hidden><i id="tiza-no">Y si no,</i><i id="tiza-dejas">las dejas.</i></div>
+<div data-step hidden><i id="tiza-otro">hay merluza.</i></div>
+<div data-step hidden><i id="tiza-menu">Menú del día</i><i id="tiza-precio">13,50 €</i><i id="tiza-casa">Casa Nevita</i><i id="tiza-donde">casanevita.example</i></div>
+<div id="tiza-clock"></div>
+<script src="../vendor/three.min.js"></script>
+<script src="../vendor/moves.js"></script>
+<script>(() => {
+  const W = 1080, H = 1920, DUR = 18, $ = (id) => document.getElementById("tiza-" + id), words = (id) => $(id).textContent.trim();
+  const { through, smooth } = OpenClipsMoves, THREE = window.THREE;
+  const tl = window.OpenClipsTimeline.timeline({ paused: true });
+  const cl = (x) => (x < 0 ? 0 : x > 1 ? 1 : x), seg = (t, a, b) => cl((t - a) / (b - a)), mix = (a, b, u) => a + (b - a) * u;
+  const css = getComputedStyle(document.querySelector('[data-composition-id="tiza"]'));
+  const hex = (name) => { const c = document.createElement("canvas").getContext("2d"); c.fillStyle = css.getPropertyValue(name).trim(); return c.fillStyle; };
+  const ACC = hex("--accent"), HUE = hex(css.getPropertyValue("--hi-dark").trim() ? "--hi-dark" : "--accent"), INK = hex("--ink"), PAP = hex("--paper"), raw = (h) => new THREE.Vector3(...[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255));
+
+  // ---------- the board, in its own pixels: the joke above, the card of the house below
+  const BW = 1080, BH = 3560, K = 2;
+  const B = "Baskervville", O = "Oswald";
+  // id, font, size, the most it may be wide, left, baseline, written from, to, colour (1: the coloured chalk), layer
+  const LINES = [
+    ["hoy", B, 150, 420, 92, 430, -.6, -.2, 0, 0], ["plato", B, 292, 900, 84, 690, .08, .85, 0, 0],
+    ["si", B, 150, 880, 92, 960, 2.0, 2.5, 0, 0], ["comes", B, 150, 880, 92, 1130, 2.65, 3.2, 0, 0],
+    ["no", B, 150, 880, 92, 1390, 4.1, 4.5, 0, 0], ["dejas", B, 214, 900, 88, 1610, 5.25, 5.95, 0, 0],
+    ["otro", B, 214, 900, 88, 1610, 8.25, 9.1, 1, 1],
+    ["menu", B, 138, 880, 0, 2285, 12.15, 12.6, 0, 0], ["precio", O, 290, 660, 0, 2712, 12.75, 13.35, 0, 0],
+    ["casa", B, 190, 900, 0, 3100, 14.45, 15.05, 0, 0], ["donde", O, 74, 860, 0, 3230, 15.15, 15.5, 0, 0],
+  ].map(([id, font, px, wide, x, y, from, to, hue, layer], n) => ({ id, font, px, wide, x, y, from, to, hue, layer, n }));
+  const RING = { from: 13.7, to: 14.2, n: 11 }, WIPE = { y: 1590 };
+  const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+  const sheets = [canvas(BW * K, BH * K), canvas(BW * K, 420 * K)], TOP1 = 1320;            // the second sheet holds what is written over the wiped line
+  const maps = sheets.map((c) => { const x = new THREE.CanvasTexture(c); x.anisotropy = 8; x.minFilter = THREE.LinearMipmapLinearFilter; return x; });
+  const measure = canvas(8, 8).getContext("2d");
+  const face = (l, px) => (l.font === B ? `italic ${px}px ${B}` : `600 ${px}px ${O}`);
+  // the chalk goes up and down along a line while it goes to the right. `u` is how much of the line is done
+  const way = (l, u) => { const k = l.strokes * u, saw = Math.abs(((k + .5) % 2) - 1) * 2 - 1, lean = l.high * .3; return [l.left + l.width * u - lean * saw + 5 * Math.sin(k * 5.1), l.mid + saw * l.high * .6]; };
+  function write() {
+    for (const l of LINES) {
+      let px = l.px; const text = words(l.id); do { measure.font = face(l, px); l.width = measure.measureText(text).width; } while (l.width > l.wide && (px -= 4) > 30);
+      const m = measure.measureText(text); l.size = px; l.left = l.x || (BW - l.width) / 2; l.high = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent; l.mid = l.y + (m.actualBoundingBoxDescent - m.actualBoundingBoxAscent) / 2;
+      l.strokes = Math.max(4, Math.round((l.to - l.from) * 15)); l.text = text;
+    }
+    const price = LINES.find((l) => l.id === "precio"); measure.font = face(price, price.size); const tall = measure.measureText("0").actualBoundingBoxAscent; RING.x = BW / 2; RING.y = price.y - tall / 2 - 7; RING.rx = Math.min(480, price.width / 2 * 1.16 + 62); RING.ry = Math.max(150, tall * .5 / Math.sqrt(1 - Math.min(.86, price.width / 2 / RING.rx) ** 2) * 1.06 + 34);
+    sheets.forEach((sheet, layer) => {
+      const c = sheet.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-over"; c.fillStyle = "#000"; c.fillRect(0, 0, sheet.width, sheet.height); c.setTransform(K, 0, 0, K, 0, layer ? -TOP1 * K : 0);
+      const rows = LINES.filter((l) => l.layer === layer);
+      // blue: which line it is. green: when the chalk comes past. red: the letters
+      c.globalCompositeOperation = "lighter";
+      for (const l of rows) { const pad = 60, x = l.left - pad, y = l.mid - l.high / 2 - 24, w = l.width + 2 * pad, h = l.high + 48; c.fillStyle = `rgb(0,0,${(l.n + 1) * 16})`; c.fillRect(x, y, w, h);
+        const own = canvas(Math.ceil(w), Math.ceil(h)), o = own.getContext("2d"); o.lineCap = "round"; o.lineWidth = Math.max(64, l.width / l.strokes * 1.9); const N = l.strokes * 10;
+        o.fillStyle = "rgb(0,255,0)"; o.fillRect(0, 0, w, h);
+        for (let i = N - 1; i >= 0; i--) { const a = way(l, i / N), b = way(l, (i + 1) / N); o.strokeStyle = `rgb(0,${Math.round(255 * i / N)},0)`; o.beginPath(); o.moveTo(a[0] - x, a[1] - y); o.lineTo(b[0] - x, b[1] - y); o.stroke(); }
+        c.drawImage(own, x, y, w, h); }
+      if (!layer) { const at = (u) => { const a = -2.2 + u * 6.9, g = 1 + .05 * u; return [RING.x + Math.cos(a) * RING.rx * g * (1 + .014 * Math.sin(a * 3 + 1)), RING.y + Math.sin(a) * RING.ry * g * (1 + .04 * Math.sin(a * 2 + .6)) + 14 * u - Math.cos(a) * 16]; }; RING.at = at; }
+      for (const l of rows) { c.font = face(l, l.size); c.textBaseline = "alphabetic"; c.fillStyle = "#f00"; c.fillText(l.text, l.left, l.y); if (l.font === B) { c.strokeStyle = "#f00"; c.lineJoin = "round"; c.lineWidth = l.size * .021; c.strokeText(l.text, l.left, l.y); } }
+      maps[layer].needsUpdate = true;
+    });
+  }
+
+  // ---------- light, slate and chalk
+  const U = 1 / 100, ren = new THREE.WebGLRenderer({ canvas: $("gl"), antialias: true, preserveDrawingBuffer: true }); ren.setPixelRatio(1); ren.setSize(W, H, false);
+  ren.outputEncoding = THREE.sRGBEncoding; ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, W / H, .1, 200); scene.background = new THREE.Color(INK).convertSRGBToLinear();
+  const on = (x, y, z = 0) => [(x - BW / 2) * U, -y * U, z * U];                               // a point of the board in the room
+  const progress = new Float32Array(16), P = { uA: { value: maps[0] }, uB: { value: maps[1] }, uInk: { value: raw(INK) }, uPap: { value: raw(PAP) }, uAcc: { value: raw(HUE) }, uP: { value: progress }, uWipe: { value: new THREE.Vector4(-9999, 0, 0, 0) }, uRing: { value: new THREE.Vector4() }, uTurn: { value: 0 }, uEye: { value: new THREE.Vector3() } };
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(40, BH * U + 24), new THREE.ShaderMaterial({ uniforms: P, vertexShader: `varying vec2 v; void main(){ vec4 w = modelMatrix * vec4(position, 1.); v = vec2(w.x / ${U} + ${BW / 2}., -w.y / ${U}); gl_Position = projectionMatrix * viewMatrix * w; }`, fragmentShader: `
+    varying vec2 v; uniform sampler2D uA, uB; uniform vec3 uInk, uPap, uAcc, uEye; uniform float uP[16]; uniform vec4 uWipe, uRing; uniform float uTurn, uFelt;
+    float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+    float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), f.x), f.y); }
+    float fbm(vec2 p){ return .5 * noise(p) + .25 * noise(p * 2.03) + .125 * noise(p * 4.1) + .0625 * noise(p * 8.3); }
+    float done(vec4 m, float dusty){ int n = int(floor(m.b * 255. / 16. + .5)) - 1; float p = 0.; for (int i = 0; i < 16; i++) if (i == n) p = uP[i]; return smoothstep(-.01, .05, p * 1.09 - m.g - dusty); }
+    void main(){
+      vec2 p = v; float big = fbm(p * vec2(.0042, .0016) + 3.), streak = fbm(vec2(p.x * .012 + p.y * .003, p.y * .09)), grain = .62 * noise(p * .62) + .38 * noise(p * 1.7 + 9.);
+      vec3 slate = uInk * (.90 + .34 * big) + (uPap - uInk) * (.030 * smoothstep(.35, .75, big) + .024 * streak);      // yesterday's chalk never goes away quite
+      slate *= .97 + .06 * grain;
+      vec2 rub = vec2(p.x * .81 + p.y * .59, p.y * .81 - p.x * .59); float hatch = noise(vec2(rub.x * .012, rub.y * .20)) * .6 + noise(vec2(rub.x * .03, rub.y * .55)) * .4; p += (vec2(noise(p * .5), noise(p * .5 + 40.)) - .5) * 1.8 + (vec2(noise(p * .06), noise(p * .06 + 40.)) - .5) * 3.;
+      vec2 a = vec2(p.x / ${BW}., 1. - p.y / ${BH}.), b = vec2(a.x, 1. - (p.y - ${TOP1}.) / 420.);
+      vec4 A = texture2D(uA, a), Bm = texture2D(uB, b); if (a.x < .002 || a.x > .998 || a.y < .001 || a.y > .999) A = vec4(0.); if (b.y < .004 || b.y > .996 || b.x < .002 || b.x > .998) Bm = vec4(0.);
+      float dusty = .11 * (noise(p * .045) * .6 + grain * .4) - .02, wa = done(A, dusty), wb = done(Bm, dusty);
+      // the felt takes most of a line away and draws the rest out
+      float past = smoothstep(uFelt - 30., uFelt + 60., p.x) * uWipe.z, dy = p.y - uWipe.y, gone = past * smoothstep(172., 150., abs(dy));
+      // two strokes of the felt, one a little higher: soft at their rims, thin at their ends, drawn out along the way
+      float one = smoothstep(118., 8., abs(dy + 46. + .07 * (p.x - 480.) + 46. * (noise(vec2(p.x * .0045, 1.)) - .5))), two = smoothstep(104., 4., abs(dy - 52. + .05 * (p.x - 480.) + 52. * (noise(vec2(p.x * .005, 8.)) - .5)));
+      one *= smoothstep(20., 330., p.x + 150. * noise(vec2(p.y * .021, 2.))) * smoothstep(1010., 640., p.x + 170. * noise(vec2(p.y * .03, 5.))); two *= smoothstep(-40., 250., p.x + 130. * noise(vec2(p.y * .025, 6.))) * smoothstep(1090., 700., p.x + 190. * noise(vec2(p.y * .024, 9.)));
+      float drawn = fbm(vec2(p.x * .0035, (p.y + .06 * p.x) * .085)), ghost = past * (max(one, two * .9) * (.05 + .30 * drawn * drawn) * smoothstep(.12, .6, drawn) + .045 * A.r * wa * gone);
+      float ca = A.r * wa * (1. - .9 * gone), dust = ghost;
+      vec3 c = slate; float edge = .26 + .74 * grain;
+      float cover = smoothstep(edge - .16, edge + .12, ca * (.56 + .62 * hatch)); c = mix(c, uPap * (.90 + .14 * grain), cover * .96); c += (uPap - c) * dust * (.4 + grain);
+      float cb = smoothstep(edge - .16, edge + .12, Bm.r * wb * (.56 + .62 * hatch)); c = mix(c, uAcc * (.94 + .16 * grain), cb * .97);
+      // the ring around the price, one stroke of the coloured chalk
+      if (uTurn > 0.) { vec2 q = p - uRing.xy; float best = 1e4; for (int i = 0; i < 72; i++) { float u = float(i) / 71.; if (u > uTurn) break; float an = -2.2 + u * 6.9, g = 1. + .05 * u; vec2 r = vec2(cos(an) * uRing.z * g * (1. + .014 * sin(an * 3. + 1.)), sin(an) * uRing.w * g * (1. + .04 * sin(an * 2. + .6)) + 14. * u - cos(an) * 16.); float an2 = -2.2 + min(u + 1. / 71., uTurn) * 6.9; vec2 r2 = vec2(cos(an2) * uRing.z * g * (1. + .014 * sin(an2 * 3. + 1.)), sin(an2) * uRing.w * g * (1. + .04 * sin(an2 * 2. + .6)) + 14. * u - cos(an2) * 16.); vec2 e = r2 - r, w = q - r; best = min(best, length(w - e * clamp(dot(w, e) / max(dot(e, e), .01), 0., 1.))); }
+        float s = smoothstep(edge - .16, edge + .12, smoothstep(15., 8., best) * (.66 + .56 * hatch)); c = mix(c, uAcc * (.94 + .16 * grain), s * .96); }
+      float far = length(vec2(p.x - uEye.x, (p.y - uEye.y) * .72)); c *= 1.05 - .20 * smoothstep(300., 1500., far);
+      gl_FragColor = vec4(c, 1.); }` }));
+  board.position.set(0, -BH * U / 2, 0); scene.add(board);
+  const veil = new THREE.Mesh(new THREE.PlaneGeometry(40, BH * U + 24), new THREE.ShadowMaterial({ opacity: .5 })); veil.position.set(0, -BH * U / 2, .004); veil.receiveShadow = true; scene.add(veil);
+  const sun = new THREE.DirectionalLight(0xffffff, .95); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 6; sun.shadow.normalBias = .01; Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 40 }); scene.add(sun, sun.target, new THREE.HemisphereLight(0xffffff, 0x8a8f98, .55));
+  const lin = (h) => new THREE.Color(h).convertSRGBToLinear();
+  const stick = (colour) => { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.CylinderGeometry(.27, .30, 1, 32, 1), new THREE.MeshStandardMaterial({ color: lin(colour), roughness: .95 })); m.position.y = .5; m.castShadow = true; g.add(m); g.userData.m = m; scene.add(g); return g; };
+  const chalks = [stick(PAP), stick(HUE)];
+  const block = (w, h, d, r) => { const q = new THREE.Shape(), x = w / 2, y = h / 2; q.moveTo(-x + r, -y); q.lineTo(x - r, -y); q.quadraticCurveTo(x, -y, x, -y + r); q.lineTo(x, y - r); q.quadraticCurveTo(x, y, x - r, y); q.lineTo(-x + r, y); q.quadraticCurveTo(-x, y, -x, y - r); q.lineTo(-x, -y + r); q.quadraticCurveTo(-x, -y, -x + r, -y); return new THREE.ExtrudeGeometry(q, { depth: d, bevelThickness: .09, bevelSize: .09, bevelSegments: 4 }); };
+  const felt = new THREE.Group(), wood = new THREE.Mesh(block(3.5, 1.5, .55, .3), new THREE.MeshStandardMaterial({ color: lin(ACC).multiplyScalar(.5), roughness: .55 })), pad = new THREE.Mesh(block(3.7, 1.75, .55, .2), new THREE.MeshStandardMaterial({ color: lin(INK).lerp(lin(PAP), .28), roughness: 1 })); wood.position.z = .66; pad.position.z = .06; wood.castShadow = pad.castShadow = true; felt.add(wood, pad); scene.add(felt);
+  const ledge = new THREE.Mesh(new THREE.BoxGeometry(40, .5, 1.5), new THREE.MeshStandardMaterial({ color: lin(ACC).lerp(lin(INK), .5).multiplyScalar(.62), roughness: .7 })); ledge.position.set(0, -(BH - 110) * U, .75); ledge.receiveShadow = true; scene.add(ledge);
+
+  // ---------- dust that falls from the tip
+  const GRAINS = 420, dots = new THREE.BufferGeometry(), dotsAt = new THREE.BufferAttribute(new Float32Array(GRAINS * 3), 3), dotsIs = new THREE.BufferAttribute(new Float32Array(GRAINS * 2), 2); dots.setAttribute("position", dotsAt); dots.setAttribute("is", dotsIs);
+  const cloud = new THREE.Points(dots, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { p: P.uPap, a: P.uAcc }, vertexShader: "attribute vec2 is; varying vec2 k; void main(){ k = is; vec4 w = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * w; gl_PointSize = is.x > 0. ? (34. + 30. * fract(position.x * 7.3)) / -w.z * 2.2 : 0.; }", fragmentShader: "varying vec2 k; uniform vec3 p, a; void main(){ float d = length(gl_PointCoord - .5); gl_FragColor = vec4(mix(p, a, k.y), k.x * smoothstep(.5, .2, d)); }" })); cloud.frustumCulled = false; scene.add(cloud);
+  const rnd = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+
+  // ---------- where the chalk is: on a line, or on its way to the next one
+  const lineAt = (t) => LINES.find((l) => t >= l.from && t <= l.to);
+  const tipOf = (l, t) => way(l, smooth(seg(t, l.from, l.to), .92) * .35 + seg(t, l.from, l.to) * .65);
+  const LONG = through([[0, 2.9], [1.75, 2.6], [4, 2.35], [6.8, 2.1], [12, 2.1], [13.4, 1.85], [DUR, 1.6]]);
+  const TAPS = [4.78, 5.0];                                                           // it thinks for a moment
+  function chalk(t) {
+    const first = LINES.filter((l) => !l.hue), last = first[first.length - 1]; let p, z = 0;
+    const l = first.find((q) => t >= q.from && t <= q.to);
+    if (l) p = tipOf(l, t);
+    else if (t < first[0].from) { const u = seg(t, 0, first[0].from), a = way(first[0], 0); p = [a[0] + 60 * (1 - u), a[1] - 90 * (1 - u)]; z = 120 * (1 - u * u); }
+    else {
+      const before = [...first].reverse().find((q) => q.to < t), after = first.find((q) => q.from > t), a = way(before, 1);
+      if (!after) { const u = seg(t, last.to, 15.82), floor = (BH - 110 - 25) - 22; p = [mix(a[0], 700, u), mix(a[1], floor, u * u)]; z = 60 * Math.sin(Math.PI * u * .5) + 20; }
+      else { const b = way(after, 0), wait = after.from - before.to, u = smooth(seg(t, wait > .6 ? after.from - .45 : before.to, after.from), .9); p = [mix(a[0], b[0], u), mix(a[1], b[1], u)]; z = 90 * Math.sin(Math.PI * u) + (wait > .6 ? 150 * smooth(seg(t, before.to, before.to + .3)) * (1 - u) : 0);
+        if (after.id === "dejas") { const q = [b[0] + 70, b[1] + 40]; const near = smooth(seg(t, 4.52, 4.72)); p = [mix(a[0], q[0], near), mix(a[1], q[1], near)]; z = 120 * (1 - near * .5); for (const k of TAPS) z *= 1 - Math.exp(-(((t - k) / .035) ** 2)); if (t > 5.06) { const w = smooth(seg(t, 5.06, 5.25)); p = [mix(q[0], b[0], w), mix(q[1], b[1], w)]; z *= 1 - w; } }
+        if (after.id === "casa") { const out = smooth(seg(t, before.to, before.to + .28), .8), back = smooth(seg(t, after.from - .22, after.from), .9); p = back > 0 ? [mix(b[0] - 420, b[0], back), mix(b[1] + 260, b[1], back)] : [a[0] + 760 * out, a[1] + 120 * out]; z = back > 0 ? 260 * (1 - back) : 240 * out; }     // out of the way of the ring
+        if (after.id === "menu") { const w = smooth(seg(t, 5.97, 6.5)); p = [a[0] + 700 * w, a[1] - 160 * w]; z = 260 * w; if (t > 11.4) { const r = smooth(seg(t, 11.75, after.from), .8); p = [mix(b[0] + 1300, b[0], r), mix(b[1] - 420, b[1], r)]; z = 320 * (1 - r); } } }
+    }
+    return { p, z };
+  }
+  function second(t) {                                                              // the coloured one comes twice
+    const l = LINES.find((q) => q.hue), a = way(l, 0), b = way(l, 1);
+    if (t < 7.5 || t > 14.7) return null;
+    if (t < l.from) { const u = smooth(seg(t, 7.5, l.from), .85); return { p: [mix(a[0] + 1420, a[0], u), mix(a[1] - 330, a[1], u) - 90 * Math.sin(Math.PI * u)], z: 330 * (1 - u) }; }
+    if (t <= l.to) return { p: tipOf(l, t), z: 0 };
+    if (t < 13) { const u = smooth(seg(t, l.to, l.to + .5), .9); return { p: [b[0] + 640 * u, b[1] + 60 * u], z: 260 * u }; }
+    const r = RING.at(0), e = RING.at(1);
+    if (t < RING.from) { const u = smooth(seg(t, 13.28, RING.from), .8); return { p: [mix(r[0] - 700, r[0], u), mix(r[1] - 260, r[1], u)], z: 300 * (1 - u) }; }
+    if (t <= RING.to) return { p: RING.at(turned(t)), z: 0 };
+    const u = smooth(seg(t, RING.to, RING.to + .2), .9); return { p: [e[0] + 760 * u, e[1] - 60 * u], z: 260 * u };
+  }
+  const turned = (t) => smooth(seg(t, RING.from, RING.to), .9);
+
+  // ---------- the camera: close behind the chalk first, then away from the board to read it
+  const view = through([                       // x and y on the board, how far away, turned around, tilted, rolled: always far enough for a whole line
+    [0, [540, 850, 3240, -9, -5, -1.2]], [1.3, [540, 870, 3260, -4, -2, -.4]], [3.2, [540, 930, 3300, 2, 0, 0]], [4.6, [540, 1000, 3330, 0, 0, 0]], [7, [540, 1010, 3300, 0, 0, 0]],
+    [8.2, [540, 1010, 3270, -5, -2, -.5]], [9.3, [540, 1010, 3240, 3, 0, 0]], [11.2, [540, 1010, 3160, 0, 0, 0]],
+    [12, [540, 2715, 3240, 0, 0, 0]], [13.4, [540, 2720, 3220, 2, 0, 0]], [15.4, [540, 2725, 3190, 0, 0, 0]], [DUR, [540, 2725, 3120, 0, 0, 0]],
+  ]);
+
+  const V = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+  function hold(g, at, long, lean) { g.position.set(...on(at.p[0], at.p[1], at.z + 6)); V.set(...lean).normalize(); g.quaternion.setFromUnitVectors(UP, V); g.userData.m.scale.set(1, long, 1); g.userData.m.position.y = long / 2; }
+  function draw() {
+    const t = Math.min(tl.time(), DUR), f = Math.min(tl.frameTime(), DUR);
+    LINES.forEach((l) => { progress[l.n] = smooth(seg(t, l.from, l.to), .92) * .35 + seg(t, l.from, l.to) * .65; if (t < l.from) progress[l.n] = -1; if (t >= l.to) progress[l.n] = 2; });
+    P.uTurn.value = turned(t); P.uRing.value.set(RING.x, RING.y, RING.rx, RING.ry);
+    const [x, y, far, around, tilt, roll] = view(t), a = around * Math.PI / 180, b = tilt * Math.PI / 180, look = on(x, y), away = far * U;
+    cam.position.set(look[0] + away * Math.sin(a) * Math.cos(b), look[1] + away * Math.sin(b), away * Math.cos(a) * Math.cos(b)); cam.up.set(Math.sin(roll * Math.PI / 180), Math.cos(roll * Math.PI / 180), 0); cam.lookAt(...look); P.uEye.value.set(x, y, 0);
+    sun.position.set(look[0] - 5, look[1] + 9, 13); sun.target.position.set(...look);
+
+    const w = chalk(t), long = LONG(t), sway = Math.sin(t * 9) * .05; hold(chalks[0], w, long, [.55 + sway, .75, 1.05]);
+    if (t > 15.82) {                                                               // it falls on the ledge, rolls a little and stays
+      const s = t - 15.82, hop = Math.abs(Math.sin(s * 11)) * Math.exp(-s * 7) * 34, roll_ = 150 * (1 - Math.exp(-s * 3.2)), y0 = BH - 110 - 25 - 22; hold(chalks[0], { p: [700 - roll_, y0 - hop], z: 70 }, long, [1, .28 * Math.exp(-s * 6), 0]); chalks[0].children[0].rotation.y = -roll_ / 21;
+    } else if (t > 15.5) { const u = seg(t, 15.5, 15.82), v = [mix(.55, 1, u), mix(.75, .28, u), mix(1.05, 0, u)]; hold(chalks[0], w, long, v); }
+    const c = second(t); chalks[1].visible = !!c; if (c) hold(chalks[1], c, 2.4, [.5 + sway, .8, 1.05]);
+
+    // the felt goes to and fro twice, and the line is gone
+    const wipe = through([[6.5, 1700], [6.92, 1040], [7.2, 90], [7.45, 1000], [7.7, 60], [8.15, -1100]])(t), lift = 300 * (1 - smooth(seg(t, 6.5, 6.9))) + 300 * smooth(seg(t, 7.75, 8.15));
+    felt.visible = t > 6.5 && t < 8.15; felt.position.set(...on(wipe, WIPE.y + 34 * Math.sin(t * 9), lift)); felt.rotation.z = .12 * Math.sin(t * 11);
+    const reach = t < 6.92 ? 2200 : t < 7.2 ? Math.max(90, wipe) : 0; P.uWipe.value.set(0, WIPE.y, t > 6.92 ? 1 : 0, 0); P.uWipe.value.x = t < 6.92 ? -9999 : 9999; wiped.value = reach;
+
+    let n = 0; for (let i = 0; i < GRAINS; i++) { const l = LINES[Math.floor(rnd(i) * LINES.length)], at = mix(l.from, l.to, rnd(i + 1000)), s = t - at; if (s < 0 || s > .9) { dotsIs.setXY(i, 0, 0); continue; } const p = tipOf(l, at); dotsAt.setXYZ(i, ...on(p[0] + (rnd(i + 5) - .5) * 60 + (rnd(i + 7) - .5) * 60 * s, p[1] + 20 + 620 * s * s * (.4 + .6 * rnd(i + 3)), 8 + 50 * rnd(i + 2) * s)); dotsIs.setXY(i, .5 * (1 - s / .9) * rnd(i + 9), l.hue); n++; }
+    dotsAt.needsUpdate = dotsIs.needsUpdate = true;
+    ren.render(scene, cam);
+  }
+  // the felt starts at the right, so what it has passed lies to its right
+  const wiped = { value: 2200 }; P.uFelt = wiped; board.material.uniforms.uFelt = wiped;
+
+  tl.fromTo("#tiza-clock", { x: 0 }, { x: 1, duration: DUR, ease: "none", onUpdate: draw }, 0);
+  write();
+  Promise.all([document.fonts.load("italic 100px Baskervville"), document.fonts.load("600 100px Oswald")]).then(() => { write(); draw(); });
+  (window.__timelines ||= {}).tiza = tl;
+})()</script>
+</div></template>

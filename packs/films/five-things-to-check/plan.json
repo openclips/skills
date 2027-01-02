@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "kind": "video",
+  "format": "short-edit",
+  "sizes": [
+    "instagram/reel"
+  ],
+  "items": [
+    {
+      "id": "vo",
+      "job": "voice",
+      "text": "@{open} Five things a bike light has to get right. @{/open~} @{one} One, it @{click!} clicks on with cold thumbs. @{/one~} @{two} Two, cars see you from the end of the street. @{/two~} @{three} Three, it shows you the hole before your wheel finds it. @{/three~} @{four} Four, rain runs straight off. @{/four~} @{five} @{charge} Five, forty hours on one charge. @{/charge~} @{ask!} Which one does yours fail? @{/five}",
+      "language": "en",
+      "voice_id": "Will",
+      "delivery": "energetic, quick and sure, like a friend who knows bikes"
+    },
+    {
+      "id": "words",
+      "job": "speech",
+      "ref": "vo",
+      "language": "en"
+    }
+  ],
+  "edit": {
+    "auto_hook": false,
+    "end_card": {
+      "enabled": false
+    },
+    "captions_enabled": false,
+    "tight_cut": true,
+    "pause_max_s": 0.16,
+    "visuals": [
+      {
+        "source": "media/lamp-rider.mp4",
+        "kind": "video",
+        "during_selection": "open",
+        "framing": "full",
+        "audio_mute": true,
+        "pad_start_s": 0.5
+      },
+      {
+        "source": "media/lamp-click.mp4",
+        "kind": "video",
+        "during_selection": "one",
+        "framing": "full",
+        "audio_mute": true,
+        "in_s": 0.4
+      },
+      {
+        "source": "media/lamp-street.mp4",
+        "kind": "video",
+        "during_selection": "two",
+        "framing": "full",
+        "audio_mute": true
+      },
+      {
+        "source": "media/lamp-hole.mp4",
+        "kind": "video",
+        "during_selection": "three",
+        "framing": "full",
+        "audio_mute": true
+      },
+      {
+        "source": "media/lamp-rain.mp4",
+        "kind": "video",
+        "during_selection": "four",
+        "framing": "full",
+        "audio_mute": true
+      },
+      {
+        "source": "media/lamp-bench.mp4",
+        "kind": "video",
+        "during_selection": "five",
+        "framing": "full",
+        "audio_mute": true,
+        "pad_end_s": 2.62
+      }
+    ],
+    "beats": [
+      {
+        "id": "check-open",
+        "device": "scene",
+        "scene": "scenes/check-open.html",
+        "media": [],
+        "during_selection": "open",
+        "pad_start_s": 0.5
+      },
+      {
+        "id": "check-1",
+        "device": "scene",
+        "scene": "scenes/check-1.html",
+        "media": [],
+        "during_selection": "one"
+      },
+      {
+        "id": "check-2",
+        "device": "scene",
+        "scene": "scenes/check-2.html",
+        "media": [],
+        "during_selection": "two"
+      },
+      {
+        "id": "check-3",
+        "device": "scene",
+        "scene": "scenes/check-3.html",
+        "media": [],
+        "during_selection": "three"
+      },
+      {
+        "id": "check-4",
+        "device": "scene",
+        "scene": "scenes/check-4.html",
+        "media": [],
+        "during_selection": "four"
+      },
+      {
+        "id": "check-5",
+        "device": "scene",
+        "scene": "scenes/check-5.html",
+        "media": [],
+        "during_selection": "charge"
+      },
+      {
+        "id": "check-end",
+        "device": "scene",
+        "scene": "scenes/check-end.html",
+        "media": [],
+        "at_moment": "ask",
+        "duration_s": 3.9
+      }
+    ],
+    "audio": {
+      "music_file": "media/bed-night.mp3",
+      "sfx": [
+        {
+          "kind": "click-1",
+          "at_moment": "click"
+        }
+      ]
+    }
+  },
+  "language": "en"
+}

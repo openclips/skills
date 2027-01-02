@@ -1,0 +1,171 @@
+version: 1.0.0
+slug: si-quieres-las-comes
+title: Si quieres, las comes
+summary: A piece of chalk writes on a blackboard the saying about lentils that every Spanish speaker had to hear as a child, the felt takes its last line away, and the chalk
+  writes a better one and the price of the menu.
+works: Everybody knows how the saying ends, so they wait for it, and then the house gives another answer.
+when: Take it for a place that cooks and has a menu of the day, in Spanish. It has no voice, and everything in it is free to change.
+language: es
+style: launch-film
+seconds: 18.0
+rights: OpenClips made this film and gives it away. You may use, change and publish every part of it in your own work, also in paid ads.
+board:
+  look:
+    accent: '#f0a33c'
+    ink: '#1b1c1b'
+    paper: '#f3eee2'
+finished:
+  file: film.mp4
+  sha256: 4930eff5511cc4d98b9556c8411ae0eaf8e6110ae40cbc2b95332be8a99f7d11
+  bytes: 812873
+  width: 540
+  height: 960
+media:
+- file: media/tiza-musica.mp3
+  what: A Spanish guitar with hand claps, chalk on slate, and a pause where the chalk thinks.
+  made_by: Played by code, 31 December 2026
+  ours: true
+  sha256: fde6948957bdc1d247c27b5d2a07c40ea88405685380072d46758e15312564fc
+  bytes: 252717
+  seconds: 18.0
+people: []
+example:
+- says: Casa Nevita
+  is: name
+- says: casanevita.example
+  is: address
+- says: 13,50 €
+  is: price
+- says: lentejas
+  is: claim
+- says: merluza
+  is: claim
+swap:
+- id: plato
+  what: The dish of the day, the largest word of the film.
+  ask: 'What is the first dish today? One word is best, and it ends with a full stop: lentejas.'
+  takes: words
+  most: 22
+  cost: free
+  at:
+  - scene: scenes/tiza.html
+    text: lentejas.
+- id: otro
+  what: The better answer, in the coloured chalk.
+  ask: 'What else is there for somebody who does not want it? Two or three words, such as: hay merluza.'
+  takes: words
+  most: 24
+  cost: free
+  at:
+  - scene: scenes/tiza.html
+    text: hay merluza.
+- id: precio
+  what: The price in the ring.
+  ask: What does the menu cost, with its currency sign?
+  takes: words
+  most: 12
+  cost: free
+  at:
+  - scene: scenes/tiza.html
+    text: 13,50 €
+- id: menu
+  what: What the price is for.
+  ask: What is it the price of?
+  takes: words
+  most: 24
+  cost: free
+  at:
+  - scene: scenes/tiza.html
+    text: Menú del día
+- id: casa
+  what: The name of the house.
+  ask: What is the place called?
+  takes: words
+  most: 26
+  cost: free
+  at:
+  - scene: scenes/tiza.html
+    text: Casa Nevita
+- id: donde
+  what: Where to find or call the house, in the last line.
+  ask: Which address, street or number should people have?
+  takes: words
+  most: 40
+  cost: free
+  at:
+  - scene: scenes/tiza.html
+    text: casanevita.example
+- id: comes
+  what: The end of the first half of the saying.
+  ask: 'The saying agrees with the dish: las comes for lentejas, lo comes for cocido, los comes for garbanzos. How does it go for yours?'
+  takes: words
+  most: 20
+  cost: free
+  at:
+  - scene: scenes/tiza.html
+    text: las comes.
+- id: dejas
+  what: The end that the felt takes away.
+  ask: 'And here: las dejas, lo dejas or los dejas?'
+  takes: words
+  most: 20
+  cost: free
+  at:
+  - scene: scenes/tiza.html
+    text: las dejas.
+- id: hoy
+  what: The first word.
+  ask: 'Is it today, or a day of the week, such as: Jueves,'
+  takes: words
+  most: 14
+  cost: free
+  at:
+  - scene: scenes/tiza.html
+    text: Hoy,
+- id: si
+  what: The start of the saying.
+  ask: 'It can stay. Another country may say it in another way: how do people say it where you are?'
+  takes: words
+  most: 20
+  cost: free
+  at:
+  - scene: scenes/tiza.html
+    text: Si quieres,
+- id: 'no'
+  what: The start of its second half.
+  ask: It can stay as well. How does it go on where you are?
+  takes: words
+  most: 16
+  cost: free
+  at:
+  - scene: scenes/tiza.html
+    text: Y si no,
+- id: accent
+  what: The colour of the second chalk, of the ring and of the felt's wood.
+  ask: What is the main colour of the house? A light one shows best on the board.
+  takes: colour
+  cost: free
+  at:
+  - board: accent
+- id: ink
+  what: The dark colour, of the board.
+  ask: Which dark colour does the board have?
+  takes: colour
+  cost: free
+  at:
+  - board: ink
+- id: paper
+  what: The light colour, of the chalk.
+  ask: Which light colour does the chalk have?
+  takes: colour
+  cost: free
+  at:
+  - board: paper
+- id: musica
+  what: The music, with the sound of the chalk in it.
+  ask: Do you want other music, which you may use?
+  takes: sound
+  seconds: 18
+  cost: free
+  at:
+  - media: media/tiza-musica.mp3

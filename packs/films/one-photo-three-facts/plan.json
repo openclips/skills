@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "kind": "video",
+  "format": "short-edit",
+  "language": "en",
+  "sizes": [
+    "instagram/reel"
+  ],
+  "items": [],
+  "brief": {
+    "goal": "trust",
+    "payoff_beat": "Three facts about one thing in one photo, and then its price."
+  },
+  "edit": {
+    "fps": 30,
+    "captions_enabled": false,
+    "auto_hook": false,
+    "beats": [
+      {
+        "id": "look-open",
+        "device": "scene",
+        "scene": "scenes/look-open.html",
+        "media": [
+          "media/cup.jpg"
+        ],
+        "start": 0,
+        "end": 2.5
+      },
+      {
+        "id": "look-one",
+        "device": "scene",
+        "scene": "scenes/look-one.html",
+        "media": [
+          "media/cup.jpg"
+        ],
+        "start": 2.5,
+        "end": 4.55
+      },
+      {
+        "id": "look-two",
+        "device": "scene",
+        "scene": "scenes/look-two.html",
+        "media": [
+          "media/cup.jpg"
+        ],
+        "start": 4.55,
+        "end": 6.55
+      },
+      {
+        "id": "look-three",
+        "device": "scene",
+        "scene": "scenes/look-three.html",
+        "media": [
+          "media/cup.jpg"
+        ],
+        "start": 6.55,
+        "end": 8.4
+      },
+      {
+        "id": "look-offer",
+        "device": "scene",
+        "scene": "scenes/look-offer.html",
+        "media": [
+          "media/cup.jpg"
+        ],
+        "start": 8.4,
+        "end": 11.1
+      },
+      {
+        "id": "look-close",
+        "device": "scene",
+        "scene": "scenes/look-close.html",
+        "media": [
+          "media/cup.jpg"
+        ],
+        "start": 11.1,
+        "end": 14.0
+      }
+    ],
+    "end_card": {
+      "enabled": false
+    },
+    "audio": {
+      "music_file": "media/music.mp3",
+      "align_drop": false,
+      "sfx": [
+        {
+          "kind": "swipe-1",
+          "at": 2.5,
+          "gain_db": -20
+        },
+        {
+          "kind": "swipe-1",
+          "at": 4.55,
+          "gain_db": -20
+        },
+        {
+          "kind": "swipe-1",
+          "at": 6.55,
+          "gain_db": -20
+        },
+        {
+          "kind": "tap-1",
+          "at": 8.8,
+          "gain_db": -12
+        }
+      ]
+    }
+  }
+}

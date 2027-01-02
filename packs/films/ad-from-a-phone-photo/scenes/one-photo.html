@@ -1,0 +1,23 @@
+<template><div data-composition-id="one-photo" data-width="1080" data-height="1920">
+<style>
+  @font-face { font-family: Oswald; src: url("fonts/oswald-variable.ttf"); font-weight: 200 700 }
+  @font-face { font-family: Inter; src: url("fonts/inter-variable.ttf"); font-weight: 100 900 }
+  @font-face { font-family: TikTok; src: url("fonts/tiktok-sans.ttf"); font-weight: 300 900 }
+  @font-face { font-family: Baskervville; src: url("fonts/baskervville-italic.ttf"); font-style: italic }
+  [data-composition-id="one-photo"] { position: absolute; inset: 0; overflow: hidden; color: var(--paper) }
+  #one-photo-g { position: absolute; inset: 0; background: var(--ink) }
+  #one-photo-f { position: absolute; left: 0; top: 700px; width: 1080px; height: 806px; overflow: hidden }
+  #one-photo-i { width: 1080px; height: 806px; object-fit: cover; object-position: var(--focus-x, 50%) var(--focus-y, 50%) }
+  #one-photo-t { position: absolute; left: 84px; top: 262px; width: 900px; font: 800 88px/1.08 TikTok; letter-spacing: -.02em; color: var(--paper) }
+  #one-photo-u { position: absolute; left: 88px; top: 400px; font: 500 46px/1.3 TikTok; color: color-mix(in srgb, var(--paper) 77%, transparent) }
+</style>
+<div id="one-photo-g"></div>
+<div id="one-photo-f"><img id="one-photo-i" src="media/slippers-photo.jpg"></div>
+<div id="one-photo-t">This one</div>
+<div id="one-photo-u">Bedroom floor, grey morning</div>
+<script>(() => {
+  const tl = window.OpenClipsTimeline.timeline({ paused: true });
+  tl.fromTo("#one-photo-i", { scale: 1 }, { scale: 1.07, duration: 2.56, ease: "none" }, 0);
+  (window.__timelines ||= {})["one-photo"] = tl;
+})()</script>
+</div></template>

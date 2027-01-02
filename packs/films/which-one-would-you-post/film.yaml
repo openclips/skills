@@ -1,0 +1,302 @@
+version: 1.1.0
+slug: which-one-would-you-post
+title: Which one would you stop for?
+summary: Two openings for the same ad play one after the other under one question, and the last frame puts A and B side by side.
+works: A question with two answers is easy to answer, and people watch both to choose.
+when: Take it when there are two versions of something, such as two openings, two designs or two products, and you want to know which one people like.
+language: en
+style: plain
+seconds: 11.73
+rights: OpenClips made this film and gives it away. You may use, change and publish every part of it in your own work, also in paid ads.
+finished:
+  file: film.mp4
+  sha256: c00654c812fb53b41ba4a15ddf67a83c692d0b7d1fc22516510d40f20820bda6
+  bytes: 681311
+  width: 540
+  height: 960
+media:
+- file: media/bed-pick.mp3
+  what: Light wooden notes over a soft beat.
+  made_by: Played by code, 29 December 2026
+  ours: true
+  sha256: bbe346a878f99403621e98febf5adcef3e5ce860e870340dd88d5eb6a0f1d1e6
+  bytes: 601005
+  seconds: 30.0
+- file: media/bread-slice.mp4
+  what: A knife goes into a loaf.
+  made_by: Generated in OpenClips, December 2026
+  ours: true
+  shows_example: true
+  url: https://media.openclips.ai/skills/films/which-one-would-you-post/cb5412d1def2-bread-slice.mp4
+  sha256: cb5412d1def277243ea54a1cfac43150e69c8027cbc764957803975576d98760
+  bytes: 1762516
+  width: 1080
+  height: 1920
+  seconds: 1.933
+- file: media/open-alarm.mp4
+  what: A hand comes out of the bed and falls on an alarm clock.
+  made_by: Generated in OpenClips, December 2026
+  ours: true
+  shows_example: true
+  sha256: a4a21372e6cb985abf4d42e5d0290986514c63addf390db16c63610a01afd4d7
+  bytes: 594661
+  width: 768
+  height: 1344
+  seconds: 4.333
+- file: media/open-fire.mp4
+  what: A hand puts wood into a burning oven.
+  made_by: Generated in OpenClips, December 2026
+  ours: true
+  shows_example: true
+  url: https://media.openclips.ai/skills/films/which-one-would-you-post/f7ad2a656356-open-fire.mp4
+  sha256: f7ad2a6563566453b368b98d39241381cb53b8962af21af67298c52f8668106a
+  bytes: 1555554
+  width: 768
+  height: 1344
+  seconds: 4.333
+- file: media/still-alarm.jpg
+  what: The alarm clock, one frame.
+  made_by: Generated in OpenClips, December 2026
+  ours: true
+  shows_example: true
+  sha256: d45044b80a5c358c01c5490acec1a2a6fe7dcb36bab498fc6b354aa95216b641
+  bytes: 51943
+  width: 538
+  height: 1344
+- file: media/still-fire.jpg
+  what: The oven, one frame.
+  made_by: Generated in OpenClips, December 2026
+  ours: true
+  shows_example: true
+  sha256: f395cd124817b7ef123ad34d277fb123e31a6ed06e4ae0cccb4770a9962699d2
+  bytes: 83047
+  width: 538
+  height: 1344
+- file: media/take-vo.wav
+  what: The voice-over.
+  made_by: openclips-voice, 2026-12-29
+  ours: true
+  item: vo
+  model: openclips-voice
+  seconds: 10.72
+  url: https://media.openclips.ai/skills/films/which-one-would-you-post/c5177943d99d-take-vo.wav
+  sha256: c5177943d99dff0e7f4513eb08ced52ce0ea49e381ffb2ff1b9e5d0718333bc1
+  bytes: 1029198
+- file: media/take-words.json
+  what: The words of the voice with their seconds.
+  made_by: openclips-scribe, 2026-12-29
+  ours: true
+  item: words
+  model: openclips-scribe
+  sha256: cfc1cde820bd76ffbb88203b781c50efc4c12376719d94ed4606d41f8d152463
+  bytes: 2474
+people:
+- who: The hand on the alarm clock and the hands of the baker
+  invented: true
+  in:
+  - media/open-alarm.mp4
+  - media/open-fire.mp4
+  - media/bread-slice.mp4
+  - media/still-alarm.jpg
+  - media/still-fire.jpg
+example:
+- says: Juniper Row
+  is: name
+- says: Mill Lane
+  is: address
+- says: bakery
+  is: claim
+- says: bread
+  is: claim
+- says: stay in bed
+  is: claim
+- says: at work
+  is: claim
+swap:
+- id: question
+  what: The question above the film.
+  ask: What do you want to know, in up to seven words?
+  takes: words
+  most: 40
+  cost: free
+  at:
+  - scene: scenes/ab-first.html
+    text: Which ad would you stop for?
+  - scene: scenes/ab-two.html
+    text: Which ad would you stop for?
+  - scene: scenes/ab-a.html
+    text: Which ad would you stop for?
+  - scene: scenes/ab-b.html
+    text: Which ad would you stop for?
+- id: same
+  what: The words over what both share.
+  ask: What is the same in both, and what is not?
+  takes: words
+  most: 34
+  cost: free
+  at:
+  - scene: scenes/ab-same.html
+    text: Same bread, two openings
+- id: clip-a
+  what: Version A.
+  ask: Which clip is version A? Upright, at least 3 seconds.
+  takes: clip
+  seconds: 3
+  cost: free
+  make:
+    is: shot
+    ask: 'What is seen in A? One sentence that fits `name-a`. It has to be another opening than B, so that people can choose, such as: It stands alone, and the light slowly reaches it. It has to be true of the product, because people believe what they see: when it shows water, weight, height or time, ask the person first.'
+    scene: The first cool blue light of the morning in a quiet room, with deep soft shadows. The product is in the lower half. Above the product the same room goes on, dark, calm and empty, up to the top edge.
+    seconds: 5
+  at:
+  - media: media/open-alarm.mp4
+- id: clip-b
+  what: Version B.
+  ask: Which clip is version B? At least 3 seconds.
+  takes: clip
+  seconds: 3
+  cost: free
+  make:
+    is: shot
+    ask: 'What is seen in B? One sentence that fits `name-b`, such as: A hand comes in and takes it. It has to be true of the product, because people believe what they see: when it shows water, weight, height or time, ask the person first.'
+    scene: The warm light of a fire or of a low lamp in a dark room. The product is in the lower half. Above the product the same room goes on, dark, calm and empty, up to the top edge.
+    seconds: 5
+  at:
+  - media: media/open-fire.mp4
+- id: still-a
+  what: Version A on the last frame.
+  ask: Which picture shows version A? One frame of the clip will do.
+  takes: photo
+  cost: free
+  make:
+    is: still
+    of: clip-a
+  at:
+  - media: media/still-alarm.jpg
+    box: 532x1400
+- id: still-b
+  what: Version B on the last frame.
+  ask: Which picture shows version B?
+  takes: photo
+  cost: free
+  make:
+    is: still
+    of: clip-b
+  at:
+  - media: media/still-fire.jpg
+    box: 532x1400
+- id: clip-same
+  what: What both have in common.
+  ask: Which clip shows what is the same in both? At least 1.5 seconds.
+  takes: clip
+  seconds: 1.5
+  cost: free
+  make:
+    is: shot
+    ask: 'What is seen of the thing that both have in common? One sentence. It has to be true of the product, because people believe what they see: when it shows water, weight, height or time, ask the person first.'
+    shows: A hand comes in, touches it and rests on it.
+    scene: A wooden table in soft daylight with a dark, calm ground behind. The product is close and fills the lower two thirds. Above it the same ground goes on, calm and empty, up to the top edge.
+    seconds: 5
+  at:
+  - media: media/bread-slice.mp4
+- id: name-a
+  what: What A is, beside its letter.
+  ask: What happens in A, in up to four words?
+  takes: words
+  most: 20
+  cost: free
+  at:
+  - scene: scenes/ab-a.html
+    text: You stay in bed
+- id: name-b
+  what: What B is, beside its letter.
+  ask: What happens in B, in up to four words?
+  takes: words
+  most: 22
+  cost: free
+  at:
+  - scene: scenes/ab-b.html
+    text: The baker is at work
+- id: say-open
+  what: What the voice says here. The first words.
+  ask: 'What is the same in both? Two words, such as: Same shoe,'
+  takes: words
+  most: 24
+  cost: estimate
+  at:
+  - plan: items[vo].text
+    part: Same bread,
+- id: say-a
+  what: What the voice says here. About A.
+  ask: Say what A does.
+  takes: words
+  most: 56
+  cost: estimate
+  at:
+  - plan: items[vo].text
+    part: In A, you stay in bed.
+- id: say-b
+  what: What the voice says here. About B.
+  ask: Say what B does.
+  takes: words
+  most: 56
+  cost: estimate
+  at:
+  - plan: items[vo].text
+    part: In B, he is already at work.
+- id: say-question
+  what: What the voice says here. The question.
+  ask: Say the question.
+  takes: words
+  most: 56
+  cost: estimate
+  at:
+  - plan: items[vo].text
+    part: Which one would you stop for?
+- id: ask
+  what: The last line.
+  ask: What should people do now?
+  takes: words
+  most: 40
+  cost: free
+  at:
+  - scene: scenes/ab-end.html
+    text: A or B? Tell us in the comments
+- id: name
+  what: Who asks, on the last frame.
+  ask: What is the shop called, and what is it?
+  takes: words
+  most: 44
+  cost: free
+  at:
+  - scene: scenes/ab-end.html
+    text: Juniper Row, the bakery on Mill Lane
+- id: accent
+  what: The strong colour, of the numbers, letters and lines.
+  ask: What is the main colour of your brand?
+  takes: colour
+  cost: free
+  at:
+  - board: accent
+- id: ink
+  what: The dark colour, of the words.
+  ask: What is the dark colour of your brand?
+  takes: colour
+  cost: free
+  at:
+  - board: ink
+- id: paper
+  what: The light colour, of the ground.
+  ask: What is the light colour of your brand?
+  takes: colour
+  cost: free
+  at:
+  - board: paper
+- id: music
+  what: The quiet music under the voice.
+  ask: Do you have music of your own that you may use? Ours may stay.
+  takes: sound
+  seconds: 12
+  cost: free
+  at:
+  - media: media/bed-pick.mp3

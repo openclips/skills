@@ -1,0 +1,27 @@
+version: 1
+production_grammar: ugc_authentic
+pacing:
+  cuts_per_minute: 24
+  shot_seconds_min: 2.0
+  shot_seconds_max: 4.0
+  pause_max_s: 0.3
+captions:
+  enabled: false
+  words_per_block: 4
+  style: boxed-chip
+  position: upper-safe
+transitions:
+  default: hard-cut
+  cover_rush_s: 0.0
+  cover_settle_s: 0.0
+sound:
+  music_energy: low
+  duck_db: -12
+  master_lufs: -14
+  sfx_policy: none
+  native_audio: mute
+hooks:
+  max_words: 6
+  preferred_kinds:
+    - concrete-result
+    - sense-of-place

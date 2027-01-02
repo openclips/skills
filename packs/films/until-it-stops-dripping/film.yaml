@@ -1,0 +1,182 @@
+version: 1.0.0
+slug: until-it-stops-dripping
+title: Until it stops dripping
+summary: A tap drips at seven past three, and with each drop the clock goes on and the water rises, until somebody turns the tap in the morning and it is quiet.
+works: The drop falls in the first half second with the clock upside down in it, it comes faster and faster, and everybody waits for the moment when it stops.
+when: Take it for a plumber, or for anybody who comes to a home and ends a small thing that keeps people awake. It has no voice, the silence at the end is part of it, and everything
+  in it is free to change.
+language: en
+style: launch-film
+seconds: 16.4
+rights: OpenClips made this film and gives it away. You may use, change and publish every part of it in your own work, also in paid ads.
+board:
+  look:
+    accent: '#d9793b'
+    ink: '#06323a'
+    paper: '#dcece6'
+finished:
+  file: film.mp4
+  sha256: 40d3f4d35337f7c8b94af96994950a61fd6273ce5130364b5fd38c348af74373
+  bytes: 547403
+  width: 540
+  height: 960
+media:
+- file: media/drip-sound.mp3
+  what: Drops that ring in an empty kitchen, water that rises and runs off, a moment of silence, and a quiet piano.
+  made_by: Played by code, 31 December 2026
+  ours: true
+  sha256: 78421dc22601ba882eb69e385d2df4fe3df21a48957fac741577246ac0ca48aa
+  bytes: 230541
+  seconds: 16.4
+people: []
+example:
+- says: Marrowby
+  is: name
+- says: 555 0142
+  is: address
+- says: $60
+  is: price
+- says: Mornings, nights, Sundays
+  is: claim
+- says: The plumber
+  is: claim
+- says: '8:04'
+  is: claim
+swap:
+- id: name
+  what: The name, on the closing frame.
+  ask: What is the business called?
+  takes: words
+  most: 30
+  cost: free
+  at:
+  - scene: scenes/drip.html
+    text: Marrowby
+- id: trade
+  what: What the business does and when it comes, under the name.
+  ask: What do you do, and when do you come? Only what you can keep.
+  takes: words
+  most: 46
+  cost: free
+  at:
+  - scene: scenes/drip.html
+    text: Plumbers. Mornings, nights, Sundays.
+- id: phone
+  what: The number to call, large on the closing frame.
+  ask: Which number should people call? An address fits too.
+  takes: words
+  most: 24
+  cost: free
+  at:
+  - scene: scenes/drip.html
+    text: 555 0142
+- id: price
+  what: What the first visit costs, in the last line.
+  ask: 'What does the first visit cost, with its currency sign? Another short promise fits too, such as: Free quote'
+  takes: words
+  most: 36
+  cost: free
+  at:
+  - scene: scenes/drip.html
+    text: First visit $60
+- id: here
+  what: The line in the morning, when somebody comes.
+  ask: Who comes in the morning? Say it as the person who waits would.
+  takes: words
+  most: 34
+  cost: free
+  at:
+  - scene: scenes/drip.html
+    text: The plumber is here.
+- id: morning
+  what: The time on the clock when you are there.
+  ask: When can you be there on the next morning? A time such as 8:04. It has to be true on most days.
+  takes: words
+  most: 5
+  cost: free
+  at:
+  - scene: scenes/drip.html
+    text: '8:04'
+- id: night
+  what: The time on the clock at the start. The clock runs on to a minute before six by itself.
+  ask: What time does it keep people awake? A time such as 3:07, before half past five.
+  takes: words
+  most: 5
+  cost: free
+  at:
+  - scene: scenes/drip.html
+    text: '3:07'
+- id: line-1
+  what: The first line, under the clock.
+  ask: What do people tell themselves first?
+  takes: words
+  most: 32
+  cost: free
+  at:
+  - scene: scenes/drip.html
+    text: It’s only a drip.
+- id: line-2
+  what: The second line.
+  ask: What do they try then?
+  takes: words
+  most: 32
+  cost: free
+  at:
+  - scene: scenes/drip.html
+    text: You shut the door.
+- id: line-3
+  what: The third line, while the water rises.
+  ask: And what do they do an hour later?
+  takes: words
+  most: 32
+  cost: free
+  at:
+  - scene: scenes/drip.html
+    text: Now you count the drops.
+- id: listen
+  what: The first word in the silence.
+  ask: Which one word asks them to listen? It can stay when the film is in English.
+  takes: words
+  most: 16
+  cost: free
+  at:
+  - scene: scenes/drip.html
+    text: Listen.
+- id: nothing
+  what: The answer to it.
+  ask: What do they hear now?
+  takes: words
+  most: 16
+  cost: free
+  at:
+  - scene: scenes/drip.html
+    text: Nothing.
+- id: accent
+  what: The strong colour, of the tap and the ground of the phone number.
+  ask: What is the main colour of the brand?
+  takes: colour
+  cost: free
+  at:
+  - board: accent
+- id: ink
+  what: The dark colour, of the night and the words.
+  ask: Which dark colour do your words have? It becomes the night.
+  takes: colour
+  cost: free
+  at:
+  - board: ink
+- id: paper
+  what: The light colour, of the morning.
+  ask: Which light colour do your pages stand on? It becomes the morning.
+  takes: colour
+  cost: free
+  at:
+  - board: paper
+- id: sound
+  what: 'The sound: the drops, the water and the silence.'
+  ask: 'Do you want other sound, which you may use? Leave ours when you can: the film is made to be heard.'
+  takes: sound
+  seconds: 16.4
+  cost: free
+  at:
+  - media: media/drip-sound.mp3

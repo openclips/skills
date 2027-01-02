@@ -1,0 +1,279 @@
+{
+  "text": "Five things a bike light has to get right. One. It clicks on with cold thumbs. Two. Cars see you from the end of the street. Three. It shows you the hole before your wheel finds it. Four. Rain runs straight off. Five. 40 hours on one charge. Which one does yours fail?",
+  "words": [
+    {
+      "word": "Five",
+      "start": 0.0,
+      "end": 0.28
+    },
+    {
+      "word": "things",
+      "start": 0.4,
+      "end": 0.64
+    },
+    {
+      "word": "a",
+      "start": 0.72,
+      "end": 0.8
+    },
+    {
+      "word": "bike",
+      "start": 0.8,
+      "end": 1.12
+    },
+    {
+      "word": "light",
+      "start": 1.12,
+      "end": 1.46
+    },
+    {
+      "word": "has",
+      "start": 1.52,
+      "end": 1.76
+    },
+    {
+      "word": "to",
+      "start": 1.76,
+      "end": 1.92
+    },
+    {
+      "word": "get",
+      "start": 2.0,
+      "end": 2.24
+    },
+    {
+      "word": "right.",
+      "start": 2.32,
+      "end": 2.56
+    },
+    {
+      "word": "One.",
+      "start": 2.95,
+      "end": 3.18
+    },
+    {
+      "word": "It",
+      "start": 3.67,
+      "end": 3.76
+    },
+    {
+      "word": "clicks",
+      "start": 3.76,
+      "end": 4.22
+    },
+    {
+      "word": "on",
+      "start": 4.24,
+      "end": 4.4
+    },
+    {
+      "word": "with",
+      "start": 4.48,
+      "end": 4.66
+    },
+    {
+      "word": "cold",
+      "start": 4.72,
+      "end": 5.02
+    },
+    {
+      "word": "thumbs.",
+      "start": 5.12,
+      "end": 5.52
+    },
+    {
+      "word": "Two.",
+      "start": 6.0,
+      "end": 6.32
+    },
+    {
+      "word": "Cars",
+      "start": 6.72,
+      "end": 7.12
+    },
+    {
+      "word": "see",
+      "start": 7.12,
+      "end": 7.36
+    },
+    {
+      "word": "you",
+      "start": 7.44,
+      "end": 7.54
+    },
+    {
+      "word": "from",
+      "start": 7.6,
+      "end": 7.76
+    },
+    {
+      "word": "the",
+      "start": 7.76,
+      "end": 7.84
+    },
+    {
+      "word": "end",
+      "start": 7.92,
+      "end": 8.08
+    },
+    {
+      "word": "of",
+      "start": 8.08,
+      "end": 8.16
+    },
+    {
+      "word": "the",
+      "start": 8.24,
+      "end": 8.34
+    },
+    {
+      "word": "street.",
+      "start": 8.48,
+      "end": 8.82
+    },
+    {
+      "word": "Three.",
+      "start": 9.12,
+      "end": 9.52
+    },
+    {
+      "word": "It",
+      "start": 9.98,
+      "end": 10.06
+    },
+    {
+      "word": "shows",
+      "start": 10.08,
+      "end": 10.4
+    },
+    {
+      "word": "you",
+      "start": 10.4,
+      "end": 10.5
+    },
+    {
+      "word": "the",
+      "start": 10.56,
+      "end": 10.7
+    },
+    {
+      "word": "hole",
+      "start": 10.8,
+      "end": 11.12
+    },
+    {
+      "word": "before",
+      "start": 11.12,
+      "end": 11.52
+    },
+    {
+      "word": "your",
+      "start": 11.52,
+      "end": 11.68
+    },
+    {
+      "word": "wheel",
+      "start": 11.76,
+      "end": 12.08
+    },
+    {
+      "word": "finds",
+      "start": 12.08,
+      "end": 12.44
+    },
+    {
+      "word": "it.",
+      "start": 12.56,
+      "end": 12.76
+    },
+    {
+      "word": "Four.",
+      "start": 12.96,
+      "end": 13.36
+    },
+    {
+      "word": "Rain",
+      "start": 13.84,
+      "end": 14.2
+    },
+    {
+      "word": "runs",
+      "start": 14.32,
+      "end": 14.64
+    },
+    {
+      "word": "straight",
+      "start": 14.64,
+      "end": 14.96
+    },
+    {
+      "word": "off.",
+      "start": 14.96,
+      "end": 15.24
+    },
+    {
+      "word": "Five.",
+      "start": 15.84,
+      "end": 16.26
+    },
+    {
+      "word": "40",
+      "start": 16.66,
+      "end": 16.98
+    },
+    {
+      "word": "hours",
+      "start": 17.2,
+      "end": 17.6
+    },
+    {
+      "word": "on",
+      "start": 17.6,
+      "end": 17.84
+    },
+    {
+      "word": "one",
+      "start": 17.84,
+      "end": 18.12
+    },
+    {
+      "word": "charge.",
+      "start": 18.24,
+      "end": 18.72
+    },
+    {
+      "word": "Which",
+      "start": 19.12,
+      "end": 19.2
+    },
+    {
+      "word": "one",
+      "start": 19.2,
+      "end": 19.34
+    },
+    {
+      "word": "does",
+      "start": 19.44,
+      "end": 19.66
+    },
+    {
+      "word": "yours",
+      "start": 19.68,
+      "end": 19.96
+    },
+    {
+      "word": "fail?",
+      "start": 20.0,
+      "end": 20.4
+    }
+  ],
+  "language": "en",
+  "pace": {
+    "words": 53,
+    "first_word_s": 0.0,
+    "last_word_s": 20.4,
+    "wpm": 155.9,
+    "longest_pause_s": 0.6,
+    "longest_pause_at": 15.24
+  }
+}

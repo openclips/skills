@@ -1,0 +1,67 @@
+version: 1
+production_grammar: code_animation
+split_y: 0.5
+script:
+  target_wpm: 133.9
+  hook_mechanism: transformation
+  beats:
+  - role: hook
+    end: 1.12
+  - role: reveal
+    end: 2.32
+  - role: item
+    end: 3.44
+  - role: reveal
+    end: 4.84
+  - role: item
+    end: 5.96
+  - role: reveal
+    end: 7.36
+  - role: item
+    end: 8.44
+  - role: reveal
+    end: 9.72
+  - role: item
+    end: 10.72
+  - role: reveal
+    end: 12.04
+  - role: item
+    end: 13.04
+  - role: reveal
+    end: 14.56
+  - role: item
+    end: 15.6
+  - role: payoff
+    end: 16.96
+  - role: mechanism
+    end: 19.92
+  - role: step
+    end: 24.08
+  - role: cta
+    end: 28.68
+pacing:
+  cuts_per_minute: 35.6
+  shot_seconds_min: 1.0
+  shot_seconds_max: 4.6
+  pause_max_s: 0.2
+captions:
+  enabled: true
+  words_per_block: 3
+  style: boxed-chip
+  position: seam-or-chin-safe
+  center_y: 0.7422
+transitions:
+  default: hard-cut
+  cover_rush_s: 0.0
+  cover_settle_s: 0.0
+sound:
+  music_energy: medium
+  duck_db: -16
+  master_lufs: -14
+  sfx_policy: kit_allowed
+  native_audio: mute
+hooks:
+  max_words: 6
+  preferred_kinds:
+  - proof-in-frame
+  - instant-transformation

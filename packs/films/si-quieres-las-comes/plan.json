@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "kind": "video",
+  "format": "short-edit",
+  "language": "es",
+  "sizes": [
+    "instagram/reel"
+  ],
+  "items": [],
+  "brief": {
+    "faceless": true,
+    "goal": "trust",
+    "payoff_beat": "La tiza escribe un dicho que todos conocen, el borrador se lleva el final y la tiza escribe otro mejor."
+  },
+  "edit": {
+    "fps": 30,
+    "motion_blur": true,
+    "auto_hook": false,
+    "captions_enabled": false,
+    "end_card": {
+      "enabled": false
+    },
+    "beats": [
+      {
+        "id": "tiza",
+        "device": "scene",
+        "scene": "scenes/tiza.html",
+        "media": [],
+        "start": 0,
+        "end": 18,
+        "screens": [
+          {
+            "id": "plato",
+            "rests": [
+              1.2,
+              1.55
+            ],
+            "shows": {
+              "tiza-hoy": [
+                77,
+                390,
+                307,
+                160
+              ],
+              "tiza-plato": [
+                72,
+                560,
+                925,
+                300
+              ]
+            }
+          },
+          {
+            "id": "si-quieres",
+            "rests": [
+              3.5,
+              3.65
+            ],
+            "shows": {
+              "tiza-si": [
+                85,
+                862,
+                650,
+                165
+              ],
+              "tiza-comes": [
+                85,
+                1040,
+                640,
+                145
+              ]
+            }
+          },
+          {
+            "id": "y-si-no",
+            "rests": [
+              6.4,
+              6.75
+            ],
+            "shows": {
+              "tiza-no": [
+                108,
+                1235,
+                427,
+                138
+              ],
+              "tiza-dejas": [
+                87,
+                1400,
+                865,
+                233
+              ]
+            }
+          },
+          {
+            "id": "otro-plato",
+            "rests": [
+              9.7,
+              11.1
+            ],
+            "shows": {
+              "tiza-otro": [
+                80,
+                1425,
+                890,
+                225
+              ]
+            }
+          },
+          {
+            "id": "precio",
+            "rests": [
+              16.9,
+              18
+            ],
+            "shows": {
+              "tiza-menu": [
+                128,
+                381,
+                815,
+                113
+              ],
+              "tiza-precio": [
+                41,
+                633,
+                999,
+                420
+              ],
+              "tiza-casa": [
+                79,
+                1228,
+                931,
+                139
+              ],
+              "tiza-donde": [
+                238,
+                1435,
+                604,
+                81
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "audio": {
+      "music_file": "media/tiza-musica.mp3",
+      "align_drop": false,
+      "sfx": [
+        {
+          "kind": "click-1",
+          "hit_at": 4.78,
+          "gain_db": -15
+        },
+        {
+          "kind": "click-1",
+          "hit_at": 5.0,
+          "gain_db": -13
+        },
+        {
+          "kind": "dismiss-out-1",
+          "hit_at": 7.1,
+          "gain_db": -13
+        },
+        {
+          "kind": "tap-3",
+          "hit_at": 15.82,
+          "gain_db": -11
+        }
+      ]
+    }
+  }
+}

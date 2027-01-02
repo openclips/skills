@@ -1,0 +1,166 @@
+version: 1.0.0
+slug: one-by-one-or-once
+title: One by one, or once
+summary: A mouse pointer jumps from tile to tile and turns each one over by hand, until it lands on one key and all three hundred turn at once and show a name.
+works: The first jump hits in a third of a second, then the camera pulls back and shows how many are left, and everybody wants to see them fall.
+when: Take it for software, an app or a service that ends work which people do again and again by hand. It is wide, has no voice, and everything in it is free to change.
+language: en
+style: launch-film
+seconds: 14.4
+rights: OpenClips made this film and gives it away. You may use, change and publish every part of it in your own work, also in paid ads.
+board:
+  look:
+    accent: '#e8432b'
+    ink: '#16181d'
+    paper: '#e6e9ea'
+finished:
+  file: film.mp4
+  sha256: aa2d19f3a5601aac29ab9867da63bcb75a9aeeaa4d78d743de01ada9dc0b30ad
+  bytes: 855709
+  width: 540
+  height: 304
+media:
+- file: media/tiles-logo.svg
+  what: The invented logo, a T of two tiles.
+  made_by: Drawn by code, 31 December 2026
+  ours: true
+  shows_example: true
+  sha256: 2d1cd3a5b70b03176c4559895bff2816c8040e453acb7ec61bd8fa9e3207d661
+  bytes: 212
+- file: media/tiles-music.mp3
+  what: Wooden notes that climb with each jump, and a chord when all tiles turn.
+  made_by: Played by code, 31 December 2026
+  ours: true
+  sha256: 366c935c0fc88ca888a80862b2aa9b02bfda9a6f959fbabb51f0f86e2d19ef08
+  bytes: 202317
+  seconds: 14.4
+people: []
+example:
+- says: Tamblet
+  is: name
+- says: tamblet.example
+  is: address
+- says: 312 invoices
+  is: claim
+- says: Invoice
+  is: claim
+- says: Every Friday
+  is: claim
+swap:
+- id: name
+  what: The name that all tiles show together.
+  ask: What is the product called?
+  takes: words
+  most: 16
+  cost: free
+  at:
+  - scene: scenes/tiles.html
+    text: Tamblet
+- id: logo
+  what: The logo beside the name on the tiles.
+  ask: Which logo stands beside the name? The mark alone is best, as an SVG or a PNG without a background.
+  takes: logo
+  cost: free
+  at:
+  - media: media/tiles-logo.svg
+- id: thing
+  what: What stands on each tile, above its number.
+  ask: 'What do people go through one by one today? One of them, such as: Order'
+  takes: words
+  most: 14
+  cost: free
+  at:
+  - scene: scenes/tiles.html
+    text: Invoice
+- id: many
+  what: How many there are.
+  ask: How many of them are there in a usual day or week? It has to be true of the people you speak to. The last tile has the same number.
+  takes: words
+  most: 26
+  cost: free
+  at:
+  - scene: scenes/tiles.html
+    text: 312 invoices.
+- id: how
+  what: How it is done today.
+  ask: How do people do it now, in two to four words?
+  takes: words
+  most: 24
+  cost: free
+  at:
+  - scene: scenes/tiles.html
+    text: One by one.
+- id: often
+  what: When the work comes back.
+  ask: When does this work come back?
+  takes: words
+  most: 24
+  cost: free
+  at:
+  - scene: scenes/tiles.html
+    text: Every Friday.
+- id: turn
+  what: The line at the turn.
+  ask: What can they do instead, in two to four words?
+  takes: words
+  most: 24
+  cost: free
+  at:
+  - scene: scenes/tiles.html
+    text: Or all at once.
+- id: press
+  what: The word on the one key.
+  ask: What does that button in your product say?
+  takes: words
+  most: 12
+  cost: free
+  at:
+  - scene: scenes/tiles.html
+    text: Send
+- id: line
+  what: The closing line under the name.
+  ask: What does it do, in one short line that you can keep?
+  takes: words
+  most: 40
+  cost: free
+  at:
+  - scene: scenes/tiles.html
+    text: Every invoice, in one click.
+- id: address
+  what: Where to get it, on the closing frame.
+  ask: Which address should people go to?
+  takes: words
+  most: 34
+  cost: free
+  at:
+  - scene: scenes/tiles.html
+    text: tamblet.example
+- id: accent
+  what: The strong colour, of the turned tiles and the key.
+  ask: What is the main colour of the brand?
+  takes: colour
+  cost: free
+  at:
+  - board: accent
+- id: ink
+  what: The dark colour, of the words, the numbers and the pointer.
+  ask: Which dark colour do your words have?
+  takes: colour
+  cost: free
+  at:
+  - board: ink
+- id: paper
+  what: The light colour, of the table and the tiles.
+  ask: Which light colour do your pages stand on?
+  takes: colour
+  cost: free
+  at:
+  - board: paper
+- id: music
+  what: The music.
+  ask: Do you want other music, which you may use? Ours has a note for each jump, and yours will not.
+  takes: sound
+  seconds: 14.4
+  cost: free
+  at:
+  - media: media/tiles-music.mp3

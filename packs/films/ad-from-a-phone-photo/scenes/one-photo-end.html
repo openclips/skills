@@ -1,0 +1,24 @@
+<template><div data-composition-id="one-photo-end" data-width="1080" data-height="1920">
+<style>
+  @font-face { font-family: Oswald; src: url("fonts/oswald-variable.ttf"); font-weight: 200 700 }
+  @font-face { font-family: Inter; src: url("fonts/inter-variable.ttf"); font-weight: 100 900 }
+  @font-face { font-family: TikTok; src: url("fonts/tiktok-sans.ttf"); font-weight: 300 900 }
+  @font-face { font-family: Baskervville; src: url("fonts/baskervville-italic.ttf"); font-style: italic }
+  [data-composition-id="one-photo-end"] { position: absolute; inset: 0; overflow: hidden; color: var(--paper) }
+  #one-photo-end-q { position: absolute; left: 84px; top: 250px; width: 900px; font: 800 128px/1 TikTok; letter-spacing: -.03em; color: var(--ink) }
+  #one-photo-end-b { position: absolute; left: 88px; top: 396px; font: 700 54px/1.25 TikTok; color: var(--ink) }
+  #one-photo-end-c { position: absolute; left: 84px; top: 556px; padding: 18px 32px 20px; border-radius: 16px; background: var(--accent); color: var(--on-accent); font: 700 46px/1.15 TikTok }
+</style>
+<div id="one-photo-end-q">Noor &amp; Pine</div>
+<div id="one-photo-end-b">Real shearling, quiet soles</div>
+<div id="one-photo-end-c">Find your size at noorandpine.example</div>
+<script>(() => {
+  const line = document.querySelector("#one-photo-end-q");     // more letters get smaller, and stay on their line
+  line.style.fontSize = Math.min(128, Math.floor(900 / (line.textContent.trim().length * .6))) + "px";
+  const tl = window.OpenClipsTimeline.timeline({ paused: true });
+  tl.fromTo("#one-photo-end-q", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26, ease: "power3.out" }, 0);
+  tl.fromTo("#one-photo-end-b", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26, ease: "power3.out" }, 0.25);
+  tl.fromTo("#one-photo-end-c", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26, ease: "power3.out" }, 0.6);
+  (window.__timelines ||= {})["one-photo-end"] = tl;
+})()</script>
+</div></template>

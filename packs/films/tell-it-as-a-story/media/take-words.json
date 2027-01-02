@@ -1,0 +1,189 @@
+{
+  "text": "4:00 in the morning. One quick cut, so the bread knows where to open. The street is dark, and the oven is not. By 9:00, the last one is gone. Tomorrow, come a little earlier.",
+  "words": [
+    {
+      "word": "4:00",
+      "start": 0.0,
+      "end": 0.38
+    },
+    {
+      "word": "in",
+      "start": 0.4,
+      "end": 0.54
+    },
+    {
+      "word": "the",
+      "start": 0.56,
+      "end": 0.66
+    },
+    {
+      "word": "morning.",
+      "start": 0.72,
+      "end": 1.2
+    },
+    {
+      "word": "One",
+      "start": 1.44,
+      "end": 1.68
+    },
+    {
+      "word": "quick",
+      "start": 1.68,
+      "end": 2.04
+    },
+    {
+      "word": "cut,",
+      "start": 2.08,
+      "end": 2.48
+    },
+    {
+      "word": "so",
+      "start": 2.48,
+      "end": 2.66
+    },
+    {
+      "word": "the",
+      "start": 2.72,
+      "end": 2.82
+    },
+    {
+      "word": "bread",
+      "start": 2.88,
+      "end": 3.12
+    },
+    {
+      "word": "knows",
+      "start": 3.12,
+      "end": 3.36
+    },
+    {
+      "word": "where",
+      "start": 3.36,
+      "end": 3.56
+    },
+    {
+      "word": "to",
+      "start": 3.6,
+      "end": 3.72
+    },
+    {
+      "word": "open.",
+      "start": 3.76,
+      "end": 4.16
+    },
+    {
+      "word": "The",
+      "start": 4.4,
+      "end": 4.52
+    },
+    {
+      "word": "street",
+      "start": 4.56,
+      "end": 4.9
+    },
+    {
+      "word": "is",
+      "start": 4.96,
+      "end": 5.18
+    },
+    {
+      "word": "dark,",
+      "start": 5.2,
+      "end": 5.6
+    },
+    {
+      "word": "and",
+      "start": 5.6,
+      "end": 5.76
+    },
+    {
+      "word": "the",
+      "start": 5.76,
+      "end": 5.84
+    },
+    {
+      "word": "oven",
+      "start": 5.92,
+      "end": 6.26
+    },
+    {
+      "word": "is",
+      "start": 6.4,
+      "end": 6.6
+    },
+    {
+      "word": "not.",
+      "start": 6.72,
+      "end": 7.1
+    },
+    {
+      "word": "By",
+      "start": 7.31,
+      "end": 7.42
+    },
+    {
+      "word": "9:00,",
+      "start": 7.42,
+      "end": 7.82
+    },
+    {
+      "word": "the",
+      "start": 8.08,
+      "end": 8.2
+    },
+    {
+      "word": "last",
+      "start": 8.32,
+      "end": 8.56
+    },
+    {
+      "word": "one",
+      "start": 8.56,
+      "end": 8.72
+    },
+    {
+      "word": "is",
+      "start": 8.8,
+      "end": 8.96
+    },
+    {
+      "word": "gone.",
+      "start": 8.96,
+      "end": 9.34
+    },
+    {
+      "word": "Tomorrow,",
+      "start": 9.73,
+      "end": 10.14
+    },
+    {
+      "word": "come",
+      "start": 10.4,
+      "end": 10.56
+    },
+    {
+      "word": "a",
+      "start": 10.64,
+      "end": 10.72
+    },
+    {
+      "word": "little",
+      "start": 10.72,
+      "end": 10.88
+    },
+    {
+      "word": "earlier.",
+      "start": 10.88,
+      "end": 11.42
+    }
+  ],
+  "language": "en",
+  "pace": {
+    "words": 35,
+    "first_word_s": 0.0,
+    "last_word_s": 11.42,
+    "wpm": 183.9,
+    "longest_pause_s": 0.39,
+    "longest_pause_at": 9.34
+  }
+}

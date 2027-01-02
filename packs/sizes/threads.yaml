@@ -1,0 +1,47 @@
+# The sizes and post rules of one platform. `packs/sizes/instagram.yaml` says what each field is.
+platform: threads
+sizes:
+  post-portrait:
+    title: A Threads 4:5 portrait feed post image
+    px: [1080, 1350]
+    shape: "4:5"
+    safe: [86, 86, 994, 1264]
+    seen_at: [390]
+    min_cap: 22
+    evidence: >-
+      Threads 4:5 portrait feed image standard (1080x1350) compiled on 2026-12-08 for ADR-0015:
+      Threads renders single images and swipeable image carousels inside rounded media cards below
+      the post copy. An 86 px (~8%) inset on every side keeps headlines and brand marks clear of
+      rounded corners and carousel swipe edges at mobile width (`390` px). `min_cap: 22` holds the
+      kit's 30 px phone floor at 1080 wide.
+  post-square:
+    title: A Threads 1:1 square feed post image
+    px: [1080, 1080]
+    shape: "1:1"
+    safe: [86, 86, 994, 994]
+    seen_at: [390]
+    min_cap: 22
+    evidence: >-
+      Threads 1:1 square feed image standard (1080x1080) compiled on 2026-12-08 for ADR-0015:
+      shares an 86 px (~8%) margin on all four edges so typography and logos stay unobstructed
+      inside rounded media containers and multi-image horizontal strips. `min_cap: 22` holds the
+      kit's 30 px phone floor at 1080 wide.
+post:
+  max_chars: 500
+  recommended_chars: 300
+  fold_chars: 0
+  count_unit: chars
+  url_char_cost: 0
+  max_hashtags: 3
+  recommended_hashtags: 1
+  alt_text_max: 1000
+  max_images: 10
+  supports_thread: true
+  supports_first_comment: false
+  split_url_recommended: false
+  supports_pdf_carousel: false
+  style_cues:
+    - "Sound like a real person starting a conversation; avoid stiff press-release phrasing."
+    - "Stay under 300 chars for single posts or split multi-step thoughts cleanly across `thread` replies (each <= 500 chars)."
+    - "Use at most 1 topic tag (max 3); over-tagging feels spammy in conversational feeds."
+    - "Add concise `alt_text` (<= 1000 chars) on every attached visual."

@@ -1,0 +1,19 @@
+<template><div data-composition-id="story-1" data-width="1080" data-height="1920">
+<style>
+  @font-face { font-family: Oswald; src: url("fonts/oswald-variable.ttf"); font-weight: 200 700 }
+  @font-face { font-family: Inter; src: url("fonts/inter-variable.ttf"); font-weight: 100 900 }
+  @font-face { font-family: TikTok; src: url("fonts/tiktok-sans.ttf"); font-weight: 300 900 }
+  @font-face { font-family: Baskervville; src: url("fonts/baskervville-italic.ttf"); font-style: italic }
+  [data-composition-id="story-1"] { position: absolute; inset: 0; overflow: hidden; color: var(--paper) }
+  #story-1-s { position: absolute; inset: 0 0 56% 0; background: linear-gradient(color-mix(in srgb, var(--ink) 80%, transparent), color-mix(in srgb, var(--ink) 50%, transparent) 60%, color-mix(in srgb, var(--ink) 0%, transparent)) }
+  #story-1-q { position: absolute; left: 84px; top: 262px; width: 912px; font: italic 400 74px/1.22 Baskervville; color: var(--paper); text-wrap: balance }
+  #story-1-q span { display: block }
+</style>
+<div id="story-1-s"></div>
+<div id="story-1-q"><span>Four in the morning.</span><span>One quick cut, so the bread knows where to open.</span></div>
+<script>(() => {
+  const tl = window.OpenClipsTimeline.timeline({ paused: true });
+  tl.fromTo("#story-1-q", { scale: 1.02 }, { scale: 1, duration: 0.8, ease: "power2.out" }, 0);
+  (window.__timelines ||= {})["story-1"] = tl;
+})()</script>
+</div></template>

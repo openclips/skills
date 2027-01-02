@@ -1,0 +1,27 @@
+version: "1.0.0"
+slug: property-tour
+title: Property Tour
+summary: A 15 to 30 second vertical tour of a home, made from the photos of its listing and nothing else. The photos are put in walking order, each one is on screen for 2.5 seconds under a short label from the listing, and the film closes on the price. The person picks one of two ways to make it, filmed rooms that the camera walks into or a free slideshow.
+channels:
+  - short-vertical
+production_grammar: ugc_authentic
+look:
+  accent: "#9be3c3"
+  ink: "#121316"
+  paper: "#f7f7f4"
+  feel: calm daylight walk through a real home
+  surface: dark
+  end_frame: minimal_overlay
+  captions:
+    words: 4
+    ground: box
+    stress: accent
+    font: plus-jakarta-sans
+    weight: 700
+  panel:
+    corner: 22
+defaults:
+  aspect: "9:16"
+  presenter_mode: footage_only
+  realism_tier: ugc_raw
+  production_grammar: ugc_authentic

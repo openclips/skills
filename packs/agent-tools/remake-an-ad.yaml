@@ -1,0 +1,305 @@
+# One Agent Tool (ADR-0017). Everything that is said about it anywhere is made from this file. A price never stands here.
+slug: remake-an-ad
+mcp_name: remake_ad
+order: 9
+status: tested           # draft | held | tested. "live" is the site's word and is kept there
+accepted: >-
+  Known faults, 25 December 2026: one of four films could not be published, because a pedal of the bicycle was missing, which is
+  said before the price. Every cut fell on the frame of the example. Nobody has listened to a film, and the hosted route was not
+  run.
+
+title:
+  en: Remake an ad with your own product
+  es: Rehacer un anuncio con tu propio producto
+does:
+  en: Takes an ad that you like and photos of your product, and returns a new ad with the same cuts and the same pace, with your product and your words, and nothing of the other brand.
+  es: Toma un anuncio que te gusta y fotos de tu producto, y devuelve un anuncio nuevo con los mismos cortes y el mismo ritmo, con tu producto y tus palabras, y sin nada de la otra marca.
+user_says:
+  en: Make this ad, but with my product.
+  es: Quiero este anuncio, pero con mi producto.
+
+use_when:
+  - Someone shows an ad and wants one that is built like it, for a product of their own.
+  - An ad of the person's own worked well, and another product should get one with the same rhythm.
+not_for:
+  - want: The same ad with only the logo, the face or the product swapped
+    use: nothing, when the ad belongs to somebody else. For the person's own ad take change-anything-in-a-video
+  - want: Other openings for a finished ad, or an ad from a product page without an example
+    use: ad-variants for the first, and video-ad-from-product-link for the second
+  - want: An ad in which somebody talks to the camera
+    use: a tool that makes a person in a photo speak, because nobody speaks in this one
+
+input:
+  - name: input
+    type: file
+    required: true
+    accepts: [mp4, mov]
+    what: The example, as a file. Only its cuts, its length, its shape and the speed of its music are measured, on this computer. It is never sent anywhere.
+options:
+  - name: photos
+    type: files
+    required: false
+    what: Needed beside --shots. One to three photos of the person's product, with a comma between two, the whole product on the first.
+  - name: looks
+    type: string
+    required: false
+    what: "Needed beside --shots. What you see on the photos, in a sentence or two, with what the product does not have: \"A black pot with two side handles. Its lid is flat and has no knob.\""
+  - name: promise
+    type: string
+    required: false
+    what: "Needed beside --shots. What the product does, as a camera sees it, so that no shot shows the opposite: \"the lid closes tight and the stew stays hot\"."
+  - name: theirs
+    type: string
+    required: false
+    what: "Needed beside --shots. The names and the lines that stand or are said in the example, with a slash and a space on both sides between two, or a - when there are none. None of them may come back, and no part of a name either."
+  - name: brand
+    type: string
+    required: false
+    what: Needed beside --shots. The person's brand, as they write it. It is the largest word at the end.
+  - name: shots
+    type: string
+    required: false
+    what: "What is seen in each shot of the new ad, in English, one for each shot of the example, with a slash and a space on both sides between two. `closer` and where to, such as `closer down right` or `closer middle`, goes on with the shot before, only nearer, and a second one in a row nearer still. At most three stand in a row, and the third shows another part. It has no picture of its own to pay for, may be changed after you saw the picture, and cannot be the last one. The first call works without it and shows you the example."
+  - name: words
+    type: string
+    required: false
+    what: "The words on each shot, in the same order: a - for none, and a = to let the line before stay. The last shot has a -, because the end stands there."
+  - name: place
+    type: string
+    required: false
+    default: auto
+    what: "Where the words stand: auto, high or low, in a wide film also left or right, once for all or once for each shot (\"auto / auto / low / left\"). The last one is the place of the end. With auto it is the calmest place that no app and no face takes. It costs nothing."
+  - name: line
+    type: string
+    required: false
+    what: The one line under the brand at the end, such as what the product is.
+  - name: address
+    type: string
+    required: false
+    what: Where to go, such as a web address or a street.
+  - name: facts
+    type: string
+    required: false
+    what: What the person said about the product, in their own words. A number may stand in the ad only when it stands here.
+  - name: world
+    type: string
+    required: false
+    what: "The place and the light of all shots, and whoever is seen in them with their clothes, in English: \"A small kitchen in the evening, one warm lamp, dark green tiles. A man of about fifty in a grey apron.\" Take another place than the example's."
+  - name: music
+    type: string
+    required: false
+    what: "What the new music is like, in a few English words, such as \"dry upright bass and brushes\". No names of songs or musicians. It gets the speed of the example's music."
+  - name: sound
+    type: string
+    required: false
+    default: music
+    allowed: [music, none]
+    what: With none there is no music, only the sound of what is seen.
+  - name: model
+    type: string
+    required: false
+    default: minimax-h3
+    allowed: [minimax-h3, seedance-2.6]
+    what: Which model films the shots. The second one is more careful with water, cloth and anything that has to end as the promise says, and it costs about three times as much for each clip.
+  - name: rights
+    type: string
+    required: false
+    what: "Only when an answer asks for it: a face is seen on a photo, or a photo or the brand is also in the example. The person's own words when you asked them the question of that answer."
+  - name: frame
+    type: string
+    required: false
+    allowed: [good, again]
+    what: Your word on the first frames of the shots, once an answer has shown them to you.
+  - name: because
+    type: string
+    required: false
+    what: "With `again`, the number of the frame and what is wrong with it, in at most 300 characters: \"2: the lid has a knob\"."
+  - name: output
+    type: path
+    required: false
+    what: Where the film goes. Without it, beside the example.
+output:
+  type: file
+  format: mp4
+  names: lamp-ad-remake.mp4 for a lamp-ad.mp4
+  what: One MP4 in the shape of the example, as long as it, cut at the same moments, with the person's product, words and end, and new music.
+limits:
+  source: https://api.openclips.ai/api/workspaces/{workspace_id}/catalog/ (models, minimax-h3, fields of size and duration)
+  with_price: Every shot is drawn by a model from the photos of the product. One of four films in our last test could not be published, because a part of the product was missing. With this command a film is paid as a whole, and another idea for one shot pays for the whole film again. Before you publish, compare the product in each shot with the real one.
+  for_agents:
+    - Each shot that is not `closer` is one picture and one clip, and that is nearly the whole price. A quick example with many cuts gets cheaper and better when every second or third shot is a `closer`. Other words, another line or address cost nothing, as long as the folder `agent-tools` in the Workspace is there.
+    - The command cannot read or hear the example. What you put into --theirs is all that it can hold the new words against, so look at every row of the sheet and ask the person what is said.
+  said:
+    - The structure of the example is taken, which means its cuts, its length and its pace. Its pictures, people, words, music and names are not. The command compares four pictures of each second of the finished film with it.
+    - A model can show the opposite of what a product does, such as wet cloth on a rain jacket, and tearing, weaving and vanishing come out wrong too often. The command asks for the promise and tells you to look, but it cannot see that itself. A hand that takes, cuts, pours or strokes, people who walk, and fire, steam and rain come out well. On a bicycle or in a run a foot can be wrong for a moment, and a small part, such as a pedal behind a wheel, can be missing in a whole shot.
+    - An example has 4 to 30 seconds and at most 14 shots, of which at most six are drawn new. The others go nearer on the shot before. When its last shot is shorter than two seconds, the new film is that much longer, so that its end can be read.
+    - With this command every shot stands on the ones before it, so another idea for one shot, another photo or other music is a new film with its whole price. Change words, places and nearer shots as often as you like.
+    - Nobody speaks in the new ad. The voice of an example is not replaced. Only you know whether an idea belongs to somebody. Take the rhythm of an ad that you like, and tell your own story on it.
+
+how:
+  - "**Run it with the example alone.** It is free, nothing leaves the computer, and it gives you `example.jpg`, with a row for each shot. For each row say to yourself what its job is: it stops the thumb, it shows the trouble, it proves, it rests on the product."
+  - "Open the photos of the person's product. A side that no photo shows is made up, and dirt and wear come back large, so ask for a photo of a clean product and one from the side. Write in `--looks` what is there and what is not. Ask the person what they want to say, for one fact, and how their brand and address are written."
+  - "Write one new shot for each row that does the same job in another picture: another place, another action, other people or none. If somebody who knows the example would say \"that is their shot\", write another one. A lamp that is switched on in the first second can become a lid that is lifted."
+  - "Say how near the camera is, what moves in the first half second, and what the product does. Use `closer` where the example stays on one thing, and say where in the picture that thing stands. The last shot is the product alone, whole and still, with calm space above it."
+  - "Words belong to the person, and they are short. Let a line stay over a cut with `=` when the example does that. A number has to stand in `--facts`."
+  - Run the command with all of it. It is still free, and it refuses what comes from the example, a number that nobody gave, and words that cannot be read in time. Show the person what `next.ask` says, with the price, and wait for their yes.
+  - "**Then look at the first frames,** when the answer shows them, beside the photos. The clips repeat every fault in them. Wrong is `--frame again --because \"2: the lid has a knob\"`, and right is `--frame good`."
+  - "Watch the film from start to end, once with the example beside it. The cuts are the same, and nothing else may be. See that the product does what `--promise` says in every shot, and that no words lie on it. Another `--place` and another way for a `closer` are free. If a shot is wrong, do not hand the film over as finished."
+command:
+  run: "openclips remake-an-ad --input lamp-ad.mp4 --photos pot.jpg --looks \"A low black pot with two side handles. Its lid is flat and has no knob.\" --promise \"the lid closes tight and the stew stays hot\" --brand \"Hearth & Iron\" --line \"Cast iron for slow food\" --theirs \"Pike No. 2 / See the pothole.\" --shots \"Extreme close-up: chopped onions fall into hot butter in the open pot. / closer middle / Seen from above, a wooden spoon turns dark pieces of beef in the pot. / Two hands lower the flat lid onto the pot. / The closed pot stands alone on a laid table.\" --words \"Start at four. / = / Forget it. / = / -\""
+  approve: "openclips remake-an-ad --input lamp-ad.mp4 --photos pot.jpg --looks \"...\" --promise \"...\" --brand \"Hearth & Iron\" --theirs \"...\" --shots \"...\" --words \"...\" --approve <estimate> --said \"<the person's own words>\""
+  example: openclips remake-an-ad --input lamp-ad.mp4
+hosted:
+  status: today          # today: generic names | named: the tool has its own name on the hosted server
+  server: https://mcp.openclips.ai
+  steps:
+    - tool: upload_media
+      when: First, for the photos of the product. The example is not uploaded. Ask the person to describe it, or to paste a picture of its shots into the chat, and to say at which seconds it cuts.
+      send: {workspace_id: 1234, slots: [{key: product, label: Your product, accept: image}]}
+      gives: uploadSlot. The person picks the file in the panel.
+    - tool: await_media_upload
+      when: After upload_media.
+      send: {workspace_id: 1234, upload_slot: <uploadSlot>}
+      gives: The id and the address of the photo.
+    - tool: preview_cost
+      when: 'Before the first yes, once with the body of the picture and once with the body of the clip. While there is no picture yet, put the photo in its place in `images`: the price is the same.'
+      send: {workspace_id: 1234, family: marketplace_proxy, body: {model: minimax-h3, prompt: <what happens and its sound>, images: [5679], params: {resolution: 768P, duration: 4, imageRole: first-frame}}}
+      gives: 'tokenCost. Add the steps below, show the sum for all shots, the music and the cut, and wait for a yes to it. The other steps have a family of their own: media_frames, media_edits, media_mixes, media_tools_reframe and media_tools_replace_audio.'
+    - tool: generate_marketplace_image
+      when: Once for each new shot, after the yes. From the second on, add the first picture to `images`, so that the place stays the same.
+      send: {workspace_id: 1234, model: gpt-image-2.6-sunburst, prompt: <the first frame of the shot>, images: [<address of the photo>], params: {size: 1152x2048, quality: high}}
+      gives: The id of the picture.
+    - tool: wait_for_creative
+      when: Until the picture is no longer processing. What is not ready is refused in the next call.
+      send: {workspace_id: 1234, creative_id: 5679}
+      gives: The picture. Look at it and compare the product with its photo before you pay for its clip.
+    - tool: generate_marketplace_video
+      when: Once for each picture that is right.
+      send: {workspace_id: 1234, model: minimax-h3, prompt: <what happens and its sound>, images: [5679], params: {resolution: 768P, duration: 4, imageRole: first-frame}}
+      gives: The id of the clip.
+    - tool: wait_for_creative
+      when: Until the clip is no longer processing. What is not ready is refused in the next call.
+      send: {workspace_id: 1234, creative_id: 5680}
+      gives: The clip.
+    - tool: reframe_media
+      when: 'For a nearer shot: a clip that is there already, cut closer.'
+      send: {workspace_id: 1234, creativeId: 5680, aspectRatio: '4:5', fit: fill, expectedCredits: 5}
+      gives: The id of the nearer clip, and a job.
+    - tool: wait_for_job
+      when: Until the status is done.
+      send: {workspace_id: 1234, job: <job>}
+      gives: The nearer clip.
+    - tool: edit_video
+      when: Once, when all clips are there. One segment for each shot, as long as the shot of the example. `center` fills the frame, also with the nearer clip.
+      send: {workspace_id: 1234, segments: [{creativeId: 5680, inS: 0, outS: 1.8}, {creativeId: 5681, inS: 1.8, outS: 3.6}], format: '9:16', reframe: center, cleanVoice: false, snapToSpeech: false, expectedCredits: 10}
+      gives: An edit id. In this call the first two shots have 1.8 seconds each, and the price is the one of a film of 10 seconds.
+    - tool: wait_for_job
+      when: Until the status is done.
+      send: {workspace_id: 1234, job: 'edit:<id>'}
+      gives: The id of the film without words and music.
+    - tool: generate_marketplace_audio
+      when: For the music. It has at least 10 seconds, and the mix cuts it to a shorter film.
+      send: {workspace_id: 1234, model: eleven-music-v2.5, prompt: <the music and its speed>, params: {duration: 10, instrumental: true}}
+      gives: The id of the music.
+    - tool: wait_for_creative
+      when: Until the music is no longer processing. What is not ready is refused in the next call.
+      send: {workspace_id: 1234, creative_id: 5683}
+      gives: The music.
+    - tool: mix_audio
+      when: It cuts and fades the music and lays the clips' own sound under it, one stem for each clip that is worth hearing.
+      send: {workspace_id: 1234, stems: [{id: music, creativeId: 5683, startS: 0, durationS: 10, lufs: -16, fadeOutS: 0.5}, {id: shot-1, creativeId: 5680, startS: 0, durationS: 1.8, gainDb: 18, fadeOutS: 0.3}], durationS: 10, master: {lufs: -14, truePeakDb: -1}, expectedCredits: 3}
+      gives: A job.
+    - tool: wait_for_job
+      when: Until the status is done.
+      send: {workspace_id: 1234, job: <job>}
+      gives: The id of the mix.
+    - tool: add_text_to_video
+      when: For the words and the end. A long line breaks badly, so keep it short or give each part its own text and position. Without expected_credits the call says its price and draws nothing.
+      send: {workspace_id: 1234, creative_id: 5682, texts: [{text: <a short line>, startS: 0, durationS: 2.9, position: upper, size: headline}, {text: <the brand>, startS: 8, durationS: 2, position: top, size: headline}, {text: <the last line>, startS: 8, durationS: 2, position: upper, size: medium}], expected_credits: 10}
+      gives: The film with its words, or a jobRef for wait_for_job while it is still being made.
+    - tool: replace_audio
+      when: Last, to lay the mix on the film.
+      send: {workspace_id: 1234, creativeId: 5685, mode: replace, audioCreativeId: 5684, expectedCredits: 10}
+      gives: The id of the finished film, and a job.
+    - tool: wait_for_job
+      when: Until the status is done.
+      send: {workspace_id: 1234, job: <job>}
+      gives: The finished film. Compare it with the example yourself.
+  marked: true           # an account that never bought anything gets the file with a watermark
+  extras:                # what each further paid call cost on that day, for the sum of the chat route
+    - {tool: reframe_media, family: media_tools_reframe, action: media_tool_reframe, credits: 1, per: 1, unit: seconds, least: 5, 'on': '2026-12-25'}
+    - {tool: edit_video, family: media_edits, action: studio_export, credits: 1, per: 1, unit: seconds, least: 5, 'on': '2026-12-25'}
+    - {tool: mix_audio, family: media_mixes, action: audio_mix, credits: 283, per: 1000, unit: seconds, 'on': '2026-12-25'}
+    - {tool: add_text_to_video, family: media_texts, action: studio_export, credits: 1, per: 1, unit: seconds, least: 5, 'on': '2026-12-25'}
+    - {tool: replace_audio, family: media_tools_replace_audio, action: media_tool_replace_audio, credits: 1, per: 1, unit: seconds, least: 5, 'on': '2026-12-25'}
+  differs: In the chat nobody measures the example, so its cuts are only as exact as the person's words, and nothing compares the finished film with it. The film comes back with 30 frames a second, also when the example has 24. Nearer shots, the cut, the mix, words and laying the sound are paid there. The command includes them, measures both films, cuts to the frame, refuses names, lines and numbers that come from the example, and sets the words and the end itself.
+
+models:
+  first: minimax-h3
+  fallback: null
+  reasons:
+    minimax-h3: In the look on 25 December 2026 it kept a pot with an unusual flat lid as it was in the first frame. At 2K it looked the same as at 768P once both had the size of the film.
+    openclips-seedance-2.6: The second choice, with `--model seedance-2.6`. It kept the pot too, and water on a rain jacket ran off, where the first one showed wet cloth. A clip costs about three times as much.
+    gemini-omni-flash-1.2: Tried and not used. It draws a whole film in one request and hit every cut to a twentieth of a second, but it put a knob on the flat lid in each of four runs.
+    gpt-image-2.6-sunburst: For the first frame of each shot. From one photo of the pot it kept its handles, its lid and its wear.
+    openclips-music: For the new music, at the speed that was measured in the example.
+steps:
+  - &frame {id: frame-1, does: image, model: gpt-image-2.6-sunburst, needs: [], what: frame 1, look: &look {most: 2, word: frame, why: because, together: true}}
+  - &later {<<: *frame, id: frame-2, needs: [frame-1], what: frame 2}
+  - {<<: *later, id: frame-3, what: frame 3}
+  - {<<: *later, id: frame-4, what: frame 4}
+  - {<<: *later, id: frame-5, what: frame 5}
+  - {<<: *later, id: frame-6, what: frame 6}
+  - &clip {id: clip-1, does: video, model: minimax-h3, needs: [frame-1], what: clip 1}
+  - {<<: *clip, id: clip-2, needs: [frame-2], what: clip 2}
+  - {<<: *clip, id: clip-3, needs: [frame-3], what: clip 3}
+  - {<<: *clip, id: clip-4, needs: [frame-4], what: clip 4}
+  - {<<: *clip, id: clip-5, needs: [frame-5], what: clip 5}
+  - {<<: *clip, id: clip-6, needs: [frame-6], what: clip 6}
+  # Only with --model seedance-2.6, in the place of the ones above
+  - &careful {id: careful-1, does: video, model: openclips-seedance-2.6, needs: [frame-1], what: clip 1}
+  - {<<: *careful, id: careful-2, needs: [frame-2], what: clip 2}
+  - {<<: *careful, id: careful-3, needs: [frame-3], what: clip 3}
+  - {<<: *careful, id: careful-4, needs: [frame-4], what: clip 4}
+  - {<<: *careful, id: careful-5, needs: [frame-5], what: clip 5}
+  - {<<: *careful, id: careful-6, needs: [frame-6], what: clip 6}
+  - {id: music, does: music, model: openclips-music, needs: [], what: the music}
+price:
+  source: preview_cost
+  body: {family: marketplace_proxy, body: {model: minimax-h3, prompt: <the movement>, params: {resolution: 768P, duration: 4, aspectRatio: "9:16"}}}
+  basis: for each new shot one picture, a second one only when the first is wrong, and one clip of at least four seconds, and the music once, 7 seconds longer than the film and at least 10 seconds. A nearer shot has no picture and no clip of its own, but it makes the clip before it longer, and each second above three and a half that the two run together costs more. The cutting, the words and the end are made on the computer and cost nothing
+consent: When a face is seen on a photo of the product, ask "Is the person on this photo you, or do you have their permission to show them in an ad?" before you ask for a price, and pass their answer on with `--rights`. Nobody from the example is ever shown.
+work: ad_remake          # the module in adapters/ that measures the example and cuts the new film
+paid_options: [photos, looks, promise, shots, world, music, model]   # the options that change what is paid for. Any other one is free to change
+
+checks:
+  - id: same_cuts
+    what: The new film cuts at the same moments as the example, within a tenth of a second
+  - id: same_length
+    what: It is as long as the example, within a tenth of a second, and has its shape. Only an end that would stand for less than two seconds makes it longer
+  - id: nothing_theirs
+    what: Four pictures of each second are compared with the example, also mirrored, cropped and in another light, and none shows the same thing
+  - id: no_borrowed_words
+    what: No name and no line of the example stands in the new words, the end or a request
+  - id: numbers_given
+    what: Every number on the film was given by the person
+  - id: example_stays
+    what: No file of the example leaves the computer
+  - id: loudness
+    what: The film is brought to -14 LUFS
+errors:
+  - when: The answer says that something comes from the example
+    do: Nothing was paid. Write that line, name or shot anew. Do not look for a way around it.
+  - when: Nobody said where a number comes from
+    do: Nothing was paid. Ask the person, and give their words in --facts. Never take a number from the example.
+  - when: The example has too many shots or is too long
+    do: Nothing was paid. Ask which part of it they like, and give that part as a file.
+  - when: The finished film holds something of the example
+    do: Do not publish it. Look at the two seconds that the answer names. That shot needs another idea, and that is a new film with a new price, so say it.
+  - when: A step made no file
+    do: The answer says what was paid. Make the call without its yes to see a price for the rest, and wait for a new yes. What is made is not paid again.
+  - when: No key is set, or the credits are not enough
+    do: The person makes a key at https://openclips.ai/settings/api and sets OPENCLIPS_API_KEY themselves. Never ask for it in the chat. A key spends top-up credits only. The hosted route needs no key, and also spends plan and sign-up credits.
+  - when: The exit code is 3 after a yes
+    do: Read `state`. With `look` it waits for your word on the first frames. With `running` the clips are made one after another, about two minutes each, so a film of five shots takes a quarter of an hour. Make the same call again. Nothing is paid twice.
+related: [video-ad-from-product-link, ad-variants, add-captions-to-video]

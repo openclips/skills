@@ -1,0 +1,30 @@
+version: 1.1.0
+slug: prompts-kit
+title: Seven Kit Moves
+summary: Show seven changes side by side with their starting points. Choose Kit graphics, photo
+  treatments or product moves, then teach the viewer how to repeat one result.
+channels:
+- short-vertical
+production_grammar: code_animation
+look:
+  accent: '#83adff'
+  ink: '#10171b'
+  paper: '#f1f6f2'
+  surface: dark
+  feel: precise graphic high contrast
+  end_frame: clean_action_pill
+  split_y: 0.5
+  captions:
+    words: 3
+    ground: box
+    stress: chip
+    font: inter-variable
+    weight: 760
+  panel:
+    corner: 4
+defaults:
+  aspect: '9:16'
+  presenter_mode: footage_only
+  realism_tier: none
+  production_grammar: code_animation
+  split_y: 0.5

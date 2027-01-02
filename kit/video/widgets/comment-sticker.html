@@ -1,0 +1,82 @@
+<style>
+.w-comment-sticker {
+  width: 82%;
+  max-width: 88%;
+  margin: 0 auto;
+  padding: 3.4% 4.2%;
+  border-radius: 1.5rem;
+  background: color-mix(in srgb, var(--paper) 96%, transparent);
+  color: var(--ink);
+  border: 0.14rem solid color-mix(in srgb, var(--ink) 12%, transparent);
+  font-family: var(--carry);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  box-sizing: border-box;
+}
+.w-comment-sticker .w-cs-top {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.w-comment-sticker .w-cs-avatar {
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--display);
+  font-size: 1.1rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.w-comment-sticker .w-cs-who {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+  flex: 1;
+}
+.w-comment-sticker .w-cs-author {
+  font-family: var(--carry);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.w-comment-sticker .w-cs-meta {
+  font-family: var(--carry);
+  font-size: 0.86rem;
+  opacity: 0.68;
+  color: var(--ink);
+}
+.w-comment-sticker .w-cs-badge {
+  padding: 0.25rem 0.68rem;
+  border-radius: 99rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--carry);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.w-comment-sticker .w-cs-body {
+  font-family: var(--display);
+  font-size: 1.7rem;
+  line-height: 1.22;
+  margin: 0;
+  color: var(--ink);
+}
+</style>
+<div class="w-comment-sticker" data-widget="comment-sticker">
+  <div class="w-cs-top">
+    <span class="w-cs-avatar">{{avatar_text}}</span>
+    <div class="w-cs-who">
+      <span class="w-cs-author">{{author}}</span>
+      {{meta_html}}
+    </div>
+    {{badge_html}}
+  </div>
+  <p class="w-cs-body">{{comment}}</p>
+</div>

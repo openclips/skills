@@ -1,0 +1,294 @@
+version: 1.1.0
+slug: tell-it-as-a-story
+title: Told as a story
+summary: A low voice tells five short sentences about one morning in a bakery, and each sentence is one shot.
+works: A small true story makes people wait for its end, and the end is the reason to come.
+when: 'Take it for a place or a craft with a story of a day: a kitchen, a workshop, a farm. It has a voice-over, so changed lines cost a few credits.'
+language: en
+style: cinematic-showcase
+seconds: 14.42
+rights: OpenClips made this film and gives it away. You may use, change and publish every part of it in your own work, also in paid ads.
+board:
+  look:
+    accent: '#f6efe2'
+    ink: '#0a0705'
+    paper: '#f6efe2'
+finished:
+  file: film.mp4
+  sha256: 62d7a6e080c130e79d68826951f2424665fa99978aa4492f94dd41f5c8f872bc
+  bytes: 745536
+  width: 540
+  height: 960
+media:
+- file: media/bed-oven.mp3
+  what: A slow guitar with long pauses.
+  made_by: Played by code, 29 December 2026
+  ours: true
+  sha256: e49354aeb2f6e7f9f3f4bb32f26703efee9c0cb9c93af3f47cfe350404fe1c93
+  bytes: 601005
+  seconds: 30.0
+- file: media/bread-cut.mp4
+  what: A baker's blade opens a floured loaf.
+  made_by: Generated in OpenClips, December 2026
+  ours: true
+  shows_example: true
+  url: https://media.openclips.ai/skills/films/tell-it-as-a-story/d1f67cebe519-bread-cut.mp4
+  sha256: d1f67cebe51948bb87e8263c157635b242ee6274780fdded4dc37a1da6fe0ad5
+  bytes: 3862523
+  width: 1080
+  height: 1920
+  seconds: 4.533
+- file: media/bread-last.mp4
+  what: A hand lifts the last loaf from an empty counter.
+  made_by: Generated in OpenClips, December 2026
+  ours: true
+  shows_example: true
+  url: https://media.openclips.ai/skills/films/tell-it-as-a-story/170e42d140f9-bread-last.mp4
+  sha256: 170e42d140f9a6db9307ab2aed07583201678dc1843ab7a6b85a0652cff3c2f9
+  bytes: 1428537
+  width: 768
+  height: 1344
+  seconds: 7.5
+- file: media/bread-oven.mp4
+  what: A wooden peel carries loaves into a glowing oven.
+  made_by: Generated in OpenClips, December 2026
+  ours: true
+  shows_example: true
+  url: https://media.openclips.ai/skills/films/tell-it-as-a-story/6497926eb9ec-bread-oven.mp4
+  sha256: 6497926eb9ec2f1952163f7d36a48129006ec740741a305e956d03fa7b37adbc
+  bytes: 2064051
+  width: 1080
+  height: 1920
+  seconds: 3.1
+- file: media/take-vo.wav
+  what: The voice-over.
+  made_by: openclips-voice, 2026-12-29
+  ours: true
+  item: vo
+  model: openclips-voice
+  seconds: 11.68
+  sha256: 4443609ddf21d49f472febe2901ab650dc73ce0520644b3f7b50d8ab4887b30c
+  bytes: 1121358
+- file: media/take-words.json
+  what: The words of the voice with their seconds.
+  made_by: openclips-scribe, 2026-12-29
+  ours: true
+  item: words
+  model: openclips-scribe
+  sha256: f794d06cc7203755996115a9b6332e470fdc9e0ad7c96343d791d3aeff9696b8
+  bytes: 2973
+people:
+- who: The baker's hands and the hand that takes the last loaf
+  invented: true
+  in:
+  - media/bread-cut.mp4
+  - media/bread-oven.mp4
+  - media/bread-last.mp4
+example:
+- says: Juniper Row
+  is: name
+- says: Mill Lane
+  is: address
+- says: Four in the morning
+  is: claim
+- says: quick cut
+  is: claim
+- says: oven
+  is: claim
+- says: last one is gone
+  is: claim
+- says: come a little earlier
+  is: claim
+- says: Open from seven
+  is: claim
+- says: bakery
+  is: claim
+- says: bread
+  is: claim
+swap:
+- id: line-0
+  what: The first line, on the screen.
+  ask: When does the day begin?
+  takes: words
+  most: 26
+  cost: free
+  at:
+  - scene: scenes/story-1.html
+    text: Four in the morning.
+- id: line-1
+  what: The sentence under it.
+  ask: What is the first thing done with care?
+  takes: words
+  most: 60
+  cost: free
+  at:
+  - scene: scenes/story-1.html
+    text: One quick cut, so the bread knows where to open.
+- id: say-1
+  what: What the voice says here. The first sentence.
+  ask: Say the first sentence.
+  takes: words
+  most: 110
+  cost: estimate
+  at:
+  - plan: items[vo].text
+    part: Four in the morning. One quick cut, so the bread knows where to open.
+- id: line-2
+  what: The second sentence, on the screen.
+  ask: What happens while everybody sleeps, or where nobody looks?
+  takes: words
+  most: 56
+  cost: free
+  at:
+  - scene: scenes/story-2.html
+    text: The street is dark, and the oven is not.
+- id: say-2
+  what: What the voice says here. The second sentence.
+  ask: Say the second sentence.
+  takes: words
+  most: 80
+  cost: estimate
+  at:
+  - plan: items[vo].text
+    part: The street is dark, and the oven is not.
+- id: line-3
+  what: The third sentence, on the screen.
+  ask: What do people see at the end of it?
+  takes: words
+  most: 44
+  cost: free
+  at:
+  - scene: scenes/story-3.html
+    text: By nine, the last one is gone.
+- id: say-3
+  what: What the voice says here. The third sentence.
+  ask: Say the third sentence.
+  takes: words
+  most: 64
+  cost: estimate
+  at:
+  - plan: items[vo].text
+    part: By nine, the last one is gone.
+- id: line-4
+  what: 'The last sentence, on the screen: the reason to come.'
+  ask: What should they do about it?
+  takes: words
+  most: 44
+  cost: free
+  at:
+  - scene: scenes/story-4.html
+    text: Tomorrow, come a little earlier.
+- id: say-4
+  what: What the voice says here. The last sentence.
+  ask: Say the last sentence.
+  takes: words
+  most: 64
+  cost: estimate
+  at:
+  - plan: items[vo].text
+    part: Tomorrow, come a little earlier.
+- id: clip-1
+  what: 'The first shot: hands at work.'
+  ask: Which clip shows hands doing the first thing? Upright, at least 3.4 seconds.
+  takes: clip
+  seconds: 3.4
+  cost: free
+  make:
+    is: shot
+    ask: 'What do the hands do in the first sentence? One sentence, such as: A thumb smooths the rim of the bowl. It has to be true of the product, because people believe what they see: when it shows water, weight, height or time, ask the person first.'
+    scene: An old, small workshop before daylight, with one warm lamp from the side and deep shadows. Of people only the hands and forearms are seen, at work, with rolled up linen sleeves. The product, or the piece from which it is made, lies in the lower two thirds. Above it the same room goes on, dark, calm and empty, up to the top edge.
+    seconds: 5
+  at:
+  - media: media/bread-cut.mp4
+- id: clip-2
+  what: The second shot.
+  ask: Which clip shows the second thing? At least 3 seconds.
+  takes: clip
+  seconds: 3
+  cost: free
+  make:
+    is: shot
+    ask: 'What is seen of the second sentence? One sentence that fits its words. It has to be true of the product, because people believe what they see: when it shows water, weight, height or time, ask the person first.'
+    scene: An old, small workshop before daylight, with one warm lamp from the side and deep shadows. Of people only the hands and forearms are seen, at work, with rolled up linen sleeves. The product stands in the lower half. Above it the same room goes on, dark, calm and empty, up to the top edge.
+    seconds: 5
+  at:
+  - media: media/bread-oven.mp4
+- id: clip-3
+  what: The last shot, which also stands under the name.
+  ask: Which clip shows the end of the story, with calm space above? At least 7 seconds.
+  takes: clip
+  seconds: 7
+  cost: free
+  make:
+    is: shot
+    ask: 'What is seen at the end, and under the name? One sentence that fits the words of `line-3`. It has to be true of the product, because people believe what they see: when it shows water, weight, height or time, ask the person first.'
+    shows: One hand takes hold of it, lifts it a little and holds it there.
+    scene: The first daylight falls from the upper left on an empty, worn wooden counter, and the wall behind is dark. The product stands alone in the lower half. The upper half is the dark wall and nothing else.
+    seconds: 10
+  at:
+  - media: media/bread-last.mp4
+- id: name
+  what: The name at the end.
+  ask: What is the place called?
+  takes: words
+  most: 16
+  cost: free
+  at:
+  - scene: scenes/story-end.html
+    text: Juniper Row
+- id: where
+  what: What and where it is.
+  ask: What is it, and where?
+  takes: words
+  most: 34
+  cost: free
+  at:
+  - scene: scenes/story-end.html
+    text: The bakery on Mill Lane.
+- id: hours
+  what: When to come, first line.
+  ask: From when are you open?
+  takes: words
+  most: 30
+  cost: free
+  at:
+  - scene: scenes/story-end.html
+    text: Open from seven,
+- id: until
+  what: When to come, second line.
+  ask: And until when?
+  takes: words
+  most: 30
+  cost: free
+  at:
+  - scene: scenes/story-end.html
+    text: until the bread is gone.
+- id: accent
+  what: The colour of the name at the end. It is made lighter when it could not be read there.
+  ask: What is the main colour of your brand?
+  takes: colour
+  cost: free
+  at:
+  - board: accent
+- id: ink
+  what: The dark colour, of the shadow behind the words.
+  ask: What is the dark colour of your brand?
+  takes: colour
+  cost: free
+  at:
+  - board: ink
+- id: paper
+  what: The light colour, of the words.
+  ask: What is the light colour of your brand?
+  takes: colour
+  cost: free
+  at:
+  - board: paper
+- id: music
+  what: The quiet music under the voice.
+  ask: Do you have music of your own that you may use? Ours may stay.
+  takes: sound
+  seconds: 12
+  cost: free
+  at:
+  - media: media/bed-oven.mp3

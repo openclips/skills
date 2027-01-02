@@ -1,0 +1,17 @@
+{
+  "name": "openclips",
+  "owner": {
+    "name": "OpenClips",
+    "email": "support@openclips.ai"
+  },
+  "metadata": {
+    "description": "Official OpenClips Cursor plugin marketplace for brand-consistent video ads, reels, thumbnails, and carousels."
+  },
+  "plugins": [
+    {
+      "name": "openclips",
+      "source": "plugins/openclips",
+      "description": "Produce brand-consistent videos, short-form reels, thumbnails, static posts, and carousels in any language via the 9-tool OpenClips MCP server with upfront Credit prices and Brand Memory."
+    }
+  ]
+}

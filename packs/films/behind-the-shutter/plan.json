@@ -1,0 +1,237 @@
+{
+  "version": 1,
+  "kind": "video",
+  "format": "short-edit",
+  "language": "en",
+  "sizes": [
+    "instagram/reel"
+  ],
+  "items": [],
+  "brief": {
+    "faceless": true,
+    "goal": "trust",
+    "payoff_beat": "Three notes on a closed shutter take back their promise, the fourth keeps it, and the shutter goes up."
+  },
+  "edit": {
+    "fps": 30,
+    "motion_blur": true,
+    "auto_hook": false,
+    "captions_enabled": false,
+    "end_card": {
+      "enabled": false
+    },
+    "beats": [
+      {
+        "id": "shutter",
+        "device": "scene",
+        "scene": "scenes/shutter.html",
+        "media": [
+          "media/shutter-dog.jpg"
+        ],
+        "start": 0,
+        "end": 18,
+        "screens": [
+          {
+            "id": "first-note",
+            "rests": [
+              0.95,
+              1.66
+            ],
+            "shows": {
+              "shutter-d1": [
+                116,
+                639,
+                571,
+                315
+              ]
+            }
+          },
+          {
+            "id": "second-note",
+            "rests": [
+              3.0,
+              4.16
+            ],
+            "shows": {
+              "shutter-d2": [
+                114,
+                900,
+                537,
+                195
+              ],
+              "shutter-r2": [
+                112,
+                1135,
+                760,
+                125
+              ]
+            }
+          },
+          {
+            "id": "third-note",
+            "rests": [
+              5.5,
+              7.16
+            ],
+            "shows": {
+              "shutter-d3": [
+                119,
+                1049,
+                823,
+                124
+              ],
+              "shutter-r3": [
+                108,
+                1275,
+                665,
+                215
+              ]
+            }
+          },
+          {
+            "id": "last-note",
+            "rests": [
+              8.6,
+              9.35
+            ],
+            "shows": {
+              "shutter-d4": [
+                132,
+                1272,
+                668,
+                313
+              ]
+            }
+          },
+          {
+            "id": "closed",
+            "rests": [
+              12.4,
+              12.6
+            ],
+            "shows": {
+              "shutter-shut": [
+                409,
+                883,
+                252,
+                75
+              ],
+              "shutter-name": [
+                145,
+                276,
+                798,
+                144
+              ],
+              "shutter-what": [
+                244,
+                448,
+                592,
+                59
+              ],
+              "shutter-photo": [
+                110,
+                798,
+                875,
+                1070
+              ]
+            }
+          },
+          {
+            "id": "open",
+            "rests": [
+              15.6,
+              18
+            ],
+            "shows": {
+              "shutter-open": [
+                444,
+                890,
+                191,
+                78
+              ],
+              "shutter-name": [
+                142,
+                266,
+                806,
+                140
+              ],
+              "shutter-what": [
+                243,
+                442,
+                595,
+                51
+              ],
+              "shutter-date": [
+                133,
+                558,
+                816,
+                61
+              ],
+              "shutter-where": [
+                324,
+                640,
+                432,
+                50
+              ],
+              "shutter-photo": [
+                110,
+                798,
+                875,
+                1070
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "audio": {
+      "music_file": "media/shutter-music.mp3",
+      "align_drop": false,
+      "sfx": [
+        {
+          "kind": "impact-2",
+          "hit_at": 0.3,
+          "gain_db": -9
+        },
+        {
+          "kind": "pencil-glide-1",
+          "at": 1.68,
+          "gain_db": -11,
+          "max_duration_s": 0.3
+        },
+        {
+          "kind": "impact-2",
+          "hit_at": 2.4,
+          "gain_db": -10
+        },
+        {
+          "kind": "pencil-glide-1",
+          "at": 4.18,
+          "gain_db": -11,
+          "max_duration_s": 0.3
+        },
+        {
+          "kind": "impact-2",
+          "hit_at": 4.9,
+          "gain_db": -10
+        },
+        {
+          "kind": "pencil-glide-1",
+          "at": 7.18,
+          "gain_db": -11,
+          "max_duration_s": 0.3
+        },
+        {
+          "kind": "impact-1",
+          "hit_at": 7.9,
+          "gain_db": -7
+        },
+        {
+          "kind": "trapdoor-1",
+          "hit_at": 11.62,
+          "gain_db": -8
+        }
+      ]
+    }
+  }
+}

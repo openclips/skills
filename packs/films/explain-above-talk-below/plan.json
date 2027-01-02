@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "kind": "video",
+  "format": "short-edit",
+  "sizes": [
+    "instagram/reel"
+  ],
+  "items": [
+    {
+      "id": "words",
+      "job": "speech",
+      "source": "media/mechanic.mp4",
+      "language": "en"
+    }
+  ],
+  "edit": {
+    "auto_hook": false,
+    "end_card": {
+      "enabled": false
+    },
+    "script": "@{bike} Got a bike that nobody will touch? @{/bike~} @{bring} Bring it in. @{/bring~} @{look} I'll look at it today, @{/look~} @{ride} and you'll ride it home. @{/ride} @{~done!}",
+    "captions_enabled": true,
+    "presenter": {
+      "source": "media/mechanic.mp4"
+    },
+    "seam": 0.48,
+    "visuals": [
+      {
+        "source": "media/mechanic.mp4",
+        "kind": "video",
+        "during_selection": "ride",
+        "pad_start_s": 60,
+        "pad_end_s": 2.7,
+        "hold_s": 3,
+        "framing": {
+          "shape": "full",
+          "zoom": 1.0,
+          "offset_px": 880
+        }
+      }
+    ],
+    "beats": [
+      {
+        "id": "day-bike",
+        "device": "scene",
+        "scene": "scenes/day-bike.html",
+        "media": [
+          "media/bicycle-right.png"
+        ],
+        "during_selection": "bike",
+        "pad_start_s": 0.5
+      },
+      {
+        "id": "day-bring",
+        "device": "scene",
+        "scene": "scenes/day-bring.html",
+        "media": [
+          "media/bicycle-right.png"
+        ],
+        "during_selection": "bring"
+      },
+      {
+        "id": "day-look",
+        "device": "scene",
+        "scene": "scenes/day-look.html",
+        "media": [
+          "media/bicycle-ride.png"
+        ],
+        "during_selection": "look"
+      },
+      {
+        "id": "day-ride",
+        "device": "scene",
+        "scene": "scenes/day-ride.html",
+        "media": [
+          "media/bicycle-ride.png"
+        ],
+        "during_selection": "ride"
+      },
+      {
+        "id": "day-end",
+        "device": "scene",
+        "scene": "scenes/day-end.html",
+        "media": [
+          "media/bicycle-right.png"
+        ],
+        "at_moment": "done",
+        "duration_s": 2.7
+      }
+    ],
+    "audio": {
+      "music_file": "media/bed-shop.mp3"
+    }
+  },
+  "language": "en"
+}

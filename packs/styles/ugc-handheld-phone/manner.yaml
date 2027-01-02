@@ -1,0 +1,29 @@
+version: 1
+production_grammar: ugc_authentic
+pacing:
+  cuts_per_minute: 18
+  shot_seconds_min: 0.8
+  shot_seconds_max: 5.6
+  pause_max_s: 0.25
+captions:
+  enabled: true
+  words_per_block: 4
+  style: boxed-chip
+  position: seam-or-chin-safe
+transitions:
+  default: jump-cut
+  cover_rush_s: 0.4
+  cover_settle_s: 0.8
+sound:
+  music_energy: low
+  duck_db: -20
+  master_lufs: -14
+  sfx_policy: none
+  native_audio: preserve
+hooks:
+  max_words: 8
+  preferred_kinds:
+    - product-in-action
+    - honest-rating
+    - insider-warning
+    - concrete-result

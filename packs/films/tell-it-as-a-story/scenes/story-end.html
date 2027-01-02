@@ -1,0 +1,23 @@
+<template><div data-composition-id="story-end" data-width="1080" data-height="1920">
+<style>
+  @font-face { font-family: Oswald; src: url("fonts/oswald-variable.ttf"); font-weight: 200 700 }
+  @font-face { font-family: Inter; src: url("fonts/inter-variable.ttf"); font-weight: 100 900 }
+  @font-face { font-family: TikTok; src: url("fonts/tiktok-sans.ttf"); font-weight: 300 900 }
+  @font-face { font-family: Baskervville; src: url("fonts/baskervville-italic.ttf"); font-style: italic }
+  [data-composition-id="story-end"] { position: absolute; inset: 0; overflow: hidden; color: var(--paper) }
+  #story-end-s { position: absolute; inset: 0 0 50% 0; background: linear-gradient(color-mix(in srgb, var(--ink) 90%, transparent), color-mix(in srgb, var(--ink) 65%, transparent) 62%, color-mix(in srgb, var(--ink) 0%, transparent)) }
+  #story-end-q { position: absolute; left: 84px; top: 258px; font: italic 400 142px/1.05 Baskervville; color: var(--hi-dark, var(--accent)) }
+  #story-end-b { position: absolute; left: 88px; top: 432px; font: italic 400 60px/1.36 Baskervville; color: var(--paper) }
+</style>
+<div id="story-end-s"></div>
+<div id="story-end-q">Juniper Row</div>
+<div id="story-end-b">The bakery on Mill Lane.<br>Open from seven,<br>until the bread is gone.</div>
+<script>(() => {
+  const line = document.querySelector("#story-end-q");     // more letters get smaller, and stay on their line
+  line.style.fontSize = Math.min(142, Math.floor(912 / (line.textContent.trim().length * 0.5))) + "px";
+  const tl = window.OpenClipsTimeline.timeline({ paused: true });
+  tl.fromTo("#story-end-q", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0);
+  tl.fromTo("#story-end-b", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.25);
+  (window.__timelines ||= {})["story-end"] = tl;
+})()</script>
+</div></template>

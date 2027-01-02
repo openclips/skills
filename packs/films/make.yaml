@@ -1,0 +1,46 @@
+# How a shot of a Starter Film is made for a person who has one photo and no clip of their own.
+# A film says in its `swap` list what each shot shows (`make`, section 6 of packs/README.md). Here is what holds for all of them:
+# the models, and what each request says besides. A price never stands here: it comes from config/models.yaml or the live service.
+
+models:
+  # On 25 December 2026, from one photo of a pot, it kept the handles, the flat lid and the wear. The picture is looked at and
+  # picked before its clip is paid, because a clip repeats every fault of the picture that it starts on.
+  still: openclips-gpt-image-sunburst
+  # In the same look it kept the pot and a jacket as they were in the first frame. Of two others, one put a knob on the lid, and
+  # one kept them too for three times the price. It shows water on cloth as wet cloth, whatever it is told.
+  clip: openclips-minimax
+  speaker: openclips-avatar-6
+  face: openclips-gpt-image-sunburst
+
+resolution: {clip: 768P, speaker: 1080p}
+
+# The first picture of a shot. {scene} is the film's, {shows} is what the person says that is seen.
+still: >-
+  One photograph from edge to edge, the first frame of a short film, upright, with no band, no border and no panel. {scene}
+  The product of the photo is in it once, whole and in its real size, with its front to the camera, and nothing covers it but what holds or wears it.
+  This is the moment before anything happens. What happens next is not in the picture yet, but every other thing that it needs is there already: {shows}
+  {body} True colours and real materials, no gloss and no effects.
+  There is no writing, no sign and no logo anywhere, but for what is on the product itself in the photo.
+
+# What stands for {body}: whether the sentence of the person has somebody in it. Said to every shot, the words about a hand put one
+# beside boots that were to stand alone (30 December 2026).
+hand: The hand or the person comes in low from the side, and the skin is natural.
+nobody: The product stands alone. There is no hand, no finger and no person in the picture.
+
+# The shot.
+clip: >-
+  One continuous shot. It starts at once: {shows}
+  It is one unhurried, real movement.
+  The product stays exactly as it is in the first frame in every moment: same shape, same proportions, same colours, same material, and what is on it stays as it is.
+  Nothing is added to it, and it does nothing that is not said here.
+  The calm part of the picture stays calm and empty. No writing, no sign, no logo and no cut.
+camera: The camera stands still on a tripod
+
+# The face of an invented speaker, and how it speaks. {scene} is the film's, {shows} says who it is.
+face: >-
+  One upright photograph of an invented person who is about to speak to the camera. {shows}
+  {scene}
+  The face is sharp and looks into the lens, with calm open eyes and closed lips. Natural skin with its pores and lines, hair that is not perfect, plain clothes.
+  Daylight from one side, no studio light. The person resembles nobody famous. There is no writing, no sign and no logo anywhere.
+speaks: >-
+  Talks to one person they know, calm and friendly, with small natural movements of the head. After the last word the lips close, and they go on looking kindly into the lens.

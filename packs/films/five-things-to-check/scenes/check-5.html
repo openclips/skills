@@ -1,0 +1,26 @@
+<template><div data-composition-id="check-5" data-width="1080" data-height="1920">
+<style>
+  @font-face { font-family: Oswald; src: url("fonts/oswald-variable.ttf"); font-weight: 200 700 }
+  @font-face { font-family: Inter; src: url("fonts/inter-variable.ttf"); font-weight: 100 900 }
+  @font-face { font-family: TikTok; src: url("fonts/tiktok-sans.ttf"); font-weight: 300 900 }
+  @font-face { font-family: Baskervville; src: url("fonts/baskervville-italic.ttf"); font-style: italic }
+  [data-composition-id="check-5"] { position: absolute; inset: 0; overflow: hidden; color: #fff }
+  #check-5-s { position: absolute; inset: 0 0 60% 0; background: linear-gradient(#05080ce0, #05080c8c 60%, #05080c00) }
+  #check-5-n { position: absolute; left: 84px; top: 248px; font: 600 310px/1 Oswald; color: var(--hi-dark, var(--accent)) }
+  #check-5-r { position: absolute; left: 292px; top: 306px; width: 700px }
+  #check-5-t { font: 700 78px/1.08 Inter; letter-spacing: -.02em; text-wrap: balance }
+  #check-5-k { display: flex; gap: 14px; margin-top: 30px }
+  #check-5-k i { width: 72px; height: 8px; border-radius: 4px; background: #ffffff40 }
+  #check-5-k i.on { background: var(--hi-dark, var(--accent)) }
+</style>
+<div id="check-5-s"></div>
+<div id="check-5-n">5</div>
+<div id="check-5-r"><div id="check-5-t">40 hours on one charge</div>
+<div id="check-5-k"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+<script>(() => {
+  const tl = window.OpenClipsTimeline.timeline({ paused: true });
+  tl.fromTo("#check-5-n", { y: 90, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26, ease: "power3.out" }, 0);
+  tl.fromTo("#check-5-t", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26, ease: "power3.out" }, 0.05);
+  (window.__timelines ||= {})["check-5"] = tl;
+})()</script>
+</div></template>

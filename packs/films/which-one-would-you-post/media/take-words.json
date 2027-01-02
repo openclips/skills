@@ -1,0 +1,159 @@
+{
+  "text": "same bread, two ads. In A, you stay in bed. In B, he is already at work. After that, they are the same. Which one would you stop for?",
+  "words": [
+    {
+      "word": "same",
+      "start": 0.0,
+      "end": 0.48
+    },
+    {
+      "word": "bread,",
+      "start": 0.48,
+      "end": 0.9
+    },
+    {
+      "word": "two",
+      "start": 0.96,
+      "end": 1.34
+    },
+    {
+      "word": "ads.",
+      "start": 1.44,
+      "end": 2.1
+    },
+    {
+      "word": "In",
+      "start": 2.25,
+      "end": 2.38
+    },
+    {
+      "word": "A,",
+      "start": 2.48,
+      "end": 2.76
+    },
+    {
+      "word": "you",
+      "start": 3.12,
+      "end": 3.32
+    },
+    {
+      "word": "stay",
+      "start": 3.36,
+      "end": 3.58
+    },
+    {
+      "word": "in",
+      "start": 3.76,
+      "end": 3.94
+    },
+    {
+      "word": "bed.",
+      "start": 4.0,
+      "end": 4.34
+    },
+    {
+      "word": "In",
+      "start": 4.55,
+      "end": 4.8
+    },
+    {
+      "word": "B,",
+      "start": 4.8,
+      "end": 5.04
+    },
+    {
+      "word": "he",
+      "start": 5.36,
+      "end": 5.56
+    },
+    {
+      "word": "is",
+      "start": 5.6,
+      "end": 5.8
+    },
+    {
+      "word": "already",
+      "start": 5.84,
+      "end": 6.24
+    },
+    {
+      "word": "at",
+      "start": 6.24,
+      "end": 6.4
+    },
+    {
+      "word": "work.",
+      "start": 6.56,
+      "end": 7.0
+    },
+    {
+      "word": "After",
+      "start": 7.16,
+      "end": 7.34
+    },
+    {
+      "word": "that,",
+      "start": 7.52,
+      "end": 7.78
+    },
+    {
+      "word": "they",
+      "start": 7.84,
+      "end": 7.96
+    },
+    {
+      "word": "are",
+      "start": 8.08,
+      "end": 8.18
+    },
+    {
+      "word": "the",
+      "start": 8.24,
+      "end": 8.34
+    },
+    {
+      "word": "same.",
+      "start": 8.4,
+      "end": 8.82
+    },
+    {
+      "word": "Which",
+      "start": 9.09,
+      "end": 9.2
+    },
+    {
+      "word": "one",
+      "start": 9.28,
+      "end": 9.42
+    },
+    {
+      "word": "would",
+      "start": 9.52,
+      "end": 9.68
+    },
+    {
+      "word": "you",
+      "start": 9.68,
+      "end": 9.86
+    },
+    {
+      "word": "stop",
+      "start": 9.92,
+      "end": 10.16
+    },
+    {
+      "word": "for?",
+      "start": 10.16,
+      "end": 10.54
+    }
+  ],
+  "language": "en",
+  "pace": {
+    "words": 29,
+    "first_word_s": 0.0,
+    "last_word_s": 10.54,
+    "wpm": 165.1,
+    "longest_pause_s": 0.36,
+    "longest_pause_at": 2.76
+  }
+}

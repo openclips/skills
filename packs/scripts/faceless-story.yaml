@@ -1,0 +1,83 @@
+version: 1
+profile: faceless-story
+title: Faceless Visual Story
+production_grammar: code_animation
+aspect: "9:16"
+target_duration_s: [40, 48]
+wpm_range: [170, 190]
+word_range: [115, 145]
+hook_max_words: 16
+frame0_max_words: 4
+beats_range: [4, 4]
+min_short_punches: 3
+require_hook_number: true
+min_staged_openers: 3
+default_goal: views
+default_formula: paradox-payoff
+preferred_hook_mechanisms:
+  - curiosity_gap
+  - stakes_cost
+  - specificity_numbers
+  - in_media_res
+  - contrarian
+closing_rule: >-
+  Zero spoken CTA ("follow for more", "visit our website", "subscribe"). End on a
+  haunting 4-8 word final line echoing Beat 1 while the silent kinetic_poster_close
+  carries the closing tagline and brand URL.
+doctrine:
+  - >-
+    Word budget stays tight at 115-145 spoken words (~175-185 WPM -> 40-48 s) with zero
+    dry textbook phrasing or Wikipedia exposition.
+  - >-
+    Frame-0 hook (sentence 1, <= 16 words) drops straight into an impossible human trap,
+    shocking concrete stakes, or physical paradox with a specific year, number, place, or
+    tangible object, raising one burning open question paid off only in Beat 4.
+  - >-
+    Anchor the story in a named protagonist inside a concrete physical space that renders
+    naturally as a 2D-in-3D Three.js cutaway diorama (room, vault, shaft, mirror desk,
+    trapdoor, clockwork mechanism).
+  - >-
+    Escalate strictly through cause-and-effect pivots ("But", "So", "Until", "Then",
+    "Four years later") — never "and then" summaries.
+  - >-
+    Alternate vivid 12-18 word narrative lines with at least three crisp 2-7 word punches,
+    especially across the ~65% twist and final reveal.
+  - >-
+    Use ONLY verified facts from the source brief; never invent statistics, fake quotes,
+    or unverified dates, and never recycle 4+ consecutive words from a reference script.
+  - >-
+    Deliver 3-5 genuinely distinct staged video openers (different physical Frame-0 visual,
+    action, SFX, and <= 4-word on-screen tension label — never 3 slogans over 1 shot).
+beat_schema:
+  - beat: 1
+    name: hook_and_trap
+    role: Paradox hook naming the protagonist, concrete year/number, and physical trap.
+    visual_cue: Establishing 3D cutaway exterior plunging straight into the tension object with <= 4-word parchment scroll label.
+  - beat: 2
+    name: cutaway_mechanism
+    role: Vertical cutaway descent revealing how the trap, mechanism, or consequence works.
+    visual_cue: Camera slices cleanly through walls/floors exposing moving physical props and one optional <= 3-word reaction bubble.
+  - beat: 3
+    name: impossible_test_turn
+    role: ~65% turning point introducing one unexpected test or hidden vault reversal.
+    visual_cue: Macro push-in on the decisive physical proof prop with sharp rhythm punches and lighting shift.
+  - beat: 4
+    name: payoff_mirror_echo
+    role: Resolution answering Beat 1's open question and landing a haunting final button.
+    visual_cue: Pull-back echoing Beat 1's geometry before transitioning cleanly into kinetic_poster_close.
+judge_axes:
+  - hook_stop_power
+  - truth_and_proof
+  - visual_staging
+  - spoken_rhythm_and_cadence
+  - payoff_and_retention
+  - zero_ai_slop
+  - cutaway_visualizability
+judge_axis_rubrics:
+  hook_stop_power: Does sentence 1 + Frame-0 visual physically stop a cold-feed scroller in <2 s with concrete stakes?
+  truth_and_proof: Are every date, number, name, and claim strictly grounded in the source brief with zero invention?
+  visual_staging: Are the 3+ staged openers genuinely distinct physical scenes with complementary <= 4-word on-screen text?
+  spoken_rhythm_and_cadence: Natural spoken cadence at ~180 WPM alternating vivid narrative flow with crisp 2-7 word punches?
+  payoff_and_retention: Does the ~65% turn flip expectation and does the final line linger and invite an instant replay?
+  zero_ai_slop: Completely free of textbook prose, essay clichés, filler adjectives, and robotic phrasing?
+  cutaway_visualizability: Do the 4 beats naturally drive kinetic 2D-in-3D cutaway shafts, rooms, vaults, props, and reactions?

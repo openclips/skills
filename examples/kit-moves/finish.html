@@ -1,0 +1,111 @@
+<template>
+<div data-composition-id="finish" data-width="1080" data-height="1920" data-duration="6">
+  <style>
+    @font-face{font-family:Inter;src:url("fonts/inter-variable.ttf");font-weight:100 900}
+    @font-face{font-family:Baskervville;src:url("fonts/baskervville-italic.ttf");font-style:italic}
+    .kit-close-name {position:absolute;top:265px;left:133px;display:flex;align-items:center;
+      gap:19px;color:#f3f4f8;font:750 52px/1 Inter;letter-spacing:-.04em}
+  </style>
+  <canvas id="kit-outro" width="1080" height="1920"></canvas>
+  <div class="kit-close-name"><!-- icon -->OpenClips Skills</div>
+  <script>
+  (() => {
+    const id="finish",offer=/* offer */,second=/* second */;
+    const c=document.getElementById("kit-outro").getContext("2d");
+    const signature=document.querySelector(".kit-close-name");
+    /* art */
+    /* shop */
+    /* ticket */
+
+    function repaint(p){
+      const a=palette(offer),b=palette(second||offer);
+      const rgb=color=>[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));
+      for(const key of Object.keys(a)){
+        const start=rgb(a[key]),end=rgb(b[key]);
+        a[key]="#"+start.map((v,i)=>Math.round(mix(v,end[i],p)).toString(16).padStart(2,"0")).join("");
+      }
+      return a;
+    }
+
+    function storefront(t,pull,roll){
+      // The same shot continues through the last ad frame. Pull back to
+      // expose the lesson again as the order on the counter changes.
+      const change=second?ease(t,.21,.97):0,slide=second?ease(t,.16,.93):0;
+      const data=change>.5?second:offer;
+      const zoom=1-.293*pull;
+      const top=548*pull+roll*55;
+      group(540,top,zoom,0,()=>{
+        c.scale(1,1-roll);
+        c.translate(-540,0);
+        clip(-301,0,1682,2374,()=>{
+          shopWindow(t+8,data,1,change,repaint(change));
+          if(pull>0)box(-300,0,1680,19*pull,0,gradient(0,0,0,19,"#835025","#ffdd85","#a05926"));
+        });
+      });
+      const shelfY=548*pull+162*roll,scale=1-.293*pull+.205*roll;
+      if(slide<1){
+        group(540-slide*1020,shelfY,scale,0,()=>{
+          c.translate(-540,0);shopTray(t+8,offer);
+        });
+      }
+      if(second&&slide>0)group(540+1020*(1-slide),shelfY,scale,0,()=>{
+        c.translate(-540,0);shopTray(t+8,second,null,8.92);
+      });
+    }
+
+    function mark(words,y,t){
+      c.save();c.font="735 80px Inter";c.letterSpacing="-3.75px";
+      c.textAlign="left";c.textBaseline="middle";
+      const widths=words.map(([word])=>c.measureText(word).width);
+      let x=-widths.reduce((a,b)=>a+b,0)/2;
+      words.forEach(([word,at],i)=>{
+        c.fillStyle=at?"#6a38d1":ink;
+        c.fillText(word,x,y);
+        if(at&&t>at){
+          const w=widths[i]*ease(t,at,at+.37);
+          c.beginPath();c.moveTo(x,y+48);c.quadraticCurveTo(x+w*.45,y+41,x+w,y+45);
+          edge("#eead22",10);
+        }
+        x+=widths[i];
+      });
+      c.restore();
+    }
+
+    function prompt(t){
+      const feed=ease(t,2.35,2.98),press=ring(t,2.81);
+      const z=.974+.042*ease(t,2.78,6);
+      group(540+6*sin(2*t),606+8*press,z*ease(t,2.25,2.54),.015*cos(1.94*t),()=>{
+        ticket(532*feed,sin(PI*feed),()=>{
+          mark([["Make an 8s ad"]],91,t);
+          mark([["with the local Kit."]],199,t);
+          mark([["Use only my "],["stock,",3.13]],311,t);
+          mark([["offer",3.54],[" and "],["deadline.",3.94]],435,t);
+        });
+      });
+      const post=ease(t,2.64,3.08);
+      if(post>0)group(540,1263+48*(1-post),.967+.036*ease(t,2.49,5.99),0,()=>{
+        c.scale(1,post);
+        box(-417,-63,834,126,25,gradient(-418,0,412,0,"#ffe290",gold,"#ffda78"));
+        text("github.com/openclips/skills",0,0,66,ink,764,781);
+      });
+      clip(110,1345,860,151,()=>{
+        text("Just the ad? Add --ad-only",540,1414+169*(1-ease(t,3.16,3.64)),58,paper,789,650);
+      });
+    }
+
+    run(t=>{
+      studio(t);
+      const pull=ease(t,0,.8),roll=ease(t,2.04,2.67),change=ease(t,1.97,2.46);
+      signature.style.transform="translateY("+(-383*(1-ease(t,.14,.8)))+"px)";
+      group(540,445,1,0,()=>{
+        c.scale(1,Math.abs(cos(PI*change)));
+        if(change<.5)text(second?"Same ad. New offer.":"Your finished ad",0,0,94,paper,801,810);
+        else text("Save this prompt",0,0,107,paper,798,821);
+      });
+      storefront(t,pull,roll);
+      if(t>2.07)prompt(t);
+    },6);
+  })();
+  </script>
+</div>
+</template>

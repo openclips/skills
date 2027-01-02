@@ -1,0 +1,367 @@
+version: 1.1.0
+slug: ad-from-a-phone-photo
+title: An ad from one phone photo
+summary: A finished ad plays first, then the plain phone photo it came from and the two sentences that were written for it, and then the rest of the ad.
+works: People see a good result before they see how little it took, and then want to try it with something of their own.
+when: Take it to show how a plain photo became an ad, for a shop or for somebody who makes ads for shops. The shots have to come from the same product as the photo.
+language: en
+style: ugc-handheld-phone
+seconds: 17.6
+rights: OpenClips made this film and gives it away. You may use, change and publish every part of it in your own work, also in paid ads.
+board:
+  look:
+    accent: '#2a1c12'
+    ink: '#2b211a'
+    paper: '#ffffff'
+finished:
+  file: film.mp4
+  sha256: 281ef648597f7025d8e74afccf6f02c7d2fbe31b664f1fae23aa307d83133d0c
+  bytes: 923857
+  width: 540
+  height: 960
+media:
+- file: media/bed-morning.mp3
+  what: Slow, soft keys.
+  made_by: Played by code, 29 December 2026
+  ours: true
+  sha256: 5cd9a0fe27fdf513407a9d7e88f9148dd3b338a5bc484d554a35178c83658745
+  bytes: 601005
+  seconds: 30.0
+- file: media/slippers-1.mp4
+  what: A foot slides into a slipper.
+  made_by: Generated in OpenClips and retouched by hand, December 2026
+  ours: true
+  shows_example: true
+  url: https://media.openclips.ai/skills/films/ad-from-a-phone-photo/c0ace0c4371c-slippers-1.mp4
+  sha256: c0ace0c4371c14f9cf7c1e8dca334f06d9524da26c794dd7b62e4923e455f2dd
+  bytes: 1598163
+  width: 768
+  height: 1344
+  seconds: 3.2
+- file: media/slippers-2.mp4
+  what: A woman in slippers walks past an open bedroom door.
+  made_by: Generated in OpenClips, December 2026
+  ours: true
+  shows_example: true
+  sha256: 3dfe87b06423d7b7c877d705213e377eea6bc704c71a1a86fd4c6457ab94aa88
+  bytes: 604797
+  width: 768
+  height: 1344
+  seconds: 4.458
+- file: media/slippers-3.mp4
+  what: She walks past a sleeping dog.
+  made_by: Generated in OpenClips, December 2026
+  ours: true
+  shows_example: true
+  url: https://media.openclips.ai/skills/films/ad-from-a-phone-photo/48403cd25f91-slippers-3.mp4
+  sha256: 48403cd25f91ac1d81af84c89e6d83566ea56c0a91db25ee0cad0678b79effe9
+  bytes: 909791
+  width: 768
+  height: 1344
+  seconds: 5.167
+- file: media/slippers-4.mp4
+  what: The slippers alone on the floor while the sun comes in.
+  made_by: Generated in OpenClips and retouched by hand, December 2026
+  ours: true
+  shows_example: true
+  url: https://media.openclips.ai/skills/films/ad-from-a-phone-photo/7648b3e492ff-slippers-4.mp4
+  sha256: 7648b3e492ff630900413139d19f8e4755a8884b70ab337f380c0eedda72cedd
+  bytes: 1940436
+  width: 768
+  height: 1344
+  seconds: 4.458
+- file: media/slippers-photo.jpg
+  what: A phone photo of a pair of slippers on a dark wooden floor.
+  made_by: Generated in OpenClips and retouched by hand, December 2026
+  ours: true
+  shows_example: true
+  url: https://media.openclips.ai/skills/films/ad-from-a-phone-photo/33815465d81a-slippers-photo.jpg
+  sha256: 33815465d81aec0241b6e1556bdd1dc6b3b4c5fe4ea5f0985ba70dd965e40979
+  bytes: 1593491
+  width: 2400
+  height: 1792
+- file: media/take-vo.wav
+  what: The voice-over.
+  made_by: openclips-voice, 2026-12-29
+  ours: true
+  item: vo
+  model: openclips-voice
+  seconds: 17.44
+  url: https://media.openclips.ai/skills/films/ad-from-a-phone-photo/04e7c962638d-take-vo.wav
+  sha256: 04e7c962638d47ffe4bb7211e92a29f1fb1a55d26d163f905aae72a19865be8c
+  bytes: 1674318
+- file: media/take-words.json
+  what: The words of the voice with their seconds.
+  made_by: openclips-scribe, 2026-12-29
+  ours: true
+  item: words
+  model: openclips-scribe
+  sha256: ab0b97aca153785532fd04050598421324ca5d93334062c9a4b71471d8c265c4
+  bytes: 3887
+people:
+- who: The woman in the green pyjamas
+  invented: true
+  in:
+  - media/slippers-1.mp4
+  - media/slippers-2.mp4
+  - media/slippers-3.mp4
+example:
+- says: Noor & Pine
+  is: name
+- says: Noor and Pine
+  is: name
+- says: noorandpine.example
+  is: address
+- says: slippers
+  is: claim
+- says: shearling
+  is: claim
+- says: quiet soles
+  is: claim
+- says: walks past the dog
+  is: claim
+- says: Not even the dog
+  is: claim
+- says: bedroom floor
+  is: claim
+- says: quiet morning
+  is: claim
+swap:
+- id: hook
+  what: The first line, over the finished shot.
+  ask: What is the first line, in four to six words?
+  takes: words
+  most: 36
+  cost: free
+  at:
+  - scene: scenes/one-photo-hook.html
+    text: Made from one phone photo
+- id: photo
+  what: The plain photo, shown as it is.
+  ask: Which phone photo of the product did it start from? Wide, not retouched.
+  takes: photo
+  cost: free
+  make:
+    is: photo
+  at:
+  - media: media/slippers-photo.jpg
+    box: 1080x806
+- id: label-photo
+  what: The line over the plain photo.
+  ask: What stands over the plain photo, in two or three words?
+  takes: words
+  most: 18
+  cost: free
+  at:
+  - scene: scenes/one-photo.html
+    text: This one
+- id: place
+  what: Where the photo was taken, under it.
+  ask: Where did you take it, in three to five words?
+  takes: words
+  most: 36
+  cost: free
+  at:
+  - scene: scenes/one-photo.html
+    text: Bedroom floor, grey morning
+- id: say-photo
+  what: What the voice says here. When the photo is seen.
+  ask: Say where the photo was taken.
+  takes: words
+  most: 64
+  cost: estimate
+  at:
+  - plan: items[vo].text
+    part: It was one photo on my bedroom floor.
+- id: label-wrote
+  what: The small line over the two sentences.
+  ask: What stands over your two sentences?
+  takes: words
+  most: 28
+  cost: free
+  at:
+  - scene: scenes/one-photo-words.html
+    text: What I wrote
+- id: wrote-1
+  what: The first sentence that was written for the ad.
+  ask: What did you ask for? The first of two short sentences.
+  takes: words
+  most: 28
+  cost: free
+  at:
+  - scene: scenes/one-photo-words.html
+    text: A quiet morning.
+- id: wrote-2
+  what: The second sentence.
+  ask: And the second sentence?
+  takes: words
+  most: 48
+  cost: free
+  at:
+  - scene: scenes/one-photo-words.html
+    text: She walks past the dog and wakes nobody.
+- id: say-wrote
+  what: What the voice says here. When the two sentences are seen.
+  ask: Say what the two sentences were about.
+  takes: words
+  most: 72
+  cost: estimate
+  at:
+  - plan: items[vo].text
+    part: I wrote two sentences about a quiet morning,
+- id: same
+  what: The words over the close shot of the product.
+  ask: What stayed exactly as it is, in up to six words?
+  takes: words
+  most: 36
+  cost: free
+  at:
+  - scene: scenes/one-photo-same.html
+    text: The slippers stay as they are
+- id: say-same
+  what: What the voice says here. Over the close shot.
+  ask: Say that the product stayed as it is.
+  takes: words
+  most: 72
+  cost: estimate
+  at:
+  - plan: items[vo].text
+    part: and asked for the slippers exactly as they are.
+- id: turn
+  what: The words over the third shot.
+  ask: What is the small surprise of the ad, in up to five words?
+  takes: words
+  most: 24
+  cost: free
+  at:
+  - scene: scenes/one-photo-dog.html
+    text: Not even the dog
+- id: say-turn
+  what: What the voice says here. The surprise.
+  ask: Say the surprise.
+  takes: words
+  most: 64
+  cost: estimate
+  at:
+  - plan: items[vo].text
+    part: Nobody woke up. Not even the dog.
+- id: clip-1
+  what: The first shot of the ad, with calm space above.
+  ask: Which shot of the finished ad comes first? Upright, at least 3 seconds.
+  takes: clip
+  seconds: 3
+  cost: free
+  make:
+    is: shot
+    ask: 'What is seen in the first shot of the ad? One sentence: a person with the product on a quiet morning, and what they do. It has to be true of the product, because people believe what they see: when it shows water, weight, height or time, ask the person first.'
+    shows: She uses it the way it is meant to be used, and walks slowly through the room with it.
+    scene: A bright, simple room in the morning with a light, bare wall and soft sun from a window on the left. It is seen from the side and from some distance, with the floor in the lowest quarter. When a person is seen, it is a woman of about thirty-five with short dark curls in a loose green shirt and green trousers, who resembles nobody famous. The upper quarter is the bare wall and nothing else.
+    seconds: 5
+  at:
+  - media: media/slippers-2.mp4
+- id: clip-2
+  what: The close shot of the product in use.
+  ask: Which shot shows the product close, in use? At least 3 seconds.
+  takes: clip
+  seconds: 3
+  cost: free
+  make:
+    is: shot
+    ask: 'What is seen close, in use? One sentence. It has to be true of the product, because people believe what they see: when it shows water, weight, height or time, ask the person first.'
+    shows: A hand or a foot, whichever belongs to it, begins to use it.
+    scene: A bright, simple room in the morning with a light, bare wall and soft sun from a window on the left. The camera is close to the product and as low as it is, and the product fills the lower two thirds. Of a person only a hand or a foot is seen. The upper left is calm.
+    seconds: 5
+  at:
+  - media: media/slippers-1.mp4
+- id: clip-3
+  what: The shot with the surprise.
+  ask: Which shot has the surprise? At least 3 seconds.
+  takes: clip
+  seconds: 3
+  cost: free
+  make:
+    is: shot
+    ask: 'What is the small surprise, and what is seen of it? One sentence that fits the words of `turn`, such as: She walks past a big sleeping dog, and it does not wake up. It has to be true of the product, because people believe what they see: when it shows water, weight, height or time, ask the person first.'
+    scene: A bright, simple room in the morning with a light, bare wall and soft sun from a window on the left. It is seen from the side and from some distance, with the floor in the lowest quarter. When a person is seen, it is a woman of about thirty-five with short dark curls in a loose green shirt and green trousers, who resembles nobody famous. The upper quarter is the bare wall and nothing else.
+    seconds: 5
+  at:
+  - media: media/slippers-3.mp4
+- id: clip-4
+  what: The product alone at the end, with calm space above.
+  ask: Which shot shows the product alone? At least 4.4 seconds.
+  takes: clip
+  seconds: 4.4
+  cost: free
+  make:
+    is: shot
+    ask: 'What is seen at the end? The product alone. It has to be true of the product, because people believe what they see: when it shows water, weight, height or time, ask the person first.'
+    shows: It stands alone, and the sun slowly moves over it.
+    scene: A bright, simple room in the morning with a light, bare wall and soft sun from a window on the left. The product stands alone on the wooden floor or on a table, in the lower half. The upper half is the bare wall and nothing else.
+    seconds: 5
+  at:
+  - media: media/slippers-4.mp4
+- id: name
+  what: The name at the end.
+  ask: What is the shop or the product called?
+  takes: words
+  most: 18
+  cost: free
+  at:
+  - scene: scenes/one-photo-end.html
+    text: Noor & Pine
+- id: say-name
+  what: What the voice says here. The name and what is good about it.
+  ask: Say the name and one true thing about it.
+  takes: words
+  most: 72
+  cost: estimate
+  at:
+  - plan: items[vo].text
+    part: <Noor & Pine. | Noor and Pine.> Real shearling, quiet soles.
+- id: good
+  what: One true thing, under the name.
+  ask: What is good about it, in up to five words?
+  takes: words
+  most: 32
+  cost: free
+  at:
+  - scene: scenes/one-photo-end.html
+    text: Real shearling, quiet soles
+- id: address
+  what: What to do now, with the address.
+  ask: What should people do, and where?
+  takes: words
+  most: 42
+  cost: free
+  at:
+  - scene: scenes/one-photo-end.html
+    text: Find your size at noorandpine.example
+- id: accent
+  what: The colour of the button at the end.
+  ask: What is the main colour of your brand?
+  takes: colour
+  cost: free
+  at:
+  - board: accent
+- id: ink
+  what: The dark colour, of the words and of the ground under the photo.
+  ask: What is the dark colour of your brand?
+  takes: colour
+  cost: free
+  at:
+  - board: ink
+- id: paper
+  what: The light colour, of the words on a dark ground.
+  ask: What is the light colour of your brand?
+  takes: colour
+  cost: free
+  at:
+  - board: paper
+- id: music
+  what: The quiet music under the voice.
+  ask: Do you have music of your own that you may use? Ours may stay.
+  takes: sound
+  seconds: 12
+  cost: free
+  at:
+  - media: media/bed-morning.mp3

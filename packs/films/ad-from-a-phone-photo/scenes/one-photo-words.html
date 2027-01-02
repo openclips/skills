@@ -1,0 +1,27 @@
+<template><div data-composition-id="one-photo-words" data-width="1080" data-height="1920">
+<style>
+  @font-face { font-family: Oswald; src: url("fonts/oswald-variable.ttf"); font-weight: 200 700 }
+  @font-face { font-family: Inter; src: url("fonts/inter-variable.ttf"); font-weight: 100 900 }
+  @font-face { font-family: TikTok; src: url("fonts/tiktok-sans.ttf"); font-weight: 300 900 }
+  @font-face { font-family: Baskervville; src: url("fonts/baskervville-italic.ttf"); font-style: italic }
+  [data-composition-id="one-photo-words"] { position: absolute; inset: 0; overflow: hidden; color: var(--paper) }
+  #one-photo-words-g { position: absolute; inset: 0; background: var(--ink) }
+  #one-photo-words-f { position: absolute; left: 0; top: 700px; width: 1080px; height: 806px; overflow: hidden }
+  #one-photo-words-i { width: 1080px; height: 806px; object-fit: cover; object-position: var(--focus-x, 50%) var(--focus-y, 50%) }
+  #one-photo-words-i { opacity: .28 }
+  #one-photo-words-l { position: absolute; left: 84px; top: 262px; font: 600 50px/1 TikTok; color: color-mix(in srgb, var(--paper) 77%, transparent) }
+  #one-photo-words-t { position: absolute; left: 84px; top: 350px; width: 900px; font: 800 84px/1.14 TikTok; letter-spacing: -.015em; color: var(--paper) }
+  #one-photo-words-t span { display: block; text-wrap: balance }
+  #one-photo-words-t span + span { margin-top: 30px }
+</style>
+<div id="one-photo-words-g"></div>
+<div id="one-photo-words-f"><img id="one-photo-words-i" src="media/slippers-photo.jpg"></div>
+<div id="one-photo-words-l">What I wrote</div>
+<div id="one-photo-words-t"><span id="one-photo-words-a">A quiet morning.</span><span id="one-photo-words-b">She walks past the dog and wakes nobody.</span></div>
+<script>(() => {
+  const tl = window.OpenClipsTimeline.timeline({ paused: true });
+  tl.fromTo("#one-photo-words-i", { scale: 1.07 }, { scale: 1.14, duration: 2.6, ease: "none" }, 0);
+  tl.fromTo("#one-photo-words-b", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.2, ease: "power3.out" }, 0.4);
+  (window.__timelines ||= {})["one-photo-words"] = tl;
+})()</script>
+</div></template>

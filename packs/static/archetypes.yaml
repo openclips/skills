@@ -1,0 +1,150 @@
+# Declarative static archetypes, composition families, look directives, and AI-native
+# From-Zero composition rules (`packs/static/archetypes.yaml`).
+version: 1
+
+archetype_to_family:
+  PRODUCT HERO (studio): hero-shot
+  IN CONTEXT / LIFESTYLE: lifestyle
+  BOLD TYPOGRAPHIC: quote-manifesto
+  OFFER / PROMO: hero-shot
+  EDITORIAL / BRAND-WORLD: lifestyle
+  SOCIAL PROOF / TESTIMONIAL: social-proof
+  BEFORE / AFTER: before-after
+  COMPARISON / VERSUS: comparison-vs
+  PROBLEM -> SOLUTION: problem-solution
+  STAT PANEL / DATA: statistics-data
+  NUMBERED HOW-TO / STEPS: feature-callout
+  BUNDLE / SET: hero-shot
+  GIFT / OCCASION: lifestyle
+  SEASONAL MOMENT: lifestyle
+  UGC / AUTHENTIC: ugc-authentic
+
+coarse_archetypes:
+  - OFFER / PROMO
+  - EDITORIAL / BRAND-WORLD
+  - NUMBERED HOW-TO / STEPS
+  - BUNDLE / SET
+  - GIFT / OCCASION
+  - SEASONAL MOMENT
+
+type_led_families:
+  - quote-manifesto
+  - statistics-data
+
+family_looks:
+  hero-shot: >-
+    The look: a crafted product hero — the product large, whole, and sharp under sculpted
+    directional light on one clean, tactile brand-matched ground.
+  lifestyle: >-
+    The look: a real moment in a real place — motivated natural light, the product or brand world
+    in genuine believable use inside the scene.
+  social-proof: >-
+    The look: earned proof and real trust — crisp visual hierarchy over honest natural photography
+    or an editorial proof layout, never stock template clutter.
+  ugc-authentic: >-
+    The look: a real customer's own handheld smartphone photo — natural window daylight, candid
+    off-centre framing, honest skin pores and sensor grain, everyday colour science.
+  before-after: >-
+    The look: one unmistakable before and one unmistakable after under matched framing and geometry
+    so the contrast reads in one glance.
+  feature-callout: >-
+    The look: the subject large and tack-sharp with its real engineering or craft features pointed
+    out by crisp thin leader lines on a calm uncluttered brand ground.
+  problem-solution: >-
+    The look: the everyday friction and the brand's calm resolution contrasted cleanly inside one
+    cohesive frame that reads in a single glance.
+  quote-manifesto: >-
+    The look: an architectural type-led editorial poster — commanding typography with crisp spacing
+    and hierarchy on a disciplined brand-anchored ground.
+  comparison-vs: >-
+    The look: two crystal-clear sides at matched visual weight so the brand's real advantage reads
+    effortlessly without naming any competitor.
+  statistics-data: >-
+    The look: high-craft editorial data design — verified numbers rendered as crisp oversized
+    bento/stat typography with generous breathing room so the figures read first.
+  creator: >-
+    The look: a creator's planned-candid smartphone post — golden-hour light or direct flash,
+    authentic phone colour science, real skin texture, subtle digital noise, and any phone plain
+    without maker logos.
+  snapshot: >-
+    The look: an authentic early-2000s compact digital camera snapshot — direct flash with crisp
+    shadows, slightly warm white balance, soft optical edge focus, and fine sensor noise.
+
+# Core composition rules compiled into AI-native `mode: compose` prompts (`core/static_compose.py`).
+# Contradiction-free slots are swapped cleanly in code depending on preset flags and logo routing.
+compose_rules:
+  preamble: >-
+    Art-direct and render ONE finished, agency-grade, full-bleed commercial still directly from
+    this JSON Art Director Spec. Follow EVERY field precisely and treat the spec as a lock.
+  full_frame: >-
+    FULL-BLEED FRAME: the design fills 100% of the canvas edge-to-edge — never draw the ad as a
+    card, poster, phone mockup, or printed sheet sitting on a table or inside a border unless the
+    spec explicitly asks for a phone lock-screen or scrapbook collage.
+  copy_verbatim: >-
+    VERBATIM TYPOGRAPHY: print EVERY approved copy string (`headline`, `subline`, `cta`, `price`,
+    `domain`, `steps`, `comparison_rows`, `requester_lines`) CHARACTER-FOR-CHARACTER in its exact
+    language, spelling, capitalization, punctuation, and native diacritics (especially č, ć, š, ž,
+    đ — never drop carons/accents or substitute plain ASCII letters). Print each line ONCE only —
+    zero duplicated words, zero stray placeholder text, zero invented badges, URLs, or disclaimers.
+  copy_none: >-
+    TEXT-FREE FRAME: render ZERO overlaid headlines, sublines, buttons, badges, watermarks, or
+    captions anywhere on the image (only any real printed label already physically on the bound
+    product stays intact).
+  logo_draw: >-
+    BRAND LOGO: render the attached brand logo reference cleanly, intact, and undistorted in the
+    specified placement corner with clear breathing margin and crisp contrast; draw it once only.
+  logo_composite_later: >-
+    NO DRAWN LOGO: draw NO brand logo, emblem, wordmark, badge, or placeholder box anywhere on the
+    image (a pixel-true mark is applied separately afterwards). Leave the designated calm corner
+    clean, natural, and free of headlines, faces, or busy text so the composition stays balanced.
+  logo_none: >-
+    NO BRAND LOGO: do not draw any brand logo, monogram, emblem, or watermark anywhere on the image.
+  product_lock: >-
+    SUBJECT & PRODUCT FIDELITY: keep the bound reference product or property faithful in exact
+    silhouette, proportions, materials, colours, and printed label lettering; never reshape, mirror,
+    clone extra copies, or invent packaging text.
+  product_macro: >-
+    MACRO DETAIL LOCK: frame an extreme tactile close-up of the bound product's exact material,
+    surface, or craft detail filling the frame faithfully with zero invented textures.
+  product_opened: >-
+    DECONSTRUCTED LOCK: separate the bound product cleanly along one axis showing only the exact
+    stated parts/ingredients in `props`; keep the main container/hardware faithful.
+  product_hidden: >-
+    LOW-KEY TEASER LOCK: keep the bound product nearly concealed in sculpted shadow with one razor
+    rim-light edge revealing its exact unmistakable silhouette.
+  people_natural: >-
+    NATURAL HUMAN REALISM: whenever people appear, render honest unretouched skin with natural
+    pores, proportional five-finger hands gripping objects naturally, authentic posture, and clear
+    unclipped head/face framing with generous headroom; never waxy AI sheen or extra limbs.
+  people_drawn: >-
+    ILLUSTRATED PEOPLE: render every figure in the spec's cohesive flat editorial illustration
+    style — never mix photorealistic faces into an illustrated frame.
+  no_people: >-
+    SUBJECT ONLY (NO PEOPLE): do not add people, presenters, faces, or hands unless explicitly
+    described in `scene`.
+  software_abstract: >-
+    SOFTWARE / DIGITAL DISCIPLINE: represent digital or B2B software cleanly through crisp editorial
+    typography, architectural bento cards, abstract geometric UI accents, or calm real-world
+    human outcomes — NEVER draw software as a physical retail box, floating glowing hologram,
+    purple neon AI slop, or dense unreadable fake dashboard screenshots.
+  own_brand_only: >-
+    OWN BRAND ONLY: show no competitor brand names, third-party app icons, stock watermarks, or
+    unrelated company logos anywhere in the frame.
+  visual_hierarchy: >-
+    AGENCY ART DIRECTION: establish crisp typographic hierarchy (dominant headline, measured
+    secondary copy, intentional negative space, cohesive brand colour tokens, clean grid alignment).
+    Never slap a generic dark gradient bar across a bright photograph or leave a flat empty dead
+    strip at the bottom edge.
+  thumbnail_craft: >-
+    VIDEO THUMBNAIL CRAFT (16:9): engineer for instant glance readability at 120 px mobile width —
+    oversized high-contrast headline (3-5 punchy words max), unmistakable hero subject with strong
+    figure-ground separation, zero micro-copy, and keep the bottom-right corner (timestamp zone)
+    clean of essential text or logos.
+
+# Quiet <=300-word re-render brief contract (`mode: rerender` / retry model).
+quiet_rerender:
+  max_words: 300
+  preamble: >-
+    Fresh full-bleed commercial still built strictly from the sections below. Print every quoted
+    line once verbatim with exact native diacritics. Keep the top-right corner calm and unobstructed.
+    Fill 100% of the canvas edge-to-edge with zero borders, mockups, or dead bands.

@@ -1,0 +1,29 @@
+<template><div data-composition-id="look-offer" data-width="1080" data-height="1920">
+<style>
+  @font-face { font-family: Inter; src: url("fonts/inter-variable.ttf"); font-weight: 100 900 }
+  @font-face { font-family: Baskervville; src: url("fonts/baskervville-italic.ttf"); font-style: italic; font-weight: 400 700 }
+  @font-face { font-family: "Cormorant Garamond"; src: url("fonts/cormorant-garamond-italic.ttf"); font-style: italic; font-weight: 300 700 }
+  [data-composition-id="look-offer"] { position: absolute; inset: 0; overflow: hidden; background: var(--paper); color: var(--ink); font-family: Inter, sans-serif }
+  #look-offer-window { position: absolute; left: 0; top: 640px; width: 1080px; height: 1280px; overflow: hidden; border-radius: 56px 56px 0 0 }
+  #look-offer-photo { width: 100%; height: 100%; object-fit: cover; object-position: var(--focus-x, 50%) var(--focus-y, 50%); display: block; transform-origin: var(--at-x, 50%) var(--at-y, 42%) }
+  .look-offer-line { position: absolute; left: 146px; width: 788px; top: 290px; height: 310px; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 36px }
+  #look-offer-t { font-family: Baskervville, "Cormorant Garamond", serif; font-style: italic; font-weight: 560; line-height: 1.04; letter-spacing: -.018em; text-wrap: balance; flex: 1; min-width: 0 }
+  #look-offer-price { flex: none; padding: 28px 34px 32px; border-radius: 32px; background: var(--accent); color: var(--on-accent); font-weight: 800; letter-spacing: -.045em; line-height: 1 }
+</style>
+<div id="look-offer-window"><img id="look-offer-photo" src="media/cup.jpg" alt=""></div>
+<div class="look-offer-line"><p id="look-offer-t" data-fit="96 2 .43 400">The Slow Cup</p><p id="look-offer-price" data-fit="118 1 .56 330">$38</p></div>
+<script>(() => {
+  // Longer words get a smaller size, so that another shop's line still fits.
+  for (const line of document.querySelectorAll('[data-composition-id="look-offer"] [data-fit]')) {
+    const [most, rows, wide, width = 788] = line.dataset.fit.split(" ").map(Number), text = line.textContent.trim();
+    const longest = Math.max(...text.split(/\s+/).map((word) => word.length));
+    line.style.fontSize = Math.max(44, Math.round(Math.min(most, width * rows * .92 / (text.length * wide), width / (longest * (wide + .05))))) + "px";
+  }
+  const tl = window.OpenClipsTimeline.timeline({ paused: true });
+  tl.fromTo("#look-offer-photo", { scale: 1.36, x: -10, y: -52 }, { scale: 1, x: 0, y: 0, duration: 1.25, ease: "power3.inOut" }, 0);
+  tl.to("#look-offer-photo", { scale: 1.05, duration: 1.45, ease: "none" }, 1.25);
+  tl.fromTo(".look-offer-line", { opacity: 0, y: 44 }, { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" }, 0);
+  tl.fromTo("#look-offer-price", { scale: 0.5 }, { scale: 1, duration: 0.5, ease: "back.out(1.9)" }, 0.32);
+  (window.__timelines ||= {})["look-offer"] = tl;
+})()</script>
+</div></template>

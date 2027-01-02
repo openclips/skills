@@ -1,0 +1,18 @@
+widget: bar-chart-race
+title: Bar Chart Race
+what: Animated horizontal comparison bars that fill smoothly in sync with spoken metric beats.
+when: Use for benchmark comparisons, ranked growth metrics, cost savings, or performance proof breakdowns.
+evidence: Viral Clone P2 — brand-neutral offline video widget catalog using Board CSS tokens and Semantic Anchors.
+vars:
+  title:
+    type: string
+    required: false
+    description: Optional chart header title.
+  subtitle:
+    type: string
+    required: false
+    description: Optional eyebrow or unit subtitle.
+  bars:
+    type: array
+    required: true
+    description: Ordered bars ({label, value, pct?, display?, highlight?, at?}).

@@ -1,0 +1,192 @@
+version: 1.0.0
+slug: one-key-has-no-name
+title: One key has no name
+summary: Three keys with the names of the people who work there are hung on their hooks, each swings to a stop, and a fourth comes without a name, turns round and asks for
+  yours.
+works: Everybody wants to know who the empty hook is for, and the team is there as people with names and not as a list of demands.
+when: Take it when a shop, a studio or any small team looks for somebody to work there. It has no voice, and everything in it is free to change.
+language: en
+style: launch-film
+seconds: 18.4
+rights: OpenClips made this film and gives it away. You may use, change and publish every part of it in your own work, also in paid ads.
+board:
+  look:
+    accent: '#f2a3b0'
+    ink: '#14382d'
+    paper: '#fff5e6'
+finished:
+  file: film.mp4
+  sha256: 74ce267f379ddd7fc14828fa8b91b871541eafe8b93527c946dc164f5e1b2ffc
+  bytes: 1096617
+  width: 540
+  height: 960
+media:
+- file: media/keys-music.mp3
+  what: A cinema piano, the clink of each key, and a pause at the empty hook.
+  made_by: Played by code, 31 December 2026
+  ours: true
+  sha256: 12551c6ee3d2a8dd203d9bd83aaa318d362ae16cebaee04ca980a5fe5d3a9a05
+  bytes: 258429
+  seconds: 18.4
+people: []
+example:
+- says: The Quillon
+  is: name
+- says: Ines
+  is: person
+- says: Theo
+  is: person
+- says: Ruth
+  is: person
+- says: $19
+  is: price
+- says: Fridays
+  is: claim
+- says: usher
+  is: claim
+- says: cinema
+  is: claim
+- says: sells the tickets
+  is: claim
+- says: threads the film
+  is: claim
+- says: sweeps up the popcorn
+  is: claim
+swap:
+- id: role
+  what: Who is wanted, the largest words on the closing frame.
+  ask: 'Who are you looking for? Say it so that everybody sees that it is a job, such as: We need an usher.'
+  takes: words
+  most: 40
+  cost: free
+  at:
+  - scene: scenes/keys.html
+    text: We need an usher.
+- id: pay
+  what: What it pays, and the hours.
+  ask: What does it pay, with its currency sign, and what are the hours? A film that says it gets better answers.
+  takes: words
+  most: 44
+  cost: free
+  at:
+  - scene: scenes/keys.html
+    text: Fridays 6 to 11, $19 an hour
+- id: ask
+  what: How somebody applies, on the closing frame.
+  ask: What should somebody do who wants the job?
+  takes: words
+  most: 44
+  cost: free
+  at:
+  - scene: scenes/keys.html
+    text: Come in and say hello.
+- id: place
+  what: Who you are, on the closing frame.
+  ask: What is the place called, and what or where is it?
+  takes: words
+  most: 56
+  cost: free
+  at:
+  - scene: scenes/keys.html
+    text: The Quillon, the cinema by the station
+- id: name-1
+  what: The first name, on the first tag.
+  ask: Who works there already? Three first names, and each of them has to agree. This is the first.
+  takes: words
+  most: 12
+  cost: free
+  at:
+  - scene: scenes/keys.html
+    text: Ines
+- id: line-1
+  what: What the first one does, on the wall above.
+  ask: What do they do, in a few plain words, with their name?
+  takes: words
+  most: 40
+  cost: free
+  at:
+  - scene: scenes/keys.html
+    text: Ines sells the tickets.
+- id: name-2
+  what: The second name.
+  ask: And the second?
+  takes: words
+  most: 12
+  cost: free
+  at:
+  - scene: scenes/keys.html
+    text: Theo
+- id: line-2
+  what: What the second one does.
+  ask: What do they do?
+  takes: words
+  most: 40
+  cost: free
+  at:
+  - scene: scenes/keys.html
+    text: Theo threads the film.
+- id: name-3
+  what: The third name.
+  ask: And the third?
+  takes: words
+  most: 12
+  cost: free
+  at:
+  - scene: scenes/keys.html
+    text: Ruth
+- id: line-3
+  what: What the third one does.
+  ask: What do they do? Something small and true makes people smile.
+  takes: words
+  most: 40
+  cost: free
+  at:
+  - scene: scenes/keys.html
+    text: Ruth sweeps up the popcorn.
+- id: line-4
+  what: The line above the empty hook.
+  ask: What is said of the key that nobody has yet? It can stay when the film is in English.
+  takes: words
+  most: 40
+  cost: free
+  at:
+  - scene: scenes/keys.html
+    text: This key has no name yet.
+- id: you
+  what: What the last tag asks.
+  ask: And what stands on its tag when it turns round? It can stay when the film is in English.
+  takes: words
+  most: 10
+  cost: free
+  at:
+  - scene: scenes/keys.html
+    text: You?
+- id: accent
+  what: The strong colour, of the wall.
+  ask: What is the main colour of the brand? It becomes the wall, so a light or a warm one looks best.
+  takes: colour
+  cost: free
+  at:
+  - board: accent
+- id: ink
+  what: The dark colour, of the words, the rail and the first tag.
+  ask: Which dark colour do your words have?
+  takes: colour
+  cost: free
+  at:
+  - board: ink
+- id: paper
+  what: The light colour, of the labels. The words on the wall take it when the wall is dark.
+  ask: Which light colour do your pages stand on?
+  takes: colour
+  cost: free
+  at:
+  - board: paper
+- id: music
+  what: The music, with the sound of the keys in it.
+  ask: Do you want other music, which you may use?
+  takes: sound
+  seconds: 18.4
+  cost: free
+  at:
+  - media: media/keys-music.mp3

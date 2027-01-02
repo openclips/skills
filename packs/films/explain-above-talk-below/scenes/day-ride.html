@@ -1,0 +1,29 @@
+<template><div data-composition-id="day-ride" data-width="1080" data-height="1920">
+<style>
+  @font-face { font-family: Oswald; src: url("fonts/oswald-variable.ttf"); font-weight: 200 700 }
+  @font-face { font-family: Inter; src: url("fonts/inter-variable.ttf"); font-weight: 100 900 }
+  @font-face { font-family: TikTok; src: url("fonts/tiktok-sans.ttf"); font-weight: 300 900 }
+  @font-face { font-family: Baskervville; src: url("fonts/baskervville-italic.ttf"); font-style: italic }
+  [data-composition-id="day-ride"] { position: absolute; inset: 0; overflow: hidden; color: #fff }
+  #day-ride-p { position: absolute; left: 0; right: 0; top: 0; height: 922px; background: var(--paper) }
+  #day-ride-h { position: absolute; left: 76px; top: 246px; width: 940px; font: 800 86px/1.02 Inter; letter-spacing: -.035em; color: var(--ink) }
+  #day-ride-line { position: absolute; left: 76px; right: 76px; top: 742px; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--ink) 16%, transparent) }
+  #day-ride-go { position: absolute; left: 76px; top: 742px; height: 10px; width: 928px; border-radius: 5px; background: var(--accent); transform-origin: left }
+  #day-ride-bike { position: absolute; left: 0; top: 402px; width: 560px }
+  .day-ride-stop { position: absolute; top: 772px; font: 700 40px/1.2 Inter; color: var(--ink) }
+  .day-ride-stop.off { color: color-mix(in srgb, var(--ink) 45%, transparent) }
+</style>
+<div id="day-ride-p"></div>
+<div id="day-ride-h">3. You ride it home</div>
+<div id="day-ride-line"></div><div id="day-ride-go"></div>
+<img id="day-ride-bike" src="media/bicycle-ride.png">
+<div class="day-ride-stop" style="left: 76px">Morning</div><div class="day-ride-stop" style="left: 0; right: 0; text-align: center">Noon</div><div class="day-ride-stop" style="right: 76px">Tonight</div>
+<script>(() => {
+  const line = document.querySelector("#day-ride-h");     // more letters get smaller, and stay on their line
+  line.style.fontSize = Math.min(86, Math.floor(940 / (line.textContent.trim().length * 0.495))) + "px";
+  const tl = window.OpenClipsTimeline.timeline({ paused: true });
+  tl.fromTo("#day-ride-bike", { x: 260 }, { x: 480, duration: 0.7, ease: "power2.inOut" }, 0);
+  tl.fromTo("#day-ride-go", { scaleX: 0.5 }, { scaleX: 1, duration: 0.7, ease: "power2.inOut" }, 0);
+  (window.__timelines ||= {})["day-ride"] = tl;
+})()</script>
+</div></template>

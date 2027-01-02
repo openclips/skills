@@ -1,0 +1,62 @@
+name: Style Pack Proposal
+description: Propose or submit a new global Style Pack for the OpenClips Catalog (`packs/styles/<slug>/`).
+title: "[Style Pack]: "
+labels: ["style-pack", "enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for proposing a **Style Pack** for `packs/styles/<slug>/`.
+        Every Style Pack adds a reusable visual **Style**, editing **Manner**, creative **Playbook**, and public-safe **Reference** frames with zero Python changes. See `packs/README.md` for the folder contract.
+
+  - type: input
+    id: slug
+    attributes:
+      label: Proposed Style Pack slug
+      description: Lowercase hyphenated folder name under `packs/styles/<slug>/` (avoid colliding with existing code identifiers).
+      placeholder: "e.g. documentary-micro-essay"
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: channels
+    attributes:
+      label: Target channels and Formats
+      description: Select all Formats this Style Pack is designed to serve.
+      options:
+        - label: "9:16 vertical short-form (`short-edit`: Reels, TikTok, Shorts)"
+        - label: "16:9 horizontal long-form (`long-episode`: YouTube, explainers)"
+        - label: "Static posts, stories, carousels, or thumbnails (`social-post`, `social-carousel`, `social-story`, `video-thumbnail`)"
+        - label: "3D floor-plan / architectural cutaway (`floor-plan-3d`)"
+
+  - type: textarea
+    id: visual_summary
+    attributes:
+      label: Visual Style, pacing Manner, and target use case
+      description: Describe the camera/lighting world, typography/caption treatment, cut rhythm, sound energy, and closing frame.
+      placeholder: |
+        - Audience / vertical:
+        - Lighting & camera grammar:
+        - Captions & typography:
+        - Sound & closing frame:
+    validations:
+      required: true
+
+  - type: textarea
+    id: references
+    attributes:
+      label: Sample References & evidence
+      description: Share public links, moodboard descriptions, or human Verdict evidence (never upload private client assets or unconsented real-person likenesses).
+      placeholder: "Links to public example clips, frames, or notes on rights-cleared Reference frames."
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Public-safety checklist
+      options:
+        - label: "Contains zero private client brands, API keys, or unconsented real-person faces/voices"
+          required: true
+        - label: "Uses bundled Kit fonts (`kit/fonts/`) or proposes OFL-1.1 / Apache-2.0 fonts"
+          required: true

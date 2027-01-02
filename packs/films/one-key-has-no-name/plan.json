@@ -1,0 +1,214 @@
+{
+  "version": 1,
+  "kind": "video",
+  "format": "short-edit",
+  "language": "en",
+  "sizes": [
+    "instagram/reel"
+  ],
+  "items": [],
+  "brief": {
+    "faceless": true,
+    "goal": "trust",
+    "payoff_beat": "Three keys with names are hung on their hooks, the fourth has no name, turns round and asks for yours."
+  },
+  "edit": {
+    "fps": 30,
+    "motion_blur": true,
+    "auto_hook": false,
+    "captions_enabled": false,
+    "end_card": {
+      "enabled": false
+    },
+    "beats": [
+      {
+        "id": "keys",
+        "device": "scene",
+        "scene": "scenes/keys.html",
+        "media": [],
+        "start": 0,
+        "end": 18.4,
+        "screens": [
+          {
+            "id": "first-key",
+            "rests": [
+              1.9,
+              2.7
+            ],
+            "shows": {
+              "keys-n1": [
+                425,
+                1290,
+                300,
+                150
+              ],
+              "keys-l1": [
+                123,
+                356,
+                823,
+                303
+              ]
+            }
+          },
+          {
+            "id": "second-key",
+            "rests": [
+              4.7,
+              5.5
+            ],
+            "shows": {
+              "keys-n2": [
+                425,
+                1310,
+                280,
+                140
+              ],
+              "keys-l2": [
+                123,
+                421,
+                828,
+                254
+              ]
+            }
+          },
+          {
+            "id": "third-key",
+            "rests": [
+              7.4,
+              8.3
+            ],
+            "shows": {
+              "keys-n3": [
+                425,
+                1300,
+                320,
+                150
+              ],
+              "keys-l3": [
+                126,
+                470,
+                820,
+                233
+              ]
+            }
+          },
+          {
+            "id": "no-name",
+            "rests": [
+              11.0,
+              11.5
+            ],
+            "shows": {
+              "keys-l4": [
+                119,
+                398,
+                836,
+                299
+              ]
+            }
+          },
+          {
+            "id": "you",
+            "rests": [
+              12.17,
+              12.33
+            ],
+            "shows": {
+              "keys-n4": [
+                471,
+                1348,
+                209,
+                99
+              ]
+            }
+          },
+          {
+            "id": "the-job",
+            "rests": [
+              16.7,
+              18.4
+            ],
+            "shows": {
+              "keys-n4": [
+                900,
+                1275,
+                102,
+                47
+              ],
+              "keys-role": [
+                53,
+                385,
+                828,
+                330
+              ],
+              "keys-pay": [
+                56,
+                785,
+                949,
+                84
+              ],
+              "keys-ask": [
+                54,
+                904,
+                612,
+                62
+              ],
+              "keys-place": [
+                53,
+                305,
+                828,
+                50
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "audio": {
+      "music_file": "media/keys-music.mp3",
+      "align_drop": false,
+      "sfx": [
+        {
+          "kind": "tap-1",
+          "hit_at": 0.4,
+          "gain_db": -9
+        },
+        {
+          "kind": "swipe-1",
+          "hit_at": 3.3000000000000003,
+          "gain_db": -15
+        },
+        {
+          "kind": "tap-2",
+          "hit_at": 3.6,
+          "gain_db": -9
+        },
+        {
+          "kind": "swipe-2",
+          "hit_at": 6.05,
+          "gain_db": -15
+        },
+        {
+          "kind": "tap-3",
+          "hit_at": 6.4,
+          "gain_db": -9
+        },
+        {
+          "kind": "tap-4",
+          "hit_at": 10.4,
+          "gain_db": -9
+        },
+        {
+          "kind": "card-slide-1",
+          "hit_at": 11.75,
+          "gain_db": -11
+        },
+        {
+          "kind": "zoom-out-1",
+          "hit_at": 12.9,
+          "gain_db": -12
+        }
+      ]
+    }
+  }
+}

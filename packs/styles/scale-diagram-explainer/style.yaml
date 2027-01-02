@@ -1,0 +1,30 @@
+version: "1.0.0"
+slug: scale-diagram-explainer
+title: Scale Diagram Explainer
+summary: Crisp flat-vector and 3D WebGL scale-explainer style built on deep twilight navy-teal with warm coral-amber highlights, zero black outlines, logarithmic multi-order camera dives, freeze-and-rewind emphasis beats, and 3D-to-2D tracked callout leader lines.
+channels:
+  - long-horizontal
+  - short-vertical
+  - static-social
+production_grammar: code_animation
+look:
+  accent: "#ff8f4a"
+  ink: "#081d2c"
+  paper: "#f3f7fb"
+  feel: luminous deep-sea scientific diagram
+  surface: dark
+  end_frame: minimal_overlay
+  captions:
+    words: 4
+    ground: none
+    stress: accent
+    motion: editorial
+    font: plus-jakarta-sans
+    weight: 700
+  panel:
+    corner: 16
+defaults:
+  aspect: "16:9"
+  presenter_mode: faceless_narrator
+  realism_tier: none
+  production_grammar: code_animation

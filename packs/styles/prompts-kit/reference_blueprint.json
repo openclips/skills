@@ -1,0 +1,275 @@
+{
+  "version": 2,
+  "slug": "prompts-kit",
+  "source": "catalog_recipe",
+  "accepted_count": 0,
+  "evidence": {
+    "measured": "One local Reference study on 2026-12-20. Visual, framing, motion and Audio DNA observations describe the Reference. Mixed audio gives no stem levels.",
+    "authored": "The Board palette, script rate, beat map and replacement slots describe the original edit. A panel change can occur within a shot.",
+    "duration_s": 28.68,
+    "fps_rational": "25/1",
+    "frame_count": 717,
+    "automatic_cuts": {
+      "cut_count": 17,
+      "cuts_per_min": 35.6,
+      "cut_times_s": [
+        2.32,
+        3.44,
+        4.84,
+        7.36,
+        9.72,
+        12.04,
+        13.04,
+        14.56,
+        15.6,
+        16.96,
+        19.92,
+        21.2,
+        22.24,
+        23.32,
+        24.08,
+        25.16,
+        25.24
+      ],
+      "median_shot_s": 1.32,
+      "avg_cut_interval_s": 1.593
+    }
+  },
+  "duration_s": 28.68,
+  "clone_mode": "motion_graphics_clone",
+  "framing_mode": "paired_kit_stages_above_presenter_9x16",
+  "target_wpm": 133.9,
+  "avg_cut_interval_s": 1.593,
+  "hook_window_s": 1.12,
+  "hook_style": "Keep the first input visible as its result appears beside it.",
+  "visual_look": {
+    "frames": 24,
+    "luma": 92.3,
+    "contrast": 60.6,
+    "saturation": 0.145,
+    "bw_share": 0.0,
+    "warmth": 9.8,
+    "surface_polarity": "dark",
+    "dominant_hexes": [
+      "#080808",
+      "#888878",
+      "#C8C8C8",
+      "#282828"
+    ]
+  },
+  "framing": {
+    "samples": 24,
+    "face_samples": 21,
+    "median_eye_y_pct": 65.3,
+    "mode": "split",
+    "split_y": 0.525,
+    "face_side": "below",
+    "split_samples": 15
+  },
+  "caption_band": {
+    "detected": false
+  },
+  "motion_energy": {
+    "frames": 24,
+    "mean_energy": 31.58,
+    "p90_energy": 71.42,
+    "still_share": 0.0
+  },
+  "camera_motion": {
+    "sampled_pairs": 43,
+    "sample_interval_s": 0.48,
+    "sample_width_px": 240,
+    "mean_flow_px": 2.4,
+    "p90_flow_px": 3.85,
+    "jitter_index": 0.05,
+    "static_frame_pct": 0.0,
+    "whip_spikes": [],
+    "camera_style": "cinematic_controlled_motion"
+  },
+  "audio_dna": {
+    "has_audio": true,
+    "integrated_lufs": -14.1,
+    "lra": 4.0,
+    "relative_levels_db": [
+      -1.2,
+      -1.3,
+      -0.7,
+      -0.9,
+      0.0,
+      1.2,
+      2.2,
+      -0.7
+    ],
+    "archetype": "Voice over a low pulse with a short typing gesture and a distinct release on each reveal. Tempo unresolved."
+  },
+  "blueprint": {
+    "clone_mode": "motion_graphics_clone",
+    "framing_mode": "paired_kit_stages_above_presenter_9x16",
+    "duration_s": 28.68,
+    "hook_mechanism": "transformation",
+    "hook_window_s": 1.12,
+    "hook_mechanic": "Keep the first input visible as its result appears beside it.",
+    "beat_map": [
+      {
+        "t0_s": 0,
+        "t1_s": 1.12,
+        "role": "hook",
+        "visual": "Show the first input and name the change in a few words."
+      },
+      {
+        "t0_s": 1.12,
+        "t1_s": 2.32,
+        "role": "reveal",
+        "visual": "Reveal the clearest result beside the input on the stressed word."
+      },
+      {
+        "t0_s": 2.32,
+        "t1_s": 3.44,
+        "role": "item",
+        "visual": "Pick a distinctive outline the viewer can follow."
+      },
+      {
+        "t0_s": 3.44,
+        "t1_s": 4.84,
+        "role": "reveal",
+        "visual": "Direct attention to the edge that changed while the outline stays registered."
+      },
+      {
+        "t0_s": 4.84,
+        "t1_s": 5.96,
+        "role": "item",
+        "visual": "Name one setting or feature to compare."
+      },
+      {
+        "t0_s": 5.96,
+        "t1_s": 7.36,
+        "role": "reveal",
+        "visual": "Reveal the difference at matching scale."
+      },
+      {
+        "t0_s": 7.36,
+        "t1_s": 8.44,
+        "role": "item",
+        "visual": "Break the next action into its starting position, contact and release."
+      },
+      {
+        "t0_s": 8.44,
+        "t1_s": 9.72,
+        "role": "reveal",
+        "visual": "Time the result to the last step."
+      },
+      {
+        "t0_s": 9.72,
+        "t1_s": 10.72,
+        "role": "item",
+        "visual": "Give the viewer one detail to check in the next pair."
+      },
+      {
+        "t0_s": 10.72,
+        "t1_s": 12.04,
+        "role": "reveal",
+        "visual": "Let that detail land and hold it long enough to check."
+      },
+      {
+        "t0_s": 12.04,
+        "t1_s": 13.04,
+        "role": "item",
+        "visual": "Ask which part of the input will change."
+      },
+      {
+        "t0_s": 13.04,
+        "t1_s": 14.56,
+        "role": "reveal",
+        "visual": "Answer by revealing that part first."
+      },
+      {
+        "t0_s": 14.56,
+        "t1_s": 15.6,
+        "role": "item",
+        "visual": "Return to the question behind the series."
+      },
+      {
+        "t0_s": 15.6,
+        "t1_s": 16.96,
+        "role": "payoff",
+        "visual": "Show the last result in use and let the viewer compare it with the starting point."
+      },
+      {
+        "t0_s": 16.96,
+        "t1_s": 19.92,
+        "role": "mechanism",
+        "visual": "Pick the most useful pair and explain why the change works."
+      },
+      {
+        "t0_s": 19.92,
+        "t1_s": 24.08,
+        "role": "step",
+        "visual": "Use the full screen to demonstrate one verified setup action."
+      },
+      {
+        "t0_s": 24.08,
+        "t1_s": 28.68,
+        "role": "cta",
+        "visual": "Show one next action the viewer can take."
+      }
+    ]
+  },
+  "swappable_slots": [
+    {
+      "slot_id": "slot_input",
+      "t_start": 0,
+      "t_end": 16.96,
+      "label": "Seven starting views using sketches, the same photo or matched product frames",
+      "kind": "picture",
+      "default_mode": "mine"
+    },
+    {
+      "slot_id": "slot_motion",
+      "t_start": 0,
+      "t_end": 16.96,
+      "label": "One direction per pair for the selected application",
+      "kind": "html_ui_scene",
+      "default_mode": "ai_writes"
+    },
+    {
+      "slot_id": "slot_proof",
+      "t_start": 0,
+      "t_end": 16.96,
+      "label": "Seven finished results at the same scale as their inputs",
+      "kind": "widget_or_broll",
+      "default_mode": "mine"
+    },
+    {
+      "slot_id": "slot_speaker",
+      "t_start": 0,
+      "t_end": 28.68,
+      "label": "Own presenter, narration or silent guide",
+      "kind": "presenter",
+      "default_mode": "mine"
+    },
+    {
+      "slot_id": "slot_setup",
+      "t_start": 19.92,
+      "t_end": 24.08,
+      "label": "Verified setup gesture and labels",
+      "kind": "html_ui_scene",
+      "default_mode": "mine"
+    },
+    {
+      "slot_id": "slot_close",
+      "t_start": 24.08,
+      "t_end": 28.68,
+      "label": "One available next action",
+      "kind": "cta",
+      "default_mode": "mine"
+    }
+  ],
+  "stays_behind": [
+    "Reference footage, images, music and sound recordings",
+    "Identities, voices, marks and original wording",
+    "Claims, prices, promises and private data from the example"
+  ],
+  "steal_for_brand": {
+    "reusable_skeleton": "Use the same seven reveal times for Kit graphics, photo treatments or product moves. Replace both halves of each pair together. Explain the strongest change and show how to repeat it."
+  }
+}

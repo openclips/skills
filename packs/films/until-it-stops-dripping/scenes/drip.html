@@ -1,0 +1,156 @@
+<template><div data-composition-id="drip" data-headline-font="Inter" data-width="1080" data-height="1920" data-allow-illustration="true">
+<style>
+  @font-face { font-family: Oswald; src: url("fonts/oswald-variable.ttf"); font-weight: 200 700 }
+  @font-face { font-family: Inter; src: url("fonts/inter-variable.ttf"); font-weight: 100 900 }
+  [data-composition-id="drip"] { position: absolute; inset: 0; overflow: hidden; background: var(--ink) }
+  #drip-gl { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px }
+  #drip-sign { position: absolute; left: 110px; top: 700px; width: 860px; height: 250px; object-position: 50% 100%; opacity: 0 }
+</style>
+<canvas id="drip-gl" width="1080" height="1920"></canvas>
+<div data-step hidden><i id="drip-night">3:07</i><i id="drip-a">It’s only a drip.</i></div>
+<div data-step hidden><i id="drip-b">You shut the door.</i></div>
+<div data-step hidden><i id="drip-c">Now you count the drops.</i></div>
+<div data-step hidden><i id="drip-day">8:04</i><i id="drip-d">The plumber is here.</i></div>
+<div data-step hidden><i id="drip-e">Listen.</i><i id="drip-f">Nothing.</i></div>
+<div data-step hidden>
+<i id="drip-name">Marrowby</i>
+<i id="drip-trade">Plumbers. Mornings, nights, Sundays.</i><i id="drip-phone">555 0142</i><i id="drip-price">First visit $60</i></div>
+<div id="drip-sign" data-logo-for="drip-name" data-ground="light"></div>
+<div id="drip-clock"></div>
+<script src="../vendor/three.min.js"></script>
+<script src="../vendor/moves.js"></script>
+<script>(() => {
+  const W = 1080, H = 1920, DUR = 16.4, $ = (id) => document.getElementById("drip-" + id), words = (id) => $(id).textContent.trim();
+  const { through, smooth } = OpenClipsMoves, THREE = window.THREE;
+  const tl = window.OpenClipsTimeline.timeline({ paused: true });
+  const cl = (x) => (x < 0 ? 0 : x > 1 ? 1 : x), seg = (t, a, b) => cl((t - a) / (b - a)), mix = (a, b, u) => a + (b - a) * u;
+  const css = getComputedStyle(document.querySelector('[data-composition-id="drip"]'));
+  const rgb = (name) => { const c = document.createElement("canvas").getContext("2d"); c.fillStyle = css.getPropertyValue(name).trim(); return new THREE.Vector3(...[1, 3, 5].map((i) => parseInt(c.fillStyle.slice(i, i + 2), 16) / 255)); };
+
+  const light = (c) => { const [r, g, b] = c.toArray().map((v) => (v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)); return .2126 * r + .7152 * g + .0722 * b; };
+  const apart = (a, b) => (Math.max(light(a), light(b)) + .05) / (Math.min(light(a), light(b)) + .05);
+  // the number is read on any strong colour: it takes our light or our dark, and goes on towards white or black until it is
+  const ON = [["--paper", 1], ["--ink", 0]].map(([name, end]) => { const c = rgb(name); let n = 0; while (n < 20 && apart(c, rgb("--accent")) < 4.6) c.lerpVectors(rgb(name), new THREE.Vector3(end, end, end), ++n / 20); return { c, n: apart(c, rgb("--accent")) < 4.5 ? 99 : n }; }).sort((a, b) => a.n - b.n)[0].c;
+
+  // ---------- when: each drop takes the clock along, and they come faster and faster
+  const MOUTH = 330, G = 13500, LAND = [.72, 2.2, 3.68, 4.75, 5.5, 6.05, 6.45, 6.77, 7.03, 7.25, 7.44, 7.6], TURN = 8.5, LISTEN = 10.4, NOTHING = 11.8, END = 12.9;
+  const SAY = [["a", 0, 2], ["b", 2, 4], ["c", 4, 99]];                    // which line stands after which drop
+  const level = through([[0, 1650], [.75, 1650], [1.1, 1632], [2.2, 1632], [2.6, 1606], [3.7, 1600], [4.1, 1560], [5.5, 1490], [6.5, 1290], [7.3, 860], [7.95, 440], [TURN + .06, 430], [TURN + .5, 760], [9.45, 2050], [DUR, 2050]]);
+  const time = (text) => { const m = text.match(/^(\d{1,2})([:.h])(\d\d)$/); return m && { at: +m[1] * 60 + +m[3], sign: m[2], long: m[1].length === 2 }; };
+  const clock = (n) => {                                                   // from the first time to a minute before six
+    const one = time(words("night")); if (!one || !n) return words("night");
+    const end = Math.max(one.at + 40, 5 * 60 + 59), at = Math.round(mix(one.at, end, (n / (LAND.length - 1)) ** .8)) % 1440, h = Math.floor(at / 60);
+    return (one.long ? String(h).padStart(2, "0") : h) + one.sign + String(at % 60).padStart(2, "0");
+  };
+  // Words change on a whole frame, or one is gone before the next one comes: never two at once, and never an empty picture.
+  const page = (t) => (t < LISTEN ? { big: words("day"), line: words("d"), lit: seg(t, TURN + .72, TURN + .9) } : t < NOTHING ? { mid: words("e") } : t < END ? { mid: words("f") } : { end: true });
+  const said = (t) => {
+    const n = LAND.filter((at) => at <= t).length, k = Math.min(n, LAND.length - 1), one = SAY.find(([, from, to]) => k >= from && k < to);
+    const goes = k + 1 >= one[2] ? 1 - seg(t, LAND[k] - .2, LAND[k] - .06) : 1, comes = n && k === one[1] ? seg(t, LAND[n - 1] + .04, LAND[n - 1] + .16) : 1;
+    return { big: clock(k), line: words(one[0]), before: true, lit: goes * comes * (1 - seg(t, TURN, TURN + .2)), dim: 1 - seg(t, TURN + .02, TURN + .26) };
+  };
+
+  // ---------- the words, drawn on two sheets: what stands in the room, and what stands in the water while it runs off
+  const sheet = () => { const c = document.createElement("canvas"); c.width = W; c.height = H; const x = new THREE.CanvasTexture(c); x.generateMipmaps = false; x.minFilter = THREE.LinearFilter; return { c: c.getContext("2d"), x, was: "" }; };
+  const above = sheet(), below = sheet();
+  const type = (c, font, weight, text, px, wide, y, colour, spacing = 0, middle = false) => { do { c.font = `${weight} ${px}px ${font}`; c.letterSpacing = (spacing * px).toFixed(1) + "px"; } while (c.measureText(text).width > wide && (px -= 2) > 24);
+    const m = c.measureText(text); c.fillStyle = colour; c.fillText(text, W / 2 - spacing * px / 2, middle ? y + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2 : y); return px; };
+  const digits = (c, text, y) => { c.font = "700 620px Oswald"; c.letterSpacing = "0px"; c.fillStyle = "#f00"; const w = window.OpenClipsTimeline.digits(c, text, -5000, 0), k = Math.min(1, 930 / w); c.save(); c.translate(W / 2, y); c.scale(k, 1); c.textAlign = "center"; window.OpenClipsTimeline.digits(c, text, 0, 0); c.restore(); c.textAlign = "center"; };
+  function write(s, what, t) {
+    const key = JSON.stringify(what, (k, v) => (typeof v === "number" ? Math.round(v * 12) / 12 : v)) + (what.end ? Math.round(Math.min(1, t - END) * 30) : "") + (ready ? 1 : 0); if (key === s.was) return; s.was = key;
+    const c = s.c; c.globalAlpha = 1; c.fillStyle = "#000"; c.fillRect(0, 0, W, H); c.textAlign = "center"; c.textBaseline = "alphabetic";
+    if (what.big) { c.globalAlpha = what.dim ?? 1; digits(c, what.big, 1130); c.globalAlpha = what.lit ?? 1; type(c, "Inter", 650, what.line, 84, 900, 1290, what.before ? "#0f0" : "#f00", -.03); }
+    if (what.mid) type(c, "Inter", 650, what.mid, 150, 900, 1010, "#f00", -.045);
+    const rows = [() => type(c, "Oswald", 700, words("name"), 330, 900, 960, "#f00", -.01), () => type(c, "Inter", 550, words("trade"), 52, 900, 1058, "#f00", -.015),
+      () => { c.fillStyle = "#0f0"; c.beginPath(); c.roundRect(90, 1132, 900, 270, 40); c.fill(); type(c, "Oswald", 700, words("phone"), 200, 780, 1132 + 135, "#00f", .01, true); },      // the number to call stands on the strong colour
+      () => type(c, "Inter", 550, words("price"), 52, 900, 1492, "#f00", -.015)];
+    if (what.end) rows.forEach((paint, n) => { const u = n ? smooth(seg(t, END - .06 + n * .14, END + .3 + n * .14), .7) : 1; c.globalAlpha = u; c.save(); c.translate(0, 46 * (1 - u)); paint(); c.restore(); });
+    c.globalAlpha = 1; s.x.needsUpdate = true;
+  }
+
+  // ---------- one pane of glass: water, drops and the tap are worked out for each point of the picture
+  const ren = new THREE.WebGLRenderer({ canvas: $("gl"), antialias: false, preserveDrawingBuffer: true }); ren.setPixelRatio(1); ren.setSize(W, H, false);
+  const NB = 14, NS = 5, blobs = Array.from({ length: NB }, () => new THREE.Vector4()), rings = Array.from({ length: NS }, () => new THREE.Vector2(-9, 0));
+  const U = { uA: { value: above.x }, uB: { value: below.x }, uInk: { value: rgb("--ink") }, uPap: { value: rgb("--paper") }, uAcc: { value: rgb("--accent") }, uOn: { value: ON }, uBlob: { value: blobs }, uRing: { value: rings }, uT: { value: 0 }, uLevel: { value: 0 }, uDay: { value: 0 }, uLight: { value: 0 }, uTurn: { value: 0 }, uNeck: { value: 60 }, uFilm: { value: 20 }, uRough: { value: 0 } };
+  const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: "varying vec2 v; void main(){ v = vec2(uv.x * 1080., (1. - uv.y) * 1920.); gl_Position = vec4(position.xy, 0., 1.); }", fragmentShader: `
+    varying vec2 v; uniform sampler2D uA, uB; uniform vec3 uInk, uPap, uAcc, uOn; uniform vec4 uBlob[${NB}]; uniform vec2 uRing[${NS}]; uniform float uT, uLevel, uDay, uLight, uTurn, uNeck, uFilm, uRough;
+    const float MOUTH = ${MOUTH}.;
+    float smin(float a, float b, float k){ float h = max(k - abs(a - b), 0.) / k; return min(a, b) - h * h * k * .25; }
+    // the surface of the water at x: every drop sends a ring to both sides
+    float surface(float x){ float y = uLevel; for (int i = 0; i < ${NS}; i++) { float s = uT - uRing[i].x; if (s < 0. || s > 3.) continue; float r = sqrt((x - 540.) * (x - 540.) + 3600.), front = s * 760.; float w = smoothstep(front + 30., front - 90., r); y += uRing[i].y * w * cos(r * .021 - s * 15.) * exp(-s * 2.1) * exp(-r * .0012); }
+      return y + uRough * (sin(x * .0105 + uT * 3.1) * 7. + sin(x * .019 - uT * 4.3) * 4.); }
+    float drops(vec2 p){ float d = 1e4; for (int i = 0; i < ${NB}; i++) { vec4 b = uBlob[i]; if (b.z < 1.) continue; vec2 q = p - b.xy; q.y /= b.w; q.x *= sqrt(b.w); float e = length(q) - b.z; d = i == 0 ? smin(e, d, uNeck) : i == 1 ? smin(d, e, uNeck) : min(d, e); }
+      if (uFilm < 1.) return d; vec2 f = p - vec2(540., MOUTH - 6.); f.y *= 58. / uFilm; float film = (length(f) - 58.) * min(1., uFilm / 58.); return smin(d, film, uNeck); }
+    vec3 night(vec2 p, sampler2D s){ vec4 t = texture2D(s, vec2(p.x / 1080., 1. - p.y / 1920.)); vec3 g = uInk * (1.12 - .22 * p.y / 1920.); return mix(g, uPap, t.r); }
+    // the line of the night stands before the glass: no drop covers it and no water bends it, and what shines behind it is dimmed
+    float line(vec2 p){ vec2 u = vec2(p.x / 1080., 1. - p.y / 1920.); return uDay > .5 ? texture2D(uB, u).g : texture2D(uA, u).g; }
+    vec3 front(vec3 c, vec2 p){ if (p.y < 1170. || p.y > 1350.) return c; float near = 0.; for (int i = 0; i < 8; i++) { float a = float(i) * .7854; near = max(near, max(line(p + 7. * vec2(cos(a), sin(a))), line(p + 14. * vec2(cos(a), sin(a))) * .75)); }
+      return mix(mix(c, min(c, mix(uInk, uPap, .22)), near), uPap, line(p)); }
+    vec3 day(vec2 p, sampler2D s){ vec4 t = texture2D(s, vec2(p.x / 1080., 1. - p.y / 1920.)); vec3 g = mix(uInk * (1.12 - .22 * p.y / 1920.), mix(uPap, vec3(1.), .35 - .35 * p.y / 1920.), uLight); return mix(mix(mix(g, uInk, t.r), uAcc, t.g), uOn, t.b); }
+    vec3 room(vec2 p){ p = clamp(p, vec2(2.), vec2(1078., 1918.)); return uDay > .5 ? day(p, uA) : night(p, uA); }
+    // a colour for each way in which light can come back from metal: sky, a window, the dark floor
+    vec3 shine(vec3 n, float x, vec3 base){ float up = -n.y * .5 + .5; vec3 c = mix(base * .22, base * 1.12, smoothstep(.02, .62, up)); float win = smoothstep(.13, .05, abs(x + .40)) + .45 * smoothstep(.06, .02, abs(x - .64)); return c * (.30 + .78 * n.z) + win * mix(base, vec3(1.), .5) * (.30 + .35 * uLight) * smoothstep(-.75, -.2, -n.y); }
+    vec4 tap(vec2 p){ vec3 cop = uAcc; vec4 o = vec4(0.);
+      float hw = 74., x = (p.x - 540.) / hw; if (abs(x) < 1. && p.y < MOUTH - 26.) { vec3 n = vec3(x, 0., sqrt(1. - x * x)); o = vec4(shine(n, x, cop), 1.); o.rgb *= .72 + .28 * smoothstep(MOUTH - 26., MOUTH - 90., p.y); }
+      hw = 88.; x = (p.x - 540.) / hw; float yc = (p.y - (MOUTH - 30.)) / 26.; if (abs(x) < 1. && abs(yc) < 1.) { float r = yc * yc; vec3 n = normalize(vec3(x, yc * .8, sqrt(max(0., 1. - x * x)))); o = vec4(shine(n, x, cop), 1.); }
+      float l = mix(262., 30., uTurn), k = 34.; vec2 q = p - vec2(540., 108.); float dx = max(abs(q.x) - (l - k), 0.), d = length(vec2(dx, q.y)); if (d < k) { vec3 n = vec3(sign(q.x) * dx / k, q.y / k, 0.); n.z = sqrt(max(0., 1. - dot(n.xy, n.xy))); o = vec4(shine(n, uTurn > .5 ? 9. : q.x / 900. - .28, cop), 1.); }
+      return o; }
+    vec3 look(vec2 p){
+      float sy = surface(p.x), dw = sy - p.y, dd = drops(p), d = smin(dd, dw, 46.); vec3 c;
+      if (d > 1.) c = room(p);
+      else {
+        // water: the room behind it swims a little, and it takes some light with it
+        float deep = p.y - sy, slope = (surface(p.x + 4.) - surface(p.x - 4.)) / 8.; vec2 q = p + vec2(slope * 60. + sin(p.y * .016 + uT * 2.6) * 7. * uRough + sin(p.y * .031 - uT * 3.7) * 4. * uRough, slope * 26.);
+        vec3 w = night(vec2(q.x, max(q.y, sy + 2.)), uB); w = mix(w, uPap, .13); w += (uPap - w) * .10 * smoothstep(.55, 1., sin(p.x * .008 + sin(p.y * .006 + uT) * 1.7 + uT * .8) * .5 + .5) * exp(-max(deep, 0.) * .0016);
+        w = mix(w, uPap, .85 * smoothstep(9., 0., deep)); w = mix(w, uInk, .30 * smoothstep(40., 10., deep) * step(9., deep));
+        // a drop: a small round lens that turns the room upside down
+        vec2 e = vec2(1.5, 0.); vec2 g = vec2(smin(drops(p + e.xy), surface(p.x + 1.5) - p.y, 46.) - smin(drops(p - e.xy), surface(p.x - 1.5) - p.y, 46.), smin(drops(p + e.yx), sy - p.y - 1.5, 46.) - smin(drops(p - e.yx), sy - p.y + 1.5, 46.)) / 3.;
+        float R = 118.; vec2 rel = vec2(9.); for (int i = 0; i < ${NB}; i++) if (uBlob[i].z > 1. && length(p - uBlob[i].xy) < uBlob[i].z * 1.6) { R = uBlob[i].z; rel = (p - uBlob[i].xy) / R * vec2(1., .94); break; }
+        float rim = clamp(1. + d / R, 0., 1.); vec3 n = vec3(g * rim, 0.); n.z = sqrt(max(0., 1. - dot(n.xy, n.xy)));
+        vec2 lens = mix(n.xy, rel, smoothstep(1.1, .8, length(rel))); vec3 l = uDay > .5 ? mix(uInk, mix(uPap, vec3(1.), .30 - .22 * lens.y), uLight) : room(p - lens * R * mix(7.4, 2.6, smoothstep(560., 980., p.y)));      // by day the plain wall: words in it were a dark spot
+        l = mix(l, uDay > .5 ? mix(uInk, uPap, .22) : uInk * .55, (uDay > .5 ? .95 : .75) * smoothstep(.80, 1., rim) * (.55 - .45 * n.y));      // dark towards the edge, more so above
+        l += (uPap - l) * .85 * smoothstep(.35, .92, rim) * smoothstep(.25, .95, n.y) ;                                   // the light gathers below
+        vec2 h = n.xy - vec2(-.60, .02); float win = smoothstep(.16, .13, abs(h.x + h.y * .3)) * smoothstep(.20, .17, abs(h.y)); l = mix(l, vec3(1.), .92 * win);
+        l = mix(l, vec3(1.), .55 * smoothstep(.10, .05, length(n.xy - vec2(.52, .50))));
+        c = mix(l, w, smoothstep(26., -8., dw));
+        c = mix(room(p), c, smoothstep(1., -1., d));
+      }
+      vec4 m = tap(p); return m.a > 0. ? m.rgb : front(c, p); }
+    void main(){ vec3 c = vec3(0.); for (int i = 0; i < 4; i++) c += look(v + vec2(i < 2 ? -.25 : .25, i == 0 || i == 2 ? -.25 : .25)); gl_FragColor = vec4(c / 4., 1.); }` });
+  const scene = new THREE.Scene(), cam = new THREE.Camera(); const pane = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat); pane.frustumCulled = false; scene.add(pane);
+
+  const R = 158, seeds = [[-210, 700, 19], [-105, 1010, 14], [120, 900, 23], [235, 620, 13], [40, 1240, 10]];
+  const landAt = (n) => level(LAND[n]);
+  const fallFor = (n) => Math.sqrt(2 * (landAt(n) - R * .6 - (MOUTH + 190)) / G);         // how long a drop falls to the water of its time
+  function draw() {
+    const t = Math.min(tl.time(), DUR), f = Math.min(tl.frameTime(), DUR) + 1e-4; let nb = 0; const put = (x, y, r, s = 1) => { if (nb < NB && r > 1) blobs[nb++].set(x, y, r, s); };
+    blobs.forEach((b) => b.set(0, 0, 0, 1)); rings.forEach((r) => r.set(-9, 0)); U.uNeck.value = 60; U.uFilm.value = 16;
+    // the drops: each one swells at the mouth, lets go, falls, and goes into the water
+    let n = 0; while (n < LAND.length && t >= LAND[n]) n++;                                // n drops have landed
+    if (t < TURN) {
+      for (let i = n; i < Math.min(LAND.length, n + 3); i++) {
+        const fall = fallFor(i), r = R * (i < 4 ? 1 : i < 7 ? .84 : .7), off = LAND[i] - fall, from = i ? Math.max(LAND[i - 1] - fallFor(i - 1) + .06, off - 1.25) : -1.1, s = t - off;
+        if (t < from) break;
+        if (s < 0) { const u = seg(t, from, off), size = r * Math.pow(u, .42), down = MOUTH + size * .55 + 118 * Math.pow(u, 7) + 8 * u; blobs[0].set(540, down, size, 1 + .10 * u ** 6); nb = Math.max(nb, 1); U.uNeck.value = mix(90, 46, u ** 4); U.uFilm.value = mix(16, 40, u); }
+        else { const y = MOUTH + r * .55 + 126 + .5 * G * s * s, wob = Math.sin(s * 34) * Math.exp(-s * 6) * .16; nb = Math.max(nb, 2); put(540, y, r, 1.02 + wob + .10 * seg(s, .1, .4)); U.uFilm.value = 16 + 26 * Math.exp(-s * 14); }
+      }
+      if (n) { const s = t - LAND[n - 1], y = landAt(n - 1), k = n < 5 ? 1 : .6; nb = Math.max(nb, 2);
+        const jet = 330 * k * Math.sin(Math.PI * seg(s, .07, .52)); if (s > .07 && s < .52) { put(540, y + 26 - jet * .55, 40 * k * (1 - .4 * seg(s, .1, .5)), 1.9); put(540, y - jet, 34 * k, 1); }
+        if (s < .6) for (const [vx, vy, r] of seeds) { const py = y - vy * k * s * 1.25 + 1500 * s * s; if (py < y + 30) put(540 + vx * (1 + s) * k + vx * 1.2 * s, py, r * k, 1); } }
+    } else {                                                                              // one more swells, trembles in the silence, and goes back into the pipe
+      const u = smooth(seg(t, TURN + .15, LISTEN + .1), .8) * (1 - smooth(seg(t, NOTHING - .62, NOTHING - .1), 1.35)), size = 112 * u, since = t - LISTEN - .35, shake = since > 0 ? Math.sin(since * 15) * 13 * Math.min(1, since * 3) * Math.exp(-since * 1.3) : 0;
+      if (t < NOTHING - .1) { blobs[0].set(540, MOUTH + size * .7 + 26 * u ** 3 - 60 * (1 - u) + shake * u, size, 1.04 + .05 * u + shake * .006); U.uNeck.value = mix(60, 84, u); U.uFilm.value = mix(16, 4, seg(t, TURN, TURN + .3)) + 44 * u; } else U.uFilm.value = 0;
+    }
+    for (let i = 0; i < NS; i++) if (n - 1 - i >= 0) rings[i].set(LAND[n - 1 - i], (n - i < 5 ? 46 : 26));
+    if (t > TURN) rings[0].set(TURN, 30);
+    const morning = f >= TURN; U.uDay.value = morning ? 1 : 0; U.uLight.value = smooth(seg(t, TURN, TURN + .55)); write(above, morning ? page(f) : said(f), t); write(below, said(f), t);
+    U.uT.value = t; U.uLevel.value = level(t); U.uRough.value = smooth(seg(t, 5.6, 7.2)) * (1 - .3 * seg(t, TURN, 9.5)); U.uTurn.value = smooth(seg(t, TURN - .34, TURN + .1), .7);
+    ren.render(scene, cam);
+  }
+  tl.set("#drip-sign", { opacity: 1 }, END);
+  tl.fromTo("#drip-clock", { x: 0 }, { x: 1, duration: DUR, ease: "none", onUpdate: draw }, 0);
+  let ready = false;
+  Promise.all([document.fonts.load("700 100px Oswald"), document.fonts.load("650 80px Inter"), document.fonts.load("550 48px Inter")]).then(() => { ready = true; draw(); });
+  (window.__timelines ||= {}).drip = tl;
+})()</script>
+</div></template>

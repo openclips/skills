@@ -1,0 +1,21 @@
+<template><div data-composition-id="check-open" data-width="1080" data-height="1920">
+<style>
+  @font-face { font-family: Oswald; src: url("fonts/oswald-variable.ttf"); font-weight: 200 700 }
+  @font-face { font-family: Inter; src: url("fonts/inter-variable.ttf"); font-weight: 100 900 }
+  @font-face { font-family: TikTok; src: url("fonts/tiktok-sans.ttf"); font-weight: 300 900 }
+  @font-face { font-family: Baskervville; src: url("fonts/baskervville-italic.ttf"); font-style: italic }
+  [data-composition-id="check-open"] { position: absolute; inset: 0; overflow: hidden; color: #fff }
+  #check-open-s { position: absolute; inset: 0 0 60% 0; background: linear-gradient(#05080ce0, #05080c8c 60%, #05080c00) }
+  #check-open-n { position: absolute; left: 84px; top: 236px; font: 600 500px/1 Oswald; color: var(--hi-dark, var(--accent)) }
+  #check-open-t { position: absolute; left: 392px; top: 342px; width: 620px; font: 700 90px/1.04 Inter; letter-spacing: -.025em; text-wrap: balance }
+</style>
+<div id="check-open-s"></div>
+<div id="check-open-n">5</div>
+<div id="check-open-t">things a bike light has to get right</div>
+<script>(() => {
+  const tl = window.OpenClipsTimeline.timeline({ paused: true });
+  tl.fromTo("#check-open-n", { scale: 1.12 }, { scale: 1, duration: 0.45, ease: "power3.out" }, 0);
+  tl.fromTo("#check-open-t", { x: 40 }, { x: 0, duration: 0.45, ease: "power3.out" }, 0);
+  (window.__timelines ||= {})["check-open"] = tl;
+})()</script>
+</div></template>

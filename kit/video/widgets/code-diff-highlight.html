@@ -1,0 +1,77 @@
+<style>
+.w-code-diff-highlight {
+  width: 90%;
+  max-width: 94%;
+  margin: 0 auto;
+  padding: 3.4% 4%;
+  border-radius: 1.5rem;
+  background: color-mix(in srgb, var(--paper) 96%, transparent);
+  border: 0.14rem solid color-mix(in srgb, var(--ink) 16%, transparent);
+  color: var(--ink);
+  font-family: var(--carry);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  box-sizing: border-box;
+}
+.w-code-diff-highlight .w-cdh-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 0.1rem solid color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.w-code-diff-highlight .w-cdh-file {
+  font-family: var(--carry);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.w-code-diff-highlight .w-cdh-tag {
+  padding: 0.22rem 0.65rem;
+  border-radius: 99rem;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+  font-family: var(--carry);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.w-code-diff-highlight .w-cdh-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+.w-code-diff-highlight .w-cdh-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.65rem;
+  font-family: var(--carry);
+  font-size: 1.12rem;
+  line-height: 1.28;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  color: var(--ink);
+}
+.w-code-diff-highlight .w-cdh-line.kind-del {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  opacity: 0.72;
+  text-decoration: line-through;
+}
+.w-code-diff-highlight .w-cdh-line.kind-add {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  border-left: 0.28rem solid var(--accent);
+  font-weight: 700;
+}
+.w-code-diff-highlight .w-cdh-sign {
+  font-family: var(--display);
+  font-weight: 800;
+  min-width: 1.1rem;
+  color: var(--accent);
+}
+</style>
+<div class="w-code-diff-highlight" data-widget="code-diff-highlight">
+  {{header_html}}
+  <div class="w-cdh-lines">{{lines_html}}</div>
+</div>

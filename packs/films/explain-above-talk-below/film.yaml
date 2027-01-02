@@ -1,0 +1,259 @@
+version: 1.1.0
+slug: explain-above-talk-below
+title: Explained above, said below
+summary: A person talks in the lower half while the upper half shows the same thing as three steps on one line from morning to tonight.
+works: The face holds people and the drawing lets them follow without sound.
+when: Take it when somebody can say in under seven seconds how it works, in three steps. Put your own recording in, for nothing.
+language: en
+style: creator-talking-reel
+seconds: 8.22
+rights: OpenClips made this film and gives it away. You may use, change and publish every part of it in your own work, also in paid ads.
+finished:
+  file: film.mp4
+  sha256: 6365d2d96376cdb1181d413840e6b32fa28e24cbdb19fe6560897b15b3b2af6c
+  bytes: 518019
+  width: 540
+  height: 960
+media:
+- file: media/bed-shop.mp3
+  what: A plucked guitar.
+  made_by: Played by code, 29 December 2026
+  ours: true
+  sha256: f3534b09ee852c3f46643f160156e0559bec20f61c33cb4039079db81326f606
+  bytes: 601005
+  seconds: 30.0
+- file: media/bicycle-ride.png
+  what: The same bicycle with its stand up.
+  made_by: Generated in OpenClips and cut out, December 2026
+  ours: true
+  shows_example: true
+  sha256: 341f21953bff487482c9ea57b02912e401ea21c5e5b485d5d005d7f6bba84c6c
+  bytes: 819292
+  width: 1200
+  height: 735
+- file: media/bicycle-right.png
+  what: A red bicycle without a background, facing right.
+  made_by: Generated in OpenClips and cut out, December 2026
+  ours: true
+  shows_example: true
+  sha256: 1154762a52e77c6e63bf68964cd557fe76f8480562d7cc49cd6e283f7d83eb1f
+  bytes: 789238
+  width: 1200
+  height: 735
+- file: media/mechanic.mp4
+  what: A bicycle mechanic in his workshop says two sentences to the camera and goes on listening.
+  made_by: Generated in OpenClips, December 2026
+  ours: true
+  shows_example: true
+  url: https://media.openclips.ai/skills/films/explain-above-talk-below/3a7eca7dce1e-mechanic.mp4
+  sha256: 3a7eca7dce1e04febf86d45639ec7d4cbb1c2025e1ccacac8a062ff47909fce6
+  bytes: 6689334
+  width: 1080
+  height: 1920
+  seconds: 8.2
+- file: media/take-words.json
+  what: The words of the voice with their seconds.
+  made_by: openclips-scribe, 2026-12-29
+  ours: true
+  item: words
+  model: openclips-scribe
+  sha256: 7d0848d4920a5a2388e648d3862a48a055e7e4dd1f690176e14f12c44b8bccef
+  bytes: 1778
+people:
+- who: The bicycle mechanic
+  invented: true
+  in:
+  - media/mechanic.mp4
+example:
+- says: Harbour Street Bikes
+  is: name
+- says: Nobody will repair it
+  is: claim
+- says: a bike
+  is: claim
+- says: ride it home
+  is: claim
+- says: Repaired the same day
+  is: claim
+- says: Bring it in
+  is: claim
+- says: look at it today
+  is: claim
+swap:
+- id: talk
+  what: The person who talks, with their sound.
+  ask: Can you film yourself saying it, upright, face in the upper half, up to 7 seconds, and go on looking for 2 more?
+  takes: clip
+  seconds: 4
+  cost: estimate
+  make:
+    is: speaker
+    ask: 'Who talks? One sentence on how an invented person looks and where they stand, and beside it `voice`: `female` or `male`. For the person''s own face give `asset`, a Cast member of theirs with their Consent.'
+    shows: A woman of about forty-five with short dark hair, in a plain grey shirt.
+    scene: Head, shoulders and chest. The whole face is in the upper half of the picture, with a little room above the hair, and the chest fills the lower half. Behind them a small, real place of work, out of focus.
+    set:
+      edit.framing:
+      - start: 0
+        end: 60
+        presenter: 'off'
+    says: say
+    voice: female
+    delivery: friendly, quick and sure, to one customer
+  at:
+  - media: media/mechanic.mp4
+- id: say
+  what: What the person says, so that the steps come at the right words.
+  ask: 'What do you say in the clip, word for word? Set the marks in it: `@{bike}` the trouble `@{/bike~}`, `@{bring}` the first step `@{/bring~}`, `@{look}` the second step `@{/look~}`, `@{ride}` the third step `@{/ride}`, and `@{~done!}` after the last word.'
+  takes: words
+  most: 400
+  cost: free
+  at:
+  - plan: edit.script
+- id: thing
+  what: The thing that moves along the line.
+  ask: Which photo shows the product from the side? It is cut out first, for nothing.
+  takes: photo
+  fit: cutout
+  cost: free
+  make:
+    is: photo
+  at:
+  - media: media/bicycle-right.png
+  - media: media/bicycle-ride.png
+- id: trouble
+  what: The first headline, the trouble.
+  ask: What is their trouble, in up to four words?
+  takes: words
+  most: 24
+  cost: free
+  at:
+  - scene: scenes/day-bike.html
+    text: Nobody will repair it?
+- id: step-1
+  what: The first step.
+  ask: What do they do first?
+  takes: words
+  most: 24
+  cost: free
+  at:
+  - scene: scenes/day-bring.html
+    text: 1. Bring it in
+- id: step-2
+  what: The second step.
+  ask: What do you do then?
+  takes: words
+  most: 24
+  cost: free
+  at:
+  - scene: scenes/day-look.html
+    text: 2. We look at it today
+- id: step-3
+  what: The third step.
+  ask: What do they have at the end?
+  takes: words
+  most: 24
+  cost: free
+  at:
+  - scene: scenes/day-ride.html
+    text: 3. You ride it home
+- id: when-1
+  what: The word under the line, start.
+  ask: What stands at the start of the line?
+  takes: words
+  most: 10
+  cost: free
+  at:
+  - scene: scenes/day-bike.html
+    text: Morning
+  - scene: scenes/day-bring.html
+    text: Morning
+  - scene: scenes/day-look.html
+    text: Morning
+  - scene: scenes/day-ride.html
+    text: Morning
+- id: when-2
+  what: The word under the line, middle.
+  ask: What stands at the middle of the line?
+  takes: words
+  most: 10
+  cost: free
+  at:
+  - scene: scenes/day-bike.html
+    text: Noon
+  - scene: scenes/day-bring.html
+    text: Noon
+  - scene: scenes/day-look.html
+    text: Noon
+  - scene: scenes/day-ride.html
+    text: Noon
+- id: when-3
+  what: The word under the line, end.
+  ask: What stands at the end of the line?
+  takes: words
+  most: 10
+  cost: free
+  at:
+  - scene: scenes/day-bike.html
+    text: Tonight
+  - scene: scenes/day-bring.html
+    text: Tonight
+  - scene: scenes/day-look.html
+    text: Tonight
+  - scene: scenes/day-ride.html
+    text: Tonight
+- id: name
+  what: The name on the last card.
+  ask: What is the shop called?
+  takes: words
+  most: 22
+  cost: free
+  at:
+  - scene: scenes/day-end.html
+    text: Harbour Street Bikes
+- id: offer
+  what: The line under the name.
+  ask: What do they get, or until when are you open?
+  takes: words
+  most: 40
+  cost: free
+  at:
+  - scene: scenes/day-end.html
+    text: Repaired the same day. Open until six
+- id: do
+  what: What to do now.
+  ask: What should they do, in up to four words?
+  takes: words
+  most: 18
+  cost: free
+  at:
+  - scene: scenes/day-end.html
+    text: Bring it in today
+- id: accent
+  what: The strong colour, of the numbers, letters and lines.
+  ask: What is the main colour of your brand?
+  takes: colour
+  cost: free
+  at:
+  - board: accent
+- id: ink
+  what: The dark colour, of the words.
+  ask: What is the dark colour of your brand?
+  takes: colour
+  cost: free
+  at:
+  - board: ink
+- id: paper
+  what: The light colour, of the upper half.
+  ask: What is the light colour of your brand?
+  takes: colour
+  cost: free
+  at:
+  - board: paper
+- id: music
+  what: The quiet music under the voice.
+  ask: Do you have music of your own that you may use? Ours may stay.
+  takes: sound
+  seconds: 12
+  cost: free
+  at:
+  - media: media/bed-shop.mp3

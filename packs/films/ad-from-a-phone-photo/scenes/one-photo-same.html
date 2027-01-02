@@ -1,0 +1,17 @@
+<template><div data-composition-id="one-photo-same" data-width="1080" data-height="1920">
+<style>
+  @font-face { font-family: Oswald; src: url("fonts/oswald-variable.ttf"); font-weight: 200 700 }
+  @font-face { font-family: Inter; src: url("fonts/inter-variable.ttf"); font-weight: 100 900 }
+  @font-face { font-family: TikTok; src: url("fonts/tiktok-sans.ttf"); font-weight: 300 900 }
+  @font-face { font-family: Baskervville; src: url("fonts/baskervville-italic.ttf"); font-style: italic }
+  [data-composition-id="one-photo-same"] { position: absolute; inset: 0; overflow: hidden; color: var(--paper) }
+  #one-photo-same-t { position: absolute; left: 84px; top: 262px; width: 900px; font: 800 88px/1.08 TikTok; letter-spacing: -.02em; color: var(--paper); text-wrap: balance; width: 860px; font-size: 72px; line-height: 1.42; }
+  #one-photo-same-t span { padding: 6px 26px 12px; border-radius: 16px; background: var(--ink); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+</style>
+<div id="one-photo-same-t"><span>The slippers stay as they are</span></div>
+<script>(() => {
+  const tl = window.OpenClipsTimeline.timeline({ paused: true });
+  tl.fromTo("#one-photo-same-t", { opacity: 0 }, { opacity: 1, duration: 0.12 }, 0);
+  (window.__timelines ||= {})["one-photo-same"] = tl;
+})()</script>
+</div></template>

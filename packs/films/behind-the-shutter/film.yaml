@@ -1,0 +1,201 @@
+version: 1.0.0
+slug: behind-the-shutter
+title: Behind the shutter
+summary: Notes on a closed shutter put the opening off again and again, the last one means it, and the shutter goes up on the place, with its name above the window.
+works: A closed shutter makes everybody want to look behind it, and each note breaks its promise in a way that people know.
+when: 'Take it when something opens on a date: a shop, a studio, a season or a market. It needs one photo of the place, it has no voice, and everything in it is free to change.'
+language: en
+style: launch-film
+seconds: 18.0
+rights: OpenClips made this film and gives it away. You may use, change and publish every part of it in your own work, also in paid ads.
+board:
+  look:
+    accent: '#2747c7'
+    ink: '#17161c'
+    paper: '#fbf6ec'
+finished:
+  file: film.mp4
+  sha256: 58b3ae6d9c26ed89054bf0bf763c187d979e4198445c1a016c7fefb3ac3b8340
+  bytes: 968943
+  width: 540
+  height: 960
+media:
+- file: media/shutter-dog.jpg
+  what: A large grey dog asleep on the wooden floor of an empty room, with morning light in the window.
+  made_by: One frame of a clip generated in OpenClips, December 2026
+  ours: true
+  shows_example: true
+  sha256: 9a7f91b763565cc201ca3c0a0aae0b93d09b645d4106efd7c7043793187cf30b
+  bytes: 112752
+  width: 1080
+  height: 1304
+- file: media/shutter-music.mp3
+  what: Somebody whistles and waits, notes hit a steel shutter, it rattles up, and a ukulele starts.
+  made_by: Played by code, 31 December 2026
+  ours: true
+  sha256: be1d2ecb2445121d578520975a2e85cabfbf09086f187c05e2492fea6adf17b4
+  bytes: 252717
+  seconds: 18.0
+people: []
+example:
+- says: Fennimoor
+  is: name
+- says: fennimoor.example
+  is: address
+- says: 13 March
+  is: claim
+- says: Books, coffee
+  is: claim
+- says: The dog
+  is: claim
+- says: one dog
+  is: claim
+- says: Saturday
+  is: claim
+swap:
+- id: photo
+  what: What is behind the shutter.
+  ask: Which photo shows the place as people see it when they come in? It stands upright. The words stand above it, so it can be a busy one or a dark one. A small sign hangs
+    in its upper middle, so no face belongs there.
+  takes: photo
+  cost: free
+  at:
+  - media: media/shutter-dog.jpg
+    box: 1080x1305
+- id: name
+  what: The name, on the board above the window.
+  ask: What is the place called?
+  takes: words
+  most: 24
+  cost: free
+  at:
+  - scene: scenes/shutter.html
+    text: Fennimoor
+- id: date
+  what: When it opens, on the board.
+  ask: On which day and at what time does it open?
+  takes: words
+  most: 40
+  cost: free
+  at:
+  - scene: scenes/shutter.html
+    text: Saturday 13 March, from nine
+- id: what
+  what: What it is, under the name.
+  ask: What do people find there, in a few words?
+  takes: words
+  most: 40
+  cost: free
+  at:
+  - scene: scenes/shutter.html
+    text: Books, coffee and one dog
+- id: address
+  what: Where it is, in the last line.
+  ask: Which address or street should people have?
+  takes: words
+  most: 40
+  cost: free
+  at:
+  - scene: scenes/shutter.html
+    text: fennimoor.example
+- id: note-4
+  what: The last note, the one that means it.
+  ask: 'Which day is it really? Two short lines fit, such as: Saturday. Really.'
+  takes: words
+  most: 30
+  cost: free
+  at:
+  - scene: scenes/shutter.html
+    text: Saturday. Really.
+- id: note-1
+  what: The first note.
+  ask: When did you want to open first? Three notes put it off, and each of them has to be true, or told so that everybody sees the joke.
+  takes: words
+  most: 30
+  cost: free
+  at:
+  - scene: scenes/shutter.html
+    text: Opening Monday.
+- id: note-2
+  what: The second note.
+  ask: When was the next date?
+  takes: words
+  most: 30
+  cost: free
+  at:
+  - scene: scenes/shutter.html
+    text: Opening Wednesday.
+- id: why-2
+  what: Its reason, below.
+  ask: What went wrong?
+  takes: words
+  most: 44
+  cost: free
+  at:
+  - scene: scenes/shutter.html
+    text: The paint is still wet.
+- id: note-3
+  what: The third note.
+  ask: And the one after that?
+  takes: words
+  most: 30
+  cost: free
+  at:
+  - scene: scenes/shutter.html
+    text: Opening Friday.
+- id: why-3
+  what: Its reason. Only when it speaks of a dog or a cat, paws have walked over the note.
+  ask: And what went wrong then? A small true thing is funnier than a large one.
+  takes: words
+  most: 48
+  cost: free
+  at:
+  - scene: scenes/shutter.html
+    text: The dog walked through the paint.
+- id: closed
+  what: One side of the sign in the window.
+  ask: What does the sign in the window say first? It can stay when the film is in English.
+  takes: words
+  most: 14
+  cost: free
+  at:
+  - scene: scenes/shutter.html
+    text: Closed
+- id: open
+  what: The other side, when it turns round.
+  ask: And what does it say when it turns round? It can stay when the film is in English.
+  takes: words
+  most: 14
+  cost: free
+  at:
+  - scene: scenes/shutter.html
+    text: Open
+- id: accent
+  what: The strong colour, of the shutter, the pen and the paws.
+  ask: What is the main colour of the brand? It becomes the shutter.
+  takes: colour
+  cost: free
+  at:
+  - board: accent
+- id: ink
+  what: The dark colour, of the words on the notes and of the house, with the board above the window.
+  ask: Which dark colour do your words have?
+  takes: colour
+  cost: free
+  at:
+  - board: ink
+- id: paper
+  what: The light colour, of the notes and of the words on the board.
+  ask: Which light colour do your pages stand on?
+  takes: colour
+  cost: free
+  at:
+  - board: paper
+- id: music
+  what: The music, with the sound of the shutter in it.
+  ask: Do you want other music, which you may use? The shutter is heard in ours.
+  takes: sound
+  seconds: 18
+  cost: free
+  at:
+  - media: media/shutter-music.mp3

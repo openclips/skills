@@ -1,0 +1,109 @@
+{
+  "version": 2,
+  "slug": "self-assembly-reel",
+  "source": "catalog_recipe",
+  "accepted_count": 1,
+  "clone_mode": "cinematic_broll_clone",
+  "framing_mode": "locked_camera_timelapse_9x16",
+  "target_wpm": 0,
+  "avg_cut_interval_s": 3.0,
+  "hook_window_s": 2.0,
+  "hook_style": "process-promise stacked-hook-box over empty-to-built FLF assembly",
+  "visual_look": {
+    "frames": 1,
+    "surface_polarity": "light",
+    "luma": 168.0,
+    "contrast": 54.0,
+    "warmth": 4.0,
+    "dominant_hexes": [
+      "#ffffff",
+      "#0b0d10",
+      "#10b981"
+    ]
+  },
+  "caption_band": {
+    "detected": false,
+    "region": "upper",
+    "y_top_pct": 16.0,
+    "y_bottom_pct": 28.0,
+    "median_line_height_px": 56
+  },
+  "audio_dna": {
+    "integrated_lufs": -14.0,
+    "voice_to_bgm_db": 6.0,
+    "bpm": 124,
+    "archetype": "upbeat_music_driven_zero_vo",
+    "sfx_policy": "minimal",
+    "native_audio": "mute"
+  },
+  "blueprint": {
+    "clone_mode": "cinematic_broll_clone",
+    "framing_mode": "locked_camera_timelapse_9x16",
+    "spoken_wpm_estimate": 0,
+    "avg_cut_interval_s": 3.0,
+    "hook_window_s": 2.0,
+    "hook_mechanic": "process-promise stacked-hook-box over empty-to-built FLF assembly",
+    "beat_map": [
+      {
+        "t0_s": 0.0,
+        "t1_s": 2.0,
+        "role": "hook",
+        "visual": "Empty starting state + stacked-hook-box promise"
+      },
+      {
+        "t0_s": 2.0,
+        "t1_s": 10.0,
+        "role": "build_stages",
+        "visual": "3 locked-camera First+Last Frame self-assembly transitions"
+      },
+      {
+        "t0_s": 10.0,
+        "t1_s": 14.0,
+        "role": "payoff_cta",
+        "visual": "Finished hero reveal + minimal_overlay brand address"
+      }
+    ]
+  },
+  "swappable_slots": [
+    {
+      "slot_id": "slot_hook_box",
+      "t_start": 0.0,
+      "t_end": 2.5,
+      "label": "3-6 word transformation promise in stacked-hook-box",
+      "kind": "hook_copy",
+      "default_mode": "ai_writes"
+    },
+    {
+      "slot_id": "slot_stage_frames",
+      "t_start": 0.0,
+      "t_end": 12.0,
+      "label": "Empty -> mid -> finished locked-camera keyframes",
+      "kind": "keyframe_chain",
+      "default_mode": "mine"
+    },
+    {
+      "slot_id": "slot_music",
+      "t_start": 0.0,
+      "t_end": 14.0,
+      "label": "Upbeat driving instrumental bed synced to cuts",
+      "kind": "music",
+      "default_mode": "ai_writes"
+    },
+    {
+      "slot_id": "slot_brand_close",
+      "t_start": 11.5,
+      "t_end": 14.0,
+      "label": "Brand logo + address overlay",
+      "kind": "cta",
+      "default_mode": "mine"
+    }
+  ],
+  "stays_behind": [
+    "Any third-party brand logos, trademarks, watermarks, or copyrighted music beds",
+    "Any unconsented third-party faces, voices, or private customer data",
+    "Unverified claims or metrics not backed by the Account knowledge base"
+  ],
+  "steal_for_brand": {
+    "reusable_skeleton": "0-2s empty space + stacked hook promise -> 2-10s locked-camera FLF assembly chain -> 10-14s finished reveal + minimal brand overlay."
+  }
+}

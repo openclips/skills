@@ -1,0 +1,181 @@
+version: 1.1.0
+slug: one-photo-three-facts
+title: One photo, three facts
+summary: One photo of a product fills the screen while the camera moves in on it, three short facts change above it, then its name and price stand beside it, and the shop closes the film over the same photo.
+works: A strange number opens it, each fact sends the eye to another part of the same photo, and the price comes only when the viewer wants it.
+when: Take it when a shop has one good photo of one product and no film. Everything in it is free to change.
+language: en
+style: light-editorial-brand
+seconds: 14.0
+rights: OpenClips made this film and gives it away. You may use, change and publish every part of it in your own work, also in paid ads.
+board:
+  look:
+    accent: '#c9502b'
+finished:
+  file: film.mp4
+  sha256: 8b138924b5386c10c59450dbdb90e5846b3953d4bd2eb87701d7356c06b950c0
+  bytes: 676584
+  width: 540
+  height: 960
+media:
+- file: media/cup.jpg
+  what: Two hands around a speckled stoneware cup of coffee on a wooden table.
+  made_by: Generated in OpenClips, December 2026
+  ours: true
+  shows_example: true
+  sha256: e622235e8d2145a44ebab86ee0f976cc11dc79fb6b70c89332634c3cfea75501
+  bytes: 327739
+  width: 1080
+  height: 1920
+- file: media/music.mp3
+  what: Calm plucked strings, 14 seconds.
+  made_by: Played by code, 29 December 2026
+  ours: true
+  sha256: f51ba9f2810efab51bb0d2516fbddc8067cd08df9483d681287d397d3b8a1978
+  bytes: 225069
+  seconds: 14.0
+people:
+- who: The person whose hands hold the cup
+  invented: true
+  in:
+  - media/cup.jpg
+example:
+- says: Tern & Clay
+  is: name
+- says: The Slow Cup
+  is: name
+- says: ternandclay.example
+  is: address
+- says: $38
+  is: price
+- says: eleven days
+  is: claim
+- says: Thrown by hand
+  is: claim
+- says: Fired twice
+  is: claim
+- says: 1,240 degrees
+  is: claim
+- says: Warm for a whole slow morning
+  is: claim
+- says: by Friday
+  is: claim
+swap:
+- id: photo
+  what: The photo that fills the film.
+  ask: Which photo shows the product best? It stands upright, with the product in the middle and at least 1080 px wide.
+  takes: photo
+  cost: free
+  at:
+  - media: media/cup.jpg
+    box: 1080x1280
+- id: headline
+  what: The opening line, over the photo from the first frame.
+  ask: What is the most surprising true thing about it, in five to seven words?
+  takes: words
+  most: 36
+  cost: free
+  at:
+  - scene: scenes/look-open.html
+    text: This cup takes eleven days.
+- id: fact-1
+  what: The first of three facts.
+  ask: What are three true facts that a buyer can see or feel? This is the first.
+  takes: words
+  most: 36
+  cost: free
+  at:
+  - scene: scenes/look-one.html
+    text: Thrown by hand in one pull
+- id: fact-2
+  what: The second fact.
+  ask: What is the second fact?
+  takes: words
+  most: 36
+  cost: free
+  at:
+  - scene: scenes/look-two.html
+    text: Fired twice, at 1,240 degrees
+- id: fact-3
+  what: The third fact.
+  ask: What is the third fact?
+  takes: words
+  most: 36
+  cost: free
+  at:
+  - scene: scenes/look-three.html
+    text: Warm for a whole slow morning
+- id: product
+  what: The name of the product, beside its price.
+  ask: What is it called?
+  takes: words
+  most: 24
+  cost: free
+  at:
+  - scene: scenes/look-offer.html
+    text: The Slow Cup
+- id: price
+  what: The price.
+  ask: What does it cost, with its currency sign?
+  takes: words
+  most: 8
+  cost: free
+  at:
+  - scene: scenes/look-offer.html
+    text: $38
+- id: shop
+  what: The name of the shop, on the closing frame.
+  ask: What is the shop called?
+  takes: words
+  most: 22
+  cost: free
+  at:
+  - scene: scenes/look-close.html
+    text: Tern & Clay
+- id: offer
+  what: The closing line, under the name.
+  ask: What should they do or expect now? It has to be true, such as a delivery time.
+  takes: words
+  most: 28
+  cost: free
+  at:
+  - scene: scenes/look-close.html
+    text: Yours by Friday
+- id: address
+  what: Where to buy, on the closing frame.
+  ask: Which address should people go to?
+  takes: words
+  most: 32
+  cost: free
+  at:
+  - scene: scenes/look-close.html
+    text: ternandclay.example
+- id: accent
+  what: 'The strong colour: the price, the bars and the address.'
+  ask: What is the main colour of the brand?
+  takes: colour
+  cost: free
+  at:
+  - board: accent
+- id: ink
+  what: The dark colour of the words.
+  ask: Which dark colour do your words have?
+  takes: colour
+  cost: free
+  at:
+  - board: ink
+- id: paper
+  what: The light colour of the ground.
+  ask: Which light colour do your pages stand on?
+  takes: colour
+  cost: free
+  at:
+  - board: paper
+- id: music
+  what: The music.
+  ask: Do you want other music, which you may use?
+  takes: sound
+  seconds: 14.0
+  cost: free
+  at:
+  - media: media/music.mp3

@@ -1,0 +1,214 @@
+<!--layout
+{"layout": "comparison-card",
+ "what": "A structured two-column comparison card on the surface ground pairing a neutral surface-alt left card against an accent-bordered right card under one headline.",
+ "when": "Before/after breakdowns, myth vs reality, old way vs new way, and side-by-side decision slides across LinkedIn, Instagram, and X.",
+ "slots": {"picture": {"type": "picture", "required": false},
+           "headline": {"type": "text", "required": true, "max": 42, "rows": 2, "face": "display"},
+           "left_title": {"type": "text", "required": true, "max": 24, "rows": 1, "face": "display"},
+           "left_body": {"type": "text", "required": true, "max": 90, "rows": 4, "face": "display"},
+           "right_title": {"type": "text", "required": true, "max": 24, "rows": 1, "face": "display"},
+           "right_body": {"type": "text", "required": true, "max": 90, "rows": 4, "face": "display"},
+           "logo": {"type": "logo"}},
+ "room": {"tall": ["Keep any optional background texture soft and low-contrast across the entire vertical frame.",
+                   "The two side-by-side comparison cards fill the middle safe area, so avoid busy foreground subjects."],
+          "square": ["Keep any optional background texture quiet and uniform across the whole square canvas.",
+                     "The headline and paired comparison panels occupy the central safe area cleanly."],
+          "wide": ["Keep any optional background texture soft and even across left and right halves.",
+                   "Two wide comparison panels sit side by side across the center safe area."]},
+ "evidence": "Designed on 2026-12-08 for ADR-0015 HTML Design System v2 across tall, square and wide frames. Distinguishes the baseline column (`--border` frame, `--muted` tone) from the recommended column (`--accent` border and header bar, `--on-surface` body) so zero-image comparison posts read instantly in light or dark themes. Nobody has judged an output of this layout yet."}
+-->
+<!-- A layout holds no pixel, no colour and no typeface: every length is a share of `--u`, every colour reads semantic
+     or board tokens, and every face is a type token of `kit/static/page.html`. -->
+<style>
+  .cmp-ground {
+    position: absolute;
+    inset: 0;
+    background: var(--surface, var(--ink));
+  }
+  .cmp-picture {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.14;
+  }
+  .cmp-veil {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--surface, var(--ink)) 78%, transparent);
+  }
+  .cmp-picture[hidden] + .cmp-veil {
+    display: none;
+  }
+  .cmp {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: calc(var(--u) * 2.6);
+  }
+  .cmp-head {
+    flex: none;
+    width: 100%;
+  }
+  .cmp-headline {
+    font-family: var(--display);
+    font-weight: 750;
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    color: var(--on-surface, var(--paper));
+    width: 100%;
+    --most: 8;
+    --tall: 19;
+  }
+  .cmp-headline em {
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--accent);
+  }
+  .cmp-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: calc(var(--u) * 2);
+    width: 100%;
+  }
+  .cmp-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: calc(var(--u) * 2.2);
+    padding: calc(var(--u) * 2.8) calc(var(--u) * 2.4);
+    border-radius: var(--radius, calc(var(--u) * 2.2));
+    background: var(--surface-alt, color-mix(in srgb, var(--surface, var(--ink)) 92%, var(--on-surface, var(--paper))));
+    min-width: 0;
+    min-height: 0;
+  }
+  .cmp-card-left {
+    border: calc(var(--u) * 0.18) solid var(--border, color-mix(in srgb, var(--on-surface, var(--paper)) 16%, transparent));
+    border-top: calc(var(--u) * 0.5) solid var(--border, color-mix(in srgb, var(--on-surface, var(--paper)) 26%, transparent));
+  }
+  .cmp-card-right {
+    border: calc(var(--u) * 0.28) solid var(--accent);
+    border-top: calc(var(--u) * 0.55) solid var(--accent);
+  }
+  .cmp-col-title {
+    font-family: var(--display);
+    font-weight: 750;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    padding-bottom: calc(var(--u) * 1.4);
+    border-bottom: calc(var(--u) * 0.14) solid var(--border, color-mix(in srgb, var(--on-surface, var(--paper)) 14%, transparent));
+    width: 100%;
+    --most: 4.4;
+    --tall: 7;
+  }
+  .cmp-card-left .cmp-col-title {
+    color: var(--muted, color-mix(in srgb, var(--on-surface, var(--paper)) 72%, transparent));
+  }
+  .cmp-card-right .cmp-col-title {
+    color: var(--accent);
+  }
+  .cmp-col-body {
+    font-family: var(--display);
+    font-weight: 450;
+    line-height: 1.36;
+    letter-spacing: -0.01em;
+    width: 100%;
+    --most: 3.8;
+    --tall: 28;
+  }
+  .cmp-card-left .cmp-col-body {
+    color: var(--muted, color-mix(in srgb, var(--on-surface, var(--paper)) 72%, transparent));
+  }
+  .cmp-card-right .cmp-col-body {
+    color: var(--on-surface, var(--paper));
+    font-weight: 500;
+  }
+  .cmp-col-body em {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .cmp-foot {
+    flex: none;
+    display: flex;
+    align-items: center;
+    width: 100%;
+  }
+  .cmp-logo {
+    flex: none;
+    width: auto;
+    height: calc(var(--u) * 5.2);
+  }
+  #root[data-frame="square"] .cmp {
+    gap: calc(var(--u) * 2);
+  }
+  #root[data-frame="square"] .cmp-headline {
+    --most: 7;
+    --tall: 16;
+  }
+  #root[data-frame="square"] .cmp-card {
+    padding: calc(var(--u) * 2.4) calc(var(--u) * 2.2);
+    gap: calc(var(--u) * 1.6);
+  }
+  #root[data-frame="square"] .cmp-col-title {
+    --most: 4;
+    --tall: 6.2;
+  }
+  #root[data-frame="square"] .cmp-col-body {
+    --most: 3.5;
+    --tall: 22;
+  }
+  #root[data-frame="square"] .cmp-logo {
+    height: calc(var(--u) * 4.6);
+  }
+  #root[data-frame="wide"] .cmp {
+    gap: calc(var(--u) * 3);
+  }
+  #root[data-frame="wide"] .cmp-headline {
+    --most: 9.2;
+    --tall: 20;
+  }
+  #root[data-frame="wide"] .cmp-grid {
+    gap: calc(var(--u) * 3.4);
+  }
+  #root[data-frame="wide"] .cmp-card {
+    padding: calc(var(--u) * 4) calc(var(--u) * 4.2);
+    gap: calc(var(--u) * 2.4);
+  }
+  #root[data-frame="wide"] .cmp-col-title {
+    --most: 5.2;
+    --tall: 8;
+  }
+  #root[data-frame="wide"] .cmp-col-body {
+    --most: 4.5;
+    --tall: 26;
+  }
+  #root[data-frame="wide"] .cmp-logo {
+    height: calc(var(--u) * 6.4);
+  }
+</style>
+<div class="cmp-ground"></div>
+<img data-slot="picture" class="cmp-picture" alt="" />
+<div class="cmp-veil"></div>
+<div id="safe" class="cmp">
+  <div class="cmp-head">
+    <div data-slot="headline" class="cmp-headline"></div>
+  </div>
+  <div class="cmp-grid">
+    <div class="cmp-card cmp-card-left">
+      <div data-slot="left_title" class="cmp-col-title"></div>
+      <div data-slot="left_body" class="cmp-col-body"></div>
+    </div>
+    <div class="cmp-card cmp-card-right">
+      <div data-slot="right_title" class="cmp-col-title"></div>
+      <div data-slot="right_body" class="cmp-col-body"></div>
+    </div>
+  </div>
+  <div class="cmp-foot">
+    <img data-slot="logo" class="cmp-logo" alt="" />
+  </div>
+</div>

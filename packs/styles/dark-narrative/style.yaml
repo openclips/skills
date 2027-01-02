@@ -1,0 +1,27 @@
+version: "1.0.0"
+slug: dark-narrative
+title: Dark Narrative Documentary
+summary: Moody low-key narrative documentary and true-crime style for 16:9 long-form and 9:16 vertical storytelling. Motivated practical light (laptop glow, streetlamps, sodium bulbs) with zero studio window-light bleed, scene-controlled camera movement, preserved native room tone and in-scene dialogue, and restrained typography.
+channels:
+  - youtube-longform
+  - short-vertical
+production_grammar: cinematic_film
+look:
+  accent: "#d97745"
+  ink: "#0b0d11"
+  paper: "#e9e6df"
+  feel: tense restrained documentary
+  end_frame: fade_black
+  captions:
+    words: 4
+    ground: none
+    stress: accent
+    font: inter-variable
+    weight: 700
+  panel:
+    corner: 24
+defaults:
+  aspect: "16:9"
+  presenter_mode: faceless_narrator
+  realism_tier: editorial_cinema
+  production_grammar: cinematic_film
